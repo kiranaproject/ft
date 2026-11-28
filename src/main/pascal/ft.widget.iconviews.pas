@@ -81,6 +81,8 @@ type
     FMarqueeCurX: Integer;
     FMarqueeCurY: Integer;
     FPreMarqueeSelection: array of Boolean;
+    FPressStartX: Integer;
+    FPressStartY: Integer;
 
     // Callbacks & Events
     FOnSelectItem: TFtIconSelectEvent;
@@ -102,7 +104,6 @@ type
     procedure SetSpacingY(AValue: Double);
     function GetItemCount(): Integer;
     function GetItem(AIndex: Integer): TFtIconViewItem;
-    procedure WrapTwoLines(const AText: string; AFont: TFtFont; AMaxW: Double; out Line1, Line2: string);
     function GetCachedIcon(const AName: string; ASize: Integer; ADarkMode: Boolean): TFloriaImage;
     procedure ClearIconCache();
   protected
@@ -113,6 +114,8 @@ type
   public
     constructor Create(AParent: TFtWidget); override;
     destructor Destroy(); override;
+
+    procedure WrapTwoLines(const AText: string; AFont: TFtFont; AMaxW: Double; out Line1, Line2: string);
 
     function GetElementType(): string; override;
     procedure SetBounds(AX, AY, AW, AH: Integer); override;
@@ -232,7 +235,7 @@ begin
 
   FFocusable := True;
   FDrawFrame := True;
-  FScrollBarMode := ftSbModeAutoBoth;
+  FScrollBarMode := ftSbModeVerticalOnly;
   FCornerRadius := -1.0;
 end;
 
@@ -840,6 +843,8 @@ begin
     if hitIdx >= 0 then
     begin
       FPressedIndex := hitIdx;
+      FPressStartX := AX;
+      FPressStartY := AY;
 
       nowTime := GetTickCount64();
       isDblClick := (hitIdx = FLastClickIndex) and ((nowTime - FLastClickTime) < 400);
@@ -962,6 +967,18 @@ var
   intersects: Boolean;
 begin
   inherited MouseMove(AX, AY);
+
+  if not FIsDraggingMarquee and (FPressedIndex >= 0) and FMultiSelect and
+     ((Abs(AX - FPressStartX) > 6) or (Abs(AY - FPressStartY) > 6)) then
+  begin
+    FIsDraggingMarquee := True;
+    FMarqueeStartX := FPressStartX;
+    FMarqueeStartY := FPressStartY;
+    SetLength(FPreMarqueeSelection, FItems.Count);
+    for i := 0 to FItems.Count - 1 do
+      FPreMarqueeSelection[i] := TFtIconViewItem(FItems[i]).Selected;
+    FPressedIndex := -1;
+  end;
 
   if FIsDraggingMarquee then
   begin
@@ -1189,6 +1206,12 @@ begin
     if Assigned(FOnSelectItemCb) then
       FOnSelectItemCb(Pointer(Self), FSelectedIndex, FUserData);
   end
+  else if FMultiSelect and hasCtrl then
+  begin
+    FSelectedIndex := targetIdx;
+    ScrollIntoView(targetIdx);
+    Invalidate();
+  end
   else
   begin
     SelectedIndex := targetIdx;
@@ -1197,43 +1220,129 @@ end;
 
 procedure TFtIconView.WrapTwoLines(const AText: string; AFont: TFtFont; AMaxW: Double; out Line1, Line2: string);
 var
-  i, lastSpace: Integer;
-  curStr, sub: string;
+  p, endP, charP: PChar;
+  charLen: Integer;
+  charId: Cardinal;
+  offsets: array of Integer;
+  charIds: array of Cardinal;
+  count, i, bestBreakChar, lastBreakChar, overflowChar, splitOffset: Integer;
+  cand: string;
+
+  function IsCombiningMark(c: Cardinal): Boolean; inline;
+  begin
+    Result := ((c >= $0300) and (c <= $036F)) or // Combining Diacritical Marks
+              ((c >= $1AB0) and (c <= $1AFF)) or // Combining Diacritical Marks Extended
+              ((c >= $1DC0) and (c <= $1DFF)) or // Combining Diacritical Marks Supplement
+              ((c >= $20D0) and (c <= $20FF)) or // Combining Diacritical Marks for Symbols
+              ((c >= $3099) and (c <= $309A)) or // Combining Hiragana/Katakana Voiced/Semi-Voiced
+              ((c >= $FE20) and (c <= $FE2F));   // Combining Half Marks
+  end;
+
+  function IsKinshokuNoStart(c: Cardinal): Boolean; inline;
+  begin
+    Result := (c = $3011) or (c = $FF09) or (c = 41) or (c = 93) or (c = 125) or
+              (c = $300D) or (c = $300F) or (c = $3001) or (c = $3002) or
+              (c = $FF0C) or (c = $FF0E) or (c = $FF01) or (c = $FF1F) or
+              (c = $FF1A) or (c = $FF1B) or (c = $30FB) or (c = $30FC) or
+              (c = $2026);
+  end;
+
+  function IsKinshokuNoEnd(c: Cardinal): Boolean; inline;
+  begin
+    Result := (c = $3010) or (c = $FF08) or (c = 40) or (c = 91) or (c = 123) or
+              (c = $300C) or (c = $300E);
+  end;
+
 begin
   Line1 := '';
   Line2 := '';
-  if AText = '' then Exit;
+  if (AText = '') or (AMaxW <= 0.0) then Exit;
 
+  if not Assigned(AFont) then AFont := FtGetSystemFont();
   if (AFont = nil) or (AFont.GetTextWidth(AText) <= AMaxW) then
   begin
     Line1 := AText;
     Exit;
   end;
 
-  lastSpace := 0;
-  for i := 1 to Length(AText) do
+  // Collect UTF-8 character boundary byte offsets and codepoints
+  p := PChar(AText);
+  endP := p + Length(AText);
+  SetLength(offsets, Length(AText) + 1);
+  SetLength(charIds, Length(AText) + 1);
+  offsets[0] := 0;
+  charIds[0] := 0;
+  count := 0;
+
+  while p < endP do
   begin
-    if AText[i] = ' ' then
-      lastSpace := i;
-    curStr := Copy(AText, 1, i);
-    if AFont.GetTextWidth(curStr) > AMaxW then
+    charP := p;
+    charLen := 1;
+    if (Byte(p^) and $80) = 0 then charLen := 1
+    else if (Byte(p^) and $E0) = $C0 then charLen := 2
+    else if (Byte(p^) and $F0) = $E0 then charLen := 3
+    else if (Byte(p^) and $F8) = $F0 then charLen := 4;
+    if p + charLen > endP then Break;
+
+    charId := UTF8CharToUnicode(charP, charLen);
+    Inc(p, charLen);
+
+    // If combining mark, attach it to previous character offset
+    if IsCombiningMark(charId) and (count > 0) then
     begin
-      if (lastSpace > 0) and (lastSpace >= i div 2) then
-      begin
-        Line1 := Copy(AText, 1, lastSpace - 1);
-        sub := Copy(AText, lastSpace + 1, MaxInt);
-      end
-      else
-      begin
-        Line1 := Copy(AText, 1, i - 1);
-        sub := Copy(AText, i, MaxInt);
-      end;
-      Line2 := FtFitTextWithEllipsis(Trim(sub), AFont, AMaxW);
-      Exit;
+      offsets[count] := p - PChar(AText);
+      Continue;
+    end;
+
+    Inc(count);
+    offsets[count] := p - PChar(AText);
+    charIds[count] := charId;
+  end;
+
+  overflowChar := 0;
+  for i := 1 to count do
+  begin
+    cand := Copy(AText, 1, offsets[i]);
+    if AFont.GetTextWidth(cand) > AMaxW then
+    begin
+      overflowChar := i;
+      Break;
     end;
   end;
 
-  Line1 := AText;
+  if overflowChar <= 1 then
+  begin
+    // Even first character overflows or doesn't fit
+    Line1 := Copy(AText, 1, offsets[1]);
+    Line2 := FtFitTextWithEllipsis(Trim(Copy(AText, offsets[1] + 1, MaxInt)), AFont, AMaxW);
+    Exit;
+  end;
+
+  // Find best break point among characters 1 .. (overflowChar - 1)
+  lastBreakChar := 0;
+  for i := 1 to overflowChar - 1 do
+  begin
+    // Check for space break (ASCII space or fullwidth space U+3000)
+    if (charIds[i] = 32) or (charIds[i] = $3000) then
+      lastBreakChar := i;
+  end;
+
+  if (lastBreakChar > 0) and (lastBreakChar >= overflowChar div 3) then
+    bestBreakChar := lastBreakChar
+  else
+    bestBreakChar := overflowChar - 1;
+
+  // Kinshoku shori adjustments: avoid starting line 2 with closing punctuation
+  if (bestBreakChar < count) and IsKinshokuNoStart(charIds[bestBreakChar + 1]) and (bestBreakChar > 1) then
+    Dec(bestBreakChar);
+
+  // Avoid ending line 1 with opening punctuation
+  if (bestBreakChar > 1) and IsKinshokuNoEnd(charIds[bestBreakChar]) then
+    Dec(bestBreakChar);
+
+  splitOffset := offsets[bestBreakChar];
+  Line1 := TrimRight(Copy(AText, 1, splitOffset));
+  Line2 := FtFitTextWithEllipsis(TrimLeft(Copy(AText, splitOffset + 1, MaxInt)), AFont, AMaxW);
 end;
 
 procedure TFtIconView.DrawContent(Canvas: TFtCanvas);

@@ -10,7 +10,7 @@ uses
   Ft.Css, Floria.Image.Core, Floria.Image.BMP, Floria.Image.PNG, Floria.Image.GIF, Floria.Image.JPEG, Floria.Image.WebP, Floria.Image.Blur,
   Ft.Canvas, Floria.Canvas, Floria.Canvas.Agg, Floria.Canvas.GL, Floria.SVG.Rasterizer,
   Floria.Text.HarfBuzz, Floria.Unicode.BiDi,
-  Ft.Widget, Ft.Widget.Containers, Ft.Widget.Images,
+  Ft.Widget, Ft.Widget.Containers, Ft.Widget.Images, Ft.Widget.ScrollBars,
   Ft.Widget.Tabs, Ft.Widget.Splitters, Ft.Widget.TreeViews, Ft.Widget.Tables, Ft.Widget.IconViews,
   Ft.Widget.Texts, Ft.Widget.Buttons, Ft.Widget.Entries, Ft.Widget.TextAreas,
   Ft.Widget.Switches, Ft.Widget.Selectors, Ft.Widget.PathBars, Ft.Widget.UrlEntries, Ft.Window,
@@ -93,6 +93,7 @@ type
     procedure TestWidgetVisibilityAndShowing();
     procedure TestIconViewLayoutAndItems();
     procedure TestIconViewSelectionAndMarquee();
+    procedure TestIconViewJapaneseCJKWrap();
     procedure TestSegmentedControl();
     procedure TestPopupMenuCanvasRendering();
   end;
@@ -1787,7 +1788,42 @@ begin
     tbl.KeyDown($61, FT_KEY_MOD_CONTROL, 'a');
     AssertEquals('Ctrl+A selects all 5 rows', 5, tbl.GetSelectedRowCount());
 
-    // 7. Toggle MultiSelect back to False (collapses selection)
+    // Space toggles selection of current focused row
+    tbl.SelectedRow := 2;
+    AssertTrue('Row 2 selected initially', tbl.IsRowSelected(2));
+    tbl.KeyDown($0020, 0, ' ');
+    AssertFalse('Row 2 deselected after Space toggle', tbl.IsRowSelected(2));
+    tbl.KeyDown($0020, 0, ' ');
+    AssertTrue('Row 2 reselected after Space toggle', tbl.IsRowSelected(2));
+
+    // Shift + Down extends selection
+    tbl.ClearSelection();
+    tbl.SelectedRow := 1;
+    FtSetKeyboardModifiers(FT_KEY_MOD_SHIFT);
+    tbl.KeyDown($FF54, FT_KEY_MOD_SHIFT, '');
+    AssertEquals('Shift+Down selected 2 rows', 2, tbl.GetSelectedRowCount());
+    AssertTrue('Row 1 selected', tbl.IsRowSelected(1));
+    AssertTrue('Row 2 selected', tbl.IsRowSelected(2));
+
+    // Ctrl + Down moves focus without altering selection
+    FtSetKeyboardModifiers(FT_KEY_MOD_CONTROL);
+    tbl.KeyDown($FF54, FT_KEY_MOD_CONTROL, '');
+    AssertEquals('Focus moved to row 3', 3, tbl.SelectedRow);
+    AssertEquals('Selection unchanged with Ctrl+Down', 2, tbl.GetSelectedRowCount());
+    AssertFalse('Row 3 not selected yet', tbl.IsRowSelected(3));
+
+    // 7. Marquee drag selection
+    FtSetKeyboardModifiers(0);
+    tbl.ClearSelection();
+    tbl.MouseDown(10, Round(tbl.Y + tbl.HeaderHeight + 0.5 * tbl.RowHeight), 1);
+    tbl.MouseMove(200, Round(tbl.Y + tbl.HeaderHeight + 2.5 * tbl.RowHeight));
+    tbl.MouseUp(200, Round(tbl.Y + tbl.HeaderHeight + 2.5 * tbl.RowHeight), 1);
+    AssertTrue('Row 0 selected by marquee drag', tbl.IsRowSelected(0));
+    AssertTrue('Row 1 selected by marquee drag', tbl.IsRowSelected(1));
+    AssertTrue('Row 2 selected by marquee drag', tbl.IsRowSelected(2));
+    AssertFalse('Row 4 not selected by marquee drag', tbl.IsRowSelected(4));
+
+    // 8. Toggle MultiSelect back to False (collapses selection)
     tbl.MultiSelect := False;
     AssertFalse('MultiSelect toggled off', tbl.MultiSelect);
     AssertEquals('Selection collapsed to at most 1', 1, tbl.GetSelectedRowCount());
@@ -3292,10 +3328,9 @@ var
 begin
   iv := TFtIconView.Create(nil);
   try
-    iv.X := 0;
-    iv.Y := 0;
-    iv.Width := 400;
-    iv.Height := 300;
+    AssertEquals('ScrollBarMode defaults to vertical only', Ord(ftSbModeVerticalOnly), Ord(iv.ScrollBarMode));
+    iv.SetBounds(0, 0, 400, 300);
+    AssertFalse('Horizontal scrollbar not visible initially', Assigned(iv.HScrollBar) and iv.HScrollBar.Visible);
 
     iv.AddItem('File1.txt');
     iv.AddItem('File2.png');
@@ -3304,6 +3339,7 @@ begin
     iv.AddItem('Folder2');
 
     AssertEquals('Item count is 5', 5, iv.ItemCount);
+    AssertFalse('Horizontal scrollbar not visible with items', Assigned(iv.HScrollBar) and iv.HScrollBar.Visible);
     AssertEquals('Item 0 caption', 'File1.txt', iv.Items[0].Caption);
     AssertEquals('Item 3 caption', 'Folder1', iv.Items[3].Caption);
 
@@ -3352,6 +3388,7 @@ begin
     // Clear
     iv.Clear();
     AssertEquals('Item count after clear is 0', 0, iv.ItemCount);
+    AssertFalse('Horizontal scrollbar not visible after clear', Assigned(iv.HScrollBar) and iv.HScrollBar.Visible);
   finally
     iv.Free();
   end;
@@ -3418,6 +3455,69 @@ begin
     AssertTrue('Item 0 selected by marquee', iv.IsItemSelected(0));
     AssertTrue('Item 1 selected by marquee', iv.IsItemSelected(1));
     AssertFalse('Item 3 not selected by marquee', iv.IsItemSelected(3));
+
+    // Space toggles selection of current focused item
+    iv.SelectedIndex := 1;
+    AssertTrue('Item 1 is selected', iv.IsItemSelected(1));
+    iv.KeyDown($0020, 0, ' ');
+    AssertFalse('Item 1 toggled off by Space', iv.IsItemSelected(1));
+    iv.KeyDown($0020, 0, ' ');
+    AssertTrue('Item 1 toggled on by Space', iv.IsItemSelected(1));
+
+    // Ctrl+Navigation moves focus without altering selection
+    FtSetKeyboardModifiers(FT_KEY_MOD_CONTROL);
+    iv.KeyDown($FF53, FT_KEY_MOD_CONTROL, '');
+    AssertEquals('Focus moved right to item 2', 2, iv.SelectedIndex);
+    AssertFalse('Item 2 not selected yet', iv.IsItemSelected(2));
+    AssertTrue('Item 1 remains selected', iv.IsItemSelected(1));
+    FtSetKeyboardModifiers(0);
+
+    // Drag starting on an item past 6px threshold transitions to marquee
+    iv.ClearSelection();
+    iv.MouseDown(50, 50, 1);
+    iv.MouseMove(210, 100);
+    iv.MouseUp(210, 100, 1);
+    AssertTrue('Item 0 selected by item drag marquee', iv.IsItemSelected(0));
+    AssertTrue('Item 1 selected by item drag marquee', iv.IsItemSelected(1));
+  finally
+    iv.Free();
+  end;
+end;
+
+procedure TFtDesktopWidgetsTest.TestIconViewJapaneseCJKWrap();
+var
+  iv: TFtIconView;
+  fnt: TFtFont;
+  line1, line2: string;
+begin
+  iv := TFtIconView.Create(nil);
+  try
+    fnt := FtGetSystemFont();
+
+    // 1. Japanese document title wrapping across two lines without broken UTF-8 byte slices
+    iv.WrapTwoLines('NINAITE【退職届】 - DIO OKKY AFFRIZA_annotated.pdf', fnt, 100.0, line1, line2);
+    AssertTrue('Line 1 is not empty', line1 <> '');
+    AssertTrue('Line 2 is not empty', line2 <> '');
+    AssertTrue('Line 1 starts with NINAITE', Pos('NINAITE', line1) = 1);
+    AssertTrue('Line 2 contains ellipsis or continued text', Length(line2) > 0);
+    // Verify line 1 ends with clean complete UTF-8 byte (退 = $E9 $80 $80)
+    AssertEquals('Line 1 ends with complete kanji byte', $80, Byte(line1[Length(line1)]));
+
+    // 2. Japanese with combining voiced sound marks (TeraBox初心者ガイド.pdf)
+    iv.WrapTwoLines('TeraBox初心者ガイド.pdf', fnt, 100.0, line1, line2);
+    AssertTrue('TeraBox line 1 not empty', line1 <> '');
+    AssertTrue('TeraBox line 2 not empty', line2 <> '');
+    AssertTrue('TeraBox line 1 starts with TeraBox', Pos('TeraBox', line1) = 1);
+
+    // 3. Document with brackets (健康診断（インドネシア語）.pdf)
+    iv.WrapTwoLines('健康診断（インドネシア語）.pdf', fnt, 100.0, line1, line2);
+    AssertTrue('Kenkou line 1 not empty', line1 <> '');
+    AssertTrue('Kenkou line 2 not empty', line2 <> '');
+
+    // 4. Document with brackets and numbers (【BCB】有紹エントリーシート（2025.7.1）.pdf)
+    iv.WrapTwoLines('【BCB】有紹エントリーシート（2025.7.1）.pdf', fnt, 100.0, line1, line2);
+    AssertTrue('BCB line 1 starts with opening bracket', Pos('【BCB】', line1) = 1);
+    AssertTrue('BCB line 2 not empty', line2 <> '');
   finally
     iv.Free();
   end;

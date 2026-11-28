@@ -5884,6 +5884,48 @@ begin
   end;
 end;
 
+procedure ft_table_set_column_sort_order(table: Pointer; col_idx: cint32; order: cint32); cdecl; export;
+var
+  tbl: TFtTable;
+  col: TFtTableColumn;
+begin
+  if not Assigned(table) or not (TObject(table) is TFtTable) then Exit;
+  tbl := TFtTable(table);
+  if (col_idx < 0) or (col_idx >= tbl.ColumnCount) then Exit;
+  col := tbl.Columns[col_idx];
+  if Assigned(col) then
+  begin
+    case order of
+      1: col.SortOrder := soAscending;
+      2: col.SortOrder := soDescending;
+    else
+      col.SortOrder := soNone;
+    end;
+    tbl.Invalidate();
+  end;
+end;
+
+function ft_table_get_column_sort_order(table: Pointer; col_idx: cint32): cint32; cdecl; export;
+var
+  tbl: TFtTable;
+  col: TFtTableColumn;
+begin
+  Result := 0;
+  if not Assigned(table) or not (TObject(table) is TFtTable) then Exit;
+  tbl := TFtTable(table);
+  if (col_idx < 0) or (col_idx >= tbl.ColumnCount) then Exit;
+  col := tbl.Columns[col_idx];
+  if Assigned(col) then
+  begin
+    case col.SortOrder of
+      soAscending:  Result := 1;
+      soDescending: Result := 2;
+    else
+      Result := 0;
+    end;
+  end;
+end;
+
 function ft_table_add_row(table: Pointer): cint32; cdecl; export;
 var
   tbl: TFtTable;
@@ -8201,6 +8243,8 @@ exports
   ft_table_auto_fit_columns,
   ft_table_on_column_resize,
   ft_table_on_column_click,
+  ft_table_set_column_sort_order,
+  ft_table_get_column_sort_order,
 
   // IconView
   ft_icon_view_create,

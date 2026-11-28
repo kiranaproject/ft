@@ -73,6 +73,16 @@ type
     FShowGridLines: Boolean;
     FZebraStriping: Boolean;
     FMultiSelect: Boolean;
+    // Marquee selection
+    FIsDraggingMarquee: Boolean;
+    FMarqueeStartX: Integer;
+    FMarqueeStartY: Integer;
+    FMarqueeCurX: Integer;
+    FMarqueeCurY: Integer;
+    FPreMarqueeSelection: array of Boolean;
+    FPressedRow: Integer;
+    FPressStartX: Integer;
+    FPressStartY: Integer;
     FAllowColumnResize: Boolean;
     FResizingCol: Integer;
     FResizeStartX: Integer;
@@ -123,6 +133,7 @@ type
     function GetCursor(): Integer; override;
     function GetEffectiveHint(): string; override;
     function RowAtPosition(AY: Integer): Integer;
+    function ItemAtPosition(AX, AY: Integer): Integer;
     function ColumnAtPosition(AX: Integer): Integer;
     function GetResizeDividerAt(AX, AY: Integer): Integer;
 
@@ -257,6 +268,10 @@ begin
   FShowGridLines := True;
   FZebraStriping := True;
   FMultiSelect := False;
+  FIsDraggingMarquee := False;
+  FPressedRow := -1;
+  FPressStartX := 0;
+  FPressStartY := 0;
   FFocusable := True;
   FDrawFrame := True;
   FScrollBarMode := ftSbModeAutoBoth;
@@ -631,6 +646,7 @@ var
   i: Integer;
 begin
   ClearRows();
+  SetLength(FPreMarqueeSelection, 0);
   for i := 0 to FColumns.Count - 1 do
     TFtTableColumn(FColumns[i]).Free();
   FColumns.Clear();
@@ -839,6 +855,24 @@ begin
   Result := -1;
   relY := (AY - (Y + FHeaderHeight)) + FScrollY;
   if relY < 0.0 then Exit;
+
+  Result := Trunc(relY / FRowHeight);
+  if (Result < 0) or (Result >= FRows.Count) then
+    Result := -1;
+end;
+
+function TFtTable.ItemAtPosition(AX, AY: Integer): Integer;
+var
+  relX, relY, totColW: Double;
+begin
+  Result := -1;
+  if (AY < Y + FHeaderHeight) or (AY > Y + Height) then Exit;
+  relY := (AY - (Y + FHeaderHeight)) + FScrollY;
+  if (relY < 0.0) or (relY >= FRows.Count * FRowHeight) then Exit;
+
+  relX := (AX - X) + FScrollX;
+  totColW := ContentWidth;
+  if (relX < 0.0) or (relX > totColW) then Exit;
 
   Result := Trunc(relY / FRowHeight);
   if (Result < 0) or (Result >= FRows.Count) then
@@ -1439,7 +1473,8 @@ var
   clipX, clipY, clipW, clipH, innerRad: Double;
   theme: TFtTheme;
   rad: Double;
-  bd: TFtRgbColor;
+  bd, accent: TFtRgbColor;
+  mqX1, mqY1, mqW, mqH: Double;
 begin
   if not Visible then Exit;
 
@@ -1453,6 +1488,22 @@ begin
     DrawHeader(Canvas);
   finally
     Canvas.PopClipRoundedRect();
+  end;
+
+  // Draw Marquee drag rectangle
+  if FIsDraggingMarquee then
+  begin
+    theme := FtGetTheme();
+    accent := theme.GetAccentColor();
+    mqX1 := Min(FMarqueeStartX, FMarqueeCurX);
+    mqY1 := Min(FMarqueeStartY, FMarqueeCurY);
+    mqW := Abs(FMarqueeCurX - FMarqueeStartX);
+    mqH := Abs(FMarqueeCurY - FMarqueeStartY);
+    if (mqW > 2.0) and (mqH > 2.0) then
+    begin
+      Canvas.DrawRect(Round(mqX1), Round(mqY1), Round(mqW), Round(mqH), accent.R, accent.G, accent.B, 0.20);
+      Canvas.DrawRoundedRectOutline(mqX1, mqY1, mqW, mqH, 0.0, 1.0, accent.R, accent.G, accent.B, 0.85);
+    end;
   end;
 
   // Re-stroke container border outline over header and rows
@@ -1484,6 +1535,9 @@ var
   divCol: Integer;
 begin
   inherited MouseDown(AX, AY, AButton);
+
+  if not FFocused and CanFocus() then
+    SetFocus();
 
   if AButton = 1 then
   begin
@@ -1518,9 +1572,13 @@ begin
     else
     begin
       FPressedHeaderCol := -1;
-      rowIdx := RowAtPosition(AY);
+      rowIdx := ItemAtPosition(AX, AY);
       if rowIdx >= 0 then
       begin
+        FPressedRow := rowIdx;
+        FPressStartX := AX;
+        FPressStartY := AY;
+
         nowTime := GetTickCount64();
         isDblClick := (rowIdx = FLastClickRow) and ((nowTime - FLastClickTime) < 400);
         if isDblClick then
@@ -1580,15 +1638,23 @@ begin
           end
           else
           begin
-            for i := 0 to FRows.Count - 1 do
-              TFtTableRow(FRows[i]).Selected := (i = rowIdx);
-            FSelectedRow := rowIdx;
-            FSelAnchorRow := rowIdx;
-            Invalidate();
-            if Assigned(FOnSelectRow) then
-              FOnSelectRow(Self, FSelectedRow);
-            if Assigned(FOnSelectRowCb) then
-              FOnSelectRowCb(Pointer(Self), FSelectedRow, FUserData);
+            if not TFtTableRow(FRows[rowIdx]).Selected then
+            begin
+              for i := 0 to FRows.Count - 1 do
+                TFtTableRow(FRows[i]).Selected := (i = rowIdx);
+              FSelectedRow := rowIdx;
+              FSelAnchorRow := rowIdx;
+              Invalidate();
+              if Assigned(FOnSelectRow) then
+                FOnSelectRow(Self, FSelectedRow);
+              if Assigned(FOnSelectRowCb) then
+                FOnSelectRowCb(Pointer(Self), FSelectedRow, FUserData);
+            end
+            else
+            begin
+              FSelectedRow := rowIdx;
+              FSelAnchorRow := rowIdx;
+            end;
           end;
         end;
 
@@ -1599,6 +1665,44 @@ begin
           if Assigned(FOnRowDoubleClickCb) then
             FOnRowDoubleClickCb(Pointer(Self), rowIdx, FOnRowDoubleClickUserData);
         end;
+      end
+      else
+      begin
+        // Clicked in empty space
+        FPressedRow := -1;
+        mods := FtGetKeyboardModifiers();
+        hasCtrl := (mods and FT_KEY_MOD_CONTROL) <> 0;
+        hasShift := (mods and FT_KEY_MOD_SHIFT) <> 0;
+
+        if not hasCtrl and not hasShift then
+          ClearSelection();
+
+        if FMultiSelect then
+        begin
+          FIsDraggingMarquee := True;
+          FMarqueeStartX := AX;
+          FMarqueeStartY := AY;
+          FMarqueeCurX := AX;
+          FMarqueeCurY := AY;
+          SetLength(FPreMarqueeSelection, FRows.Count);
+          for i := 0 to FRows.Count - 1 do
+            FPreMarqueeSelection[i] := TFtTableRow(FRows[i]).Selected;
+        end;
+      end;
+    end;
+  end
+  else if AButton = 3 then
+  begin
+    rowIdx := ItemAtPosition(AX, AY);
+    if rowIdx >= 0 then
+    begin
+      if not IsRowSelected(rowIdx) then
+      begin
+        mods := FtGetKeyboardModifiers();
+        hasCtrl := (mods and FT_KEY_MOD_CONTROL) <> 0;
+        if not hasCtrl then
+          ClearSelection();
+        SelectedRow := rowIdx;
       end;
     end;
   end;
@@ -1610,6 +1714,11 @@ var
   newHoverDiv: Integer;
   col: TFtTableColumn;
   newW: Double;
+  mqX1, mqY1, mqX2, mqY2: Double;
+  rY1, rY2, rX1, rX2: Double;
+  totColW: Double;
+  intersects: Boolean;
+  i: Integer;
 begin
   inherited MouseMove(AX, AY);
 
@@ -1639,6 +1748,46 @@ begin
     Exit;
   end;
 
+  if not FIsDraggingMarquee and (FPressedRow >= 0) and FMultiSelect and
+     ((Abs(AX - FPressStartX) > 6) or (Abs(AY - FPressStartY) > 6)) then
+  begin
+    FIsDraggingMarquee := True;
+    FMarqueeStartX := FPressStartX;
+    FMarqueeStartY := FPressStartY;
+    SetLength(FPreMarqueeSelection, FRows.Count);
+    for i := 0 to FRows.Count - 1 do
+      FPreMarqueeSelection[i] := TFtTableRow(FRows[i]).Selected;
+    FPressedRow := -1;
+  end;
+
+  if FIsDraggingMarquee then
+  begin
+    FMarqueeCurX := AX;
+    FMarqueeCurY := AY;
+
+    mqX1 := Min(FMarqueeStartX, FMarqueeCurX);
+    mqY1 := Min(FMarqueeStartY, FMarqueeCurY);
+    mqX2 := Max(FMarqueeStartX, FMarqueeCurX);
+    mqY2 := Max(FMarqueeStartY, FMarqueeCurY);
+
+    totColW := ContentWidth;
+    for i := 0 to FRows.Count - 1 do
+    begin
+      rY1 := Y + FHeaderHeight + (i * FRowHeight) - FScrollY;
+      rY2 := rY1 + FRowHeight;
+      rX1 := X - FScrollX;
+      rX2 := rX1 + totColW;
+
+      intersects := not ((rX2 < mqX1) or (rX1 > mqX2) or (rY2 < mqY1) or (rY1 > mqY2));
+      if intersects then
+        TFtTableRow(FRows[i]).Selected := True
+      else if (i < Length(FPreMarqueeSelection)) then
+        TFtTableRow(FRows[i]).Selected := FPreMarqueeSelection[i];
+    end;
+    Invalidate();
+    Exit;
+  end;
+
   // Track divider hover
   newHoverDiv := GetResizeDividerAt(AX, AY);
   if FResizeHoverCol <> newHoverDiv then
@@ -1648,7 +1797,7 @@ begin
   end;
 
   // Track row hover
-  newHover := RowAtPosition(AY);
+  newHover := ItemAtPosition(AX, AY);
   if FHoveredRow <> newHover then
   begin
     FHoveredRow := newHover;
@@ -1657,6 +1806,10 @@ begin
 end;
 
 procedure TFtTable.MouseUp(AX, AY: Integer; AButton: Integer);
+var
+  relRow, i: Integer;
+  mods: Cardinal;
+  hasCtrl, hasShift: Boolean;
 begin
   inherited MouseUp(AX, AY, AButton);
 
@@ -1682,6 +1835,45 @@ begin
       FPressedHeaderCol := -1;
       Exit;
     end;
+
+    if FIsDraggingMarquee then
+    begin
+      FIsDraggingMarquee := False;
+      FPressedRow := -1;
+      SetLength(FPreMarqueeSelection, 0);
+      Invalidate();
+
+      if Assigned(FOnSelectRow) then
+        FOnSelectRow(Self, FSelectedRow);
+      if Assigned(FOnSelectRowCb) then
+        FOnSelectRowCb(Pointer(Self), FSelectedRow, FUserData);
+      Exit;
+    end;
+
+    if FPressedRow >= 0 then
+    begin
+      relRow := ItemAtPosition(AX, AY);
+      if relRow = FPressedRow then
+      begin
+        mods := FtGetKeyboardModifiers();
+        hasCtrl := (mods and FT_KEY_MOD_CONTROL) <> 0;
+        hasShift := (mods and FT_KEY_MOD_SHIFT) <> 0;
+
+        if FMultiSelect and not hasCtrl and not hasShift and (GetSelectedRowCount() > 1) then
+        begin
+          for i := 0 to FRows.Count - 1 do
+            TFtTableRow(FRows[i]).Selected := (i = relRow);
+          FSelectedRow := relRow;
+          FSelAnchorRow := relRow;
+          Invalidate();
+          if Assigned(FOnSelectRow) then
+            FOnSelectRow(Self, FSelectedRow);
+          if Assigned(FOnSelectRowCb) then
+            FOnSelectRowCb(Pointer(Self), FSelectedRow, FUserData);
+        end;
+      end;
+      FPressedRow := -1;
+    end;
   end;
 end;
 
@@ -1691,6 +1883,7 @@ begin
   FLastMouseX := -1;
   FLastMouseY := -1;
   FPressedHeaderCol := -1;
+  FPressedRow := -1;
   if FResizeHoverCol >= 0 then
   begin
     FResizeHoverCol := -1;
@@ -1723,6 +1916,21 @@ begin
     Exit;
   end;
 
+  // Space ($0020): Toggle selection
+  if (AKeySym = $0020) and (FSelectedRow >= 0) and (FSelectedRow < FRows.Count) then
+  begin
+    if FMultiSelect then
+      TFtTableRow(FRows[FSelectedRow]).Selected := not TFtTableRow(FRows[FSelectedRow]).Selected
+    else
+      TFtTableRow(FRows[FSelectedRow]).Selected := True;
+    Invalidate();
+    if Assigned(FOnSelectRow) then
+      FOnSelectRow(Self, FSelectedRow);
+    if Assigned(FOnSelectRowCb) then
+      FOnSelectRowCb(Pointer(Self), FSelectedRow, FUserData);
+    Exit;
+  end;
+
   // Ctrl + A: Select All (only when MultiSelect is True)
   if FMultiSelect and hasCtrl and ((AKeySym = $61) or (AKeySym = $41) or (AChar = 'a') or (AChar = 'A')) then
   begin
@@ -1737,79 +1945,69 @@ begin
     Exit;
   end;
 
-  // Up Arrow ($FF52): Previous Row
-  if (AKeySym = $FF52) and (FRows.Count > 0) then
-  begin
-    if FSelectedRow > 0 then
-      targetRow := FSelectedRow - 1
-    else if FSelectedRow < 0 then
-      targetRow := 0
-    else
+  if FRows.Count = 0 then Exit;
+
+  case AKeySym of
+    $FF52: // Up Arrow
+    begin
+      if FSelectedRow > 0 then
+        targetRow := FSelectedRow - 1
+      else
+        targetRow := 0;
+    end;
+    $FF54: // Down Arrow
+    begin
+      if (FSelectedRow >= 0) and (FSelectedRow < FRows.Count - 1) then
+        targetRow := FSelectedRow + 1
+      else if FSelectedRow < 0 then
+        targetRow := 0
+      else
+        targetRow := FRows.Count - 1;
+    end;
+    $FF50: // Home
       targetRow := 0;
-
-    if FMultiSelect and hasShift then
-    begin
-      if FSelAnchorRow < 0 then
-        FSelAnchorRow := FSelectedRow;
-      if FSelAnchorRow < 0 then
-        FSelAnchorRow := 0;
-
-      for i := 0 to FRows.Count - 1 do
-        TFtTableRow(FRows[i]).Selected := False;
-
-      minIdx := Min(FSelAnchorRow, targetRow);
-      maxIdx := Max(FSelAnchorRow, targetRow);
-      for i := minIdx to maxIdx do
-        TFtTableRow(FRows[i]).Selected := True;
-
-      FSelectedRow := targetRow;
-      Invalidate();
-      if Assigned(FOnSelectRow) then
-        FOnSelectRow(Self, FSelectedRow);
-      if Assigned(FOnSelectRowCb) then
-        FOnSelectRowCb(Pointer(Self), FSelectedRow, FUserData);
-    end
-    else
-    begin
-      SelectedRow := targetRow;
-    end;
-  end
-  // Down Arrow ($FF54): Next Row
-  else if (AKeySym = $FF54) and (FRows.Count > 0) then
-  begin
-    if (FSelectedRow >= 0) and (FSelectedRow < FRows.Count - 1) then
-      targetRow := FSelectedRow + 1
-    else if FSelectedRow < 0 then
-      targetRow := 0
-    else
+    $FF57: // End
       targetRow := FRows.Count - 1;
+    $FF55: // PageUp
+      targetRow := Math.Max(0, FSelectedRow - Math.Max(1, Trunc((Height - FHeaderHeight) / FRowHeight)));
+    $FF56: // PageDown
+      targetRow := Math.Min(FRows.Count - 1, FSelectedRow + Math.Max(1, Trunc((Height - FHeaderHeight) / FRowHeight)));
+  else
+    Exit;
+  end;
 
-    if FMultiSelect and hasShift then
-    begin
-      if FSelAnchorRow < 0 then
-        FSelAnchorRow := FSelectedRow;
-      if FSelAnchorRow < 0 then
-        FSelAnchorRow := 0;
+  if FMultiSelect and hasShift then
+  begin
+    if FSelAnchorRow < 0 then
+      FSelAnchorRow := FSelectedRow;
+    if FSelAnchorRow < 0 then
+      FSelAnchorRow := 0;
 
-      for i := 0 to FRows.Count - 1 do
-        TFtTableRow(FRows[i]).Selected := False;
+    for i := 0 to FRows.Count - 1 do
+      TFtTableRow(FRows[i]).Selected := False;
 
-      minIdx := Min(FSelAnchorRow, targetRow);
-      maxIdx := Max(FSelAnchorRow, targetRow);
-      for i := minIdx to maxIdx do
-        TFtTableRow(FRows[i]).Selected := True;
+    minIdx := Min(FSelAnchorRow, targetRow);
+    maxIdx := Max(FSelAnchorRow, targetRow);
+    for i := minIdx to maxIdx do
+      TFtTableRow(FRows[i]).Selected := True;
 
-      FSelectedRow := targetRow;
-      Invalidate();
-      if Assigned(FOnSelectRow) then
-        FOnSelectRow(Self, FSelectedRow);
-      if Assigned(FOnSelectRowCb) then
-        FOnSelectRowCb(Pointer(Self), FSelectedRow, FUserData);
-    end
-    else
-    begin
-      SelectedRow := targetRow;
-    end;
+    FSelectedRow := targetRow;
+    ScrollIntoView(targetRow);
+    Invalidate();
+    if Assigned(FOnSelectRow) then
+      FOnSelectRow(Self, FSelectedRow);
+    if Assigned(FOnSelectRowCb) then
+      FOnSelectRowCb(Pointer(Self), FSelectedRow, FUserData);
+  end
+  else if FMultiSelect and hasCtrl then
+  begin
+    FSelectedRow := targetRow;
+    ScrollIntoView(targetRow);
+    Invalidate();
+  end
+  else
+  begin
+    SelectedRow := targetRow;
   end;
 end;
 

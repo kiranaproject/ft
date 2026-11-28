@@ -456,6 +456,18 @@ begin
     else if (Byte(p^) and $F8) = $F0 then charLen := 4;
     if p + charLen > endP then Break;
 
+    // Attach combining marks (e.g. U+3099, U+309A, U+0300..U+036F) to previous character offset
+    if (count > 0) and (
+       ((charLen = 3) and (Byte(p^) = $E3) and (Byte(p[1]) = $82) and ((Byte(p[2]) = $99) or (Byte(p[2]) = $9A))) or
+       ((charLen = 2) and (Byte(p^) = $CC) and ((Byte(p[1]) >= $80) and (Byte(p[1]) <= $BF))) or
+       ((charLen = 2) and (Byte(p^) = $CD) and ((Byte(p[1]) >= $80) and (Byte(p[1]) <= $AF)))
+    ) then
+    begin
+      Inc(p, charLen);
+      offsets[count] := p - PChar(AText);
+      Continue;
+    end;
+
     Inc(p, charLen);
     Inc(count);
     offsets[count] := p - PChar(AText);

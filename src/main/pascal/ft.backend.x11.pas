@@ -1788,7 +1788,7 @@ var
 begin
   OutX := X;
   OutY := Y;
-  if (FWindow <> 0) and Assigned(FConnection) and Assigned(GScreen) then
+  if FVisible and (FWindow <> 0) and Assigned(FConnection) and Assigned(GScreen) then
   begin
     cookie := xcb_translate_coordinates(FConnection, FWindow, GScreen^.root, 0, 0);
     reply := xcb_translate_coordinates_reply(FConnection, cookie, nil);
