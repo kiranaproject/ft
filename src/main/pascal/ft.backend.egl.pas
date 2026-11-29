@@ -164,6 +164,9 @@ var
   GSharedXDisplay  : Pointer = nil;
   GSharedXRefCount : Integer = 0;
 
+  GSharedEGLDisplay: EGLDisplay = EGL_NO_DISPLAY;
+  GSharedEGLContext: EGLContext = EGL_NO_CONTEXT;
+
   GGLESLibHandle   : TLibHandle = NilHandle;
   GGLInitialized   : Boolean = False;
   GEGLEnabled      : Boolean = False;
@@ -528,7 +531,20 @@ begin
   ctxAttribs[1] := 2;
   ctxAttribs[2] := EGL_NONE;
 
-  FEGLContext := eglCreateContext(FEGLDisplay, FEGLConfig, EGL_NO_CONTEXT, @ctxAttribs[0]);
+  if (GSharedEGLContext = EGL_NO_CONTEXT) or (GSharedEGLDisplay <> FEGLDisplay) then
+  begin
+    GSharedEGLDisplay := FEGLDisplay;
+    GSharedEGLContext := eglCreateContext(FEGLDisplay, FEGLConfig, EGL_NO_CONTEXT, @ctxAttribs[0]);
+  end;
+
+  if GSharedEGLContext <> EGL_NO_CONTEXT then
+    FEGLContext := eglCreateContext(FEGLDisplay, FEGLConfig, GSharedEGLContext, @ctxAttribs[0])
+  else
+    FEGLContext := EGL_NO_CONTEXT;
+
+  if FEGLContext = EGL_NO_CONTEXT then
+    FEGLContext := eglCreateContext(FEGLDisplay, FEGLConfig, EGL_NO_CONTEXT, @ctxAttribs[0]);
+
   if FEGLContext = EGL_NO_CONTEXT then
     Exit(False);
 
@@ -595,7 +611,7 @@ begin
       eglDestroySurface(FEGLDisplay, FEGLSurface);
       FEGLSurface := EGL_NO_SURFACE;
     end;
-    if FEGLContext <> EGL_NO_CONTEXT then
+    if (FEGLContext <> EGL_NO_CONTEXT) and (FEGLContext <> GSharedEGLContext) then
     begin
       eglDestroyContext(FEGLDisplay, FEGLContext);
       FEGLContext := EGL_NO_CONTEXT;
@@ -1066,6 +1082,13 @@ end;
 initialization
 
 finalization
+  if (GSharedEGLDisplay <> EGL_NO_DISPLAY) and (GSharedEGLContext <> EGL_NO_CONTEXT) then
+  begin
+    eglDestroyContext(GSharedEGLDisplay, GSharedEGLContext);
+    GSharedEGLContext := EGL_NO_CONTEXT;
+    GSharedEGLDisplay := EGL_NO_DISPLAY;
+  end;
+
   if GGLESLibHandle <> NilHandle then
   begin
     UnloadLibrary(GGLESLibHandle);

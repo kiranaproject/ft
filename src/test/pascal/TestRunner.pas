@@ -8,7 +8,7 @@ uses
   Floria.SVG.DOM,
   Floria.SVG.Parser,
   Ft.Css, Floria.Image.Core, Floria.Image.BMP, Floria.Image.PNG, Floria.Image.GIF, Floria.Image.JPEG, Floria.Image.WebP, Floria.Image.Blur,
-  Ft.Canvas, Floria.Canvas, Floria.Canvas.Agg, Floria.Canvas.GL, Floria.SVG.Rasterizer,
+  Ft.Canvas, Floria.Canvas, Floria.Canvas.Agg, Floria.Canvas.GL, Floria.GL, Floria.SVG.Rasterizer,
   Floria.Text.HarfBuzz, Floria.Unicode.BiDi,
   Ft.Widget, Ft.Widget.Containers, Ft.Widget.Images, Ft.Widget.ScrollBars,
   Ft.Widget.Tabs, Ft.Widget.Splitters, Ft.Widget.TreeViews, Ft.Widget.Tables, Ft.Widget.IconViews,
@@ -142,6 +142,7 @@ type
     procedure TestEnableEGLBackend();
     procedure TestEGLWindowRepaintAndResize();
     procedure TestCustomGLDraw();
+    procedure TestSharedEGLContextAcrossWindows();
   end;
 
   TFtWindowModalTest = class(TTestCase)
@@ -3837,6 +3838,44 @@ begin
     AssertTrue('OnGLDraw callback executed during Repaint', FGLDrawCalled);
   finally
     win.Free();
+  end;
+end;
+
+procedure TFtEGLBackendTest.TestSharedEGLContextAcrossWindows();
+var
+  win1, win2: TFtEGLWindow;
+  gl: TGLEngine;
+  texId: Cardinal;
+begin
+  win1 := TFtEGLWindow.Create(400, 300, 'Window 1');
+  try
+    win2 := TFtEGLWindow.Create(400, 300, 'Window 2');
+    try
+      AssertNotNull('win1 context exists', win1.EGLContext);
+      AssertNotNull('win2 context exists', win2.EGLContext);
+
+      gl := FloriaGL();
+      AssertTrue('OpenGL is available', gl.Available);
+
+      // Generate texture in win1's context
+      AssertTrue('MakeCurrent win1 succeeds', win1.MakeCurrent());
+      texId := 0;
+      gl.GenTextures(1, @texId);
+      AssertTrue('Texture generated in win1', texId <> 0);
+      gl.BindTexture(GL_TEXTURE_2D, texId);
+      win1.ReleaseCurrent();
+
+      // Verify texture is accessible in win2's shared context
+      AssertTrue('MakeCurrent win2 succeeds', win2.MakeCurrent());
+      gl.BindTexture(GL_TEXTURE_2D, texId);
+      AssertEquals('No GL error binding shared texture in win2', Integer(GL_NO_ERROR), Integer(gl.GetError()));
+      gl.DeleteTextures(1, @texId);
+      win2.ReleaseCurrent();
+    finally
+      win2.Free();
+    end;
+  finally
+    win1.Free();
   end;
 end;
 

@@ -670,6 +670,7 @@ begin
   begin
     if Assigned(GProcessEventsProc) then
       GProcessEventsProc();
+    CheckSynchronize(0);
     Sleep(5);
   end;
   SetIsModal(False);

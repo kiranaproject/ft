@@ -935,6 +935,14 @@ begin
     end;
   end;
   CheckHintTimer();
+  CheckSynchronize(0);
+
+  nowMs := GetTickCount64();
+  if Assigned(GTimerCallback) and (GTimerIntervalMs > 0) and (nowMs >= GTimerNextDueMs) then
+  begin
+    GTimerNextDueMs := AdvanceTimerDeadline(GTimerNextDueMs, nowMs, GTimerIntervalMs);
+    GTimerCallback(GTimerUserData);
+  end;
 end;
 
 function IsAnyWindowResizing(ANowMs: QWord): Boolean;
