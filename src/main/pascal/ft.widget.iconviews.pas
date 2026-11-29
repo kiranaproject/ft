@@ -1412,7 +1412,7 @@ begin
     iconX := Round(cellX + (cellW - FIconSize) * 0.5);
     iconY := Round(cellY + 8.0);
     iconImg := item.Icon;
-    if (item.IconName <> '') then
+    if not Assigned(iconImg) and (item.IconName <> '') then
     begin
       cachedImg := GetCachedIcon(item.IconName, FIconSize, theme.DarkMode);
       if Assigned(cachedImg) then

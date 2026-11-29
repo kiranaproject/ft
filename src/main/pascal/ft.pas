@@ -3,6 +3,9 @@ library ft;
 {$mode objfpc}{$H+}
 
 uses
+  {$IFDEF UNIX}
+  cthreads,
+  {$ENDIF}
   ctypes, SysUtils, Types, Math,
   Ft.Window,
   Ft.Backend.X11,
