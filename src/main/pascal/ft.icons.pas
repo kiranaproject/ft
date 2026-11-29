@@ -42,37 +42,128 @@ const
   { File & Directory Items }
   FT_ICON_FOLDER =
     '<svg viewBox="0 0 16 16" width="16" height="16">' +
-    '<path d="M 1 3.5 C 1 2.7 1.7 2 2.5 2 L 6 2 L 7.5 3.5 L 13.5 3.5 C 14.3 3.5 15 4.2 15 5 L 15 12.5 C 15 13.3 14.3 14 13.5 14 L 2.5 14 C 1.7 14 1 13.3 1 12.5 Z" fill="#eab308"/>' +
+    '<path d="M 1.5 4 C 1.5 3.2 2.2 2.5 3 2.5 L 6 2.5 L 7.5 4 L 13 4 C 13.8 4 14.5 4.7 14.5 5.5 L 14.5 12.5 C 14.5 13.3 13.8 14 13 14 L 3 14 C 2.2 14 1.5 13.3 1.5 12.5 Z" fill="#eab308"/>' +
     '</svg>';
 
   FT_ICON_FILE =
     '<svg viewBox="0 0 16 16" width="16" height="16">' +
-    '<path d="M 3 1.5 C 3 1.2 3.2 1 3.5 1 L 9.5 1 L 13 4.5 L 13 14.5 C 13 14.8 12.8 15 12.5 15 L 3.5 15 C 3.2 15 3 14.8 3 14.5 Z" fill="#94a3b8"/>' +
-    '<path d="M 9.5 1 L 9.5 4.5 L 13 4.5 Z" fill="#cbd5e1"/>' +
+    '<rect x="2.5" y="1.5" width="11" height="13" rx="1.5" fill="#94a3b8"/>' +
+    '<line x1="5" y1="5" x2="11" y2="5" stroke="#ffffff" stroke-width="1.2" stroke-linecap="round"/>' +
+    '<line x1="5" y1="8" x2="11" y2="8" stroke="#ffffff" stroke-width="1.2" stroke-linecap="round"/>' +
+    '<line x1="5" y1="11" x2="9" y2="11" stroke="#ffffff" stroke-width="1.2" stroke-linecap="round"/>' +
+    '</svg>';
+
+  FT_ICON_FILE_TEXT =
+    '<svg viewBox="0 0 16 16" width="16" height="16">' +
+    '<rect x="2.5" y="1.5" width="11" height="13" rx="1.5" fill="#0284c7"/>' +
+    '<rect x="4.5" y="3.8" width="4" height="1.6" rx="0.5" fill="#bae6fd"/>' +
+    '<line x1="4.5" y1="7" x2="11.5" y2="7" stroke="#ffffff" stroke-width="1.2" stroke-linecap="round"/>' +
+    '<line x1="4.5" y1="9.5" x2="11.5" y2="9.5" stroke="#ffffff" stroke-width="1.2" stroke-linecap="round"/>' +
+    '<line x1="4.5" y1="12" x2="8.5" y2="12" stroke="#ffffff" stroke-width="1.2" stroke-linecap="round"/>' +
+    '</svg>';
+
+  FT_ICON_FILE_PDF =
+    '<svg viewBox="0 0 16 16" width="16" height="16">' +
+    '<rect x="2.5" y="1.5" width="11" height="13" rx="1.5" fill="#ef4444"/>' +
+    '<path d="M 5.5 11 C 7 9.5 9 6.5 9 5 C 9 4.2 8.5 4 8 4 C 7 4 6.5 5.5 6.5 7.5 C 6.5 9.5 5.2 11.5 4.5 11.8 C 4 12 4.2 12.5 5 12.2 C 6.2 11.8 7.5 11 9 10 C 10.5 9.5 11.8 10 11.8 10.5 C 11.8 11 11 11.2 10.2 11" fill="none" stroke="#ffffff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '</svg>';
+
+  FT_ICON_FILE_DOCUMENT =
+    '<svg viewBox="0 0 16 16" width="16" height="16">' +
+    '<rect x="2.5" y="1.5" width="11" height="13" rx="1.5" fill="#2563eb"/>' +
+    '<rect x="4.5" y="3.8" width="7" height="2" rx="0.5" fill="#93c5fd"/>' +
+    '<line x1="4.5" y1="7.5" x2="11.5" y2="7.5" stroke="#ffffff" stroke-width="1.2" stroke-linecap="round"/>' +
+    '<line x1="4.5" y1="9.8" x2="11.5" y2="9.8" stroke="#ffffff" stroke-width="1.2" stroke-linecap="round"/>' +
+    '<line x1="4.5" y1="12" x2="9" y2="12" stroke="#ffffff" stroke-width="1.2" stroke-linecap="round"/>' +
+    '</svg>';
+
+  FT_ICON_FILE_SPREADSHEET =
+    '<svg viewBox="0 0 16 16" width="16" height="16">' +
+    '<rect x="2.5" y="1.5" width="11" height="13" rx="1.5" fill="#10b981"/>' +
+    '<rect x="4.5" y="4.5" width="7" height="7" rx="0.5" fill="none" stroke="#ffffff" stroke-width="1.2"/>' +
+    '<line x1="4.5" y1="8" x2="11.5" y2="8" stroke="#ffffff" stroke-width="1"/>' +
+    '<line x1="8" y1="4.5" x2="8" y2="11.5" stroke="#ffffff" stroke-width="1"/>' +
+    '</svg>';
+
+  FT_ICON_FILE_PRESENTATION =
+    '<svg viewBox="0 0 16 16" width="16" height="16">' +
+    '<rect x="2.5" y="1.5" width="11" height="13" rx="1.5" fill="#f59e0b"/>' +
+    '<rect x="4.5" y="4" width="7" height="5" rx="0.5" fill="#ffffff"/>' +
+    '<line x1="6" y1="7.5" x2="6" y2="6.2" stroke="#f59e0b" stroke-width="1.2"/>' +
+    '<line x1="8" y1="7.5" x2="8" y2="5.2" stroke="#f59e0b" stroke-width="1.2"/>' +
+    '<line x1="10" y1="7.5" x2="10" y2="4.5" stroke="#f59e0b" stroke-width="1.2"/>' +
+    '<path d="M 6 10 L 8 9 L 10 10 M 8 9 L 8 11.8" stroke="#ffffff" stroke-width="1" stroke-linecap="round"/>' +
     '</svg>';
 
   FT_ICON_FILE_IMAGE =
     '<svg viewBox="0 0 16 16" width="16" height="16">' +
-    '<path d="M 3 1.5 C 3 1.2 3.2 1 3.5 1 L 9.5 1 L 13 4.5 L 13 14.5 C 13 14.8 12.8 15 12.5 15 L 3.5 15 C 3.2 15 3 14.8 3 14.5 Z" fill="#38bdf8"/>' +
-    '<path d="M 9.5 1 L 9.5 4.5 L 13 4.5 Z" fill="#bae6fd"/>' +
-    '<circle cx="5.5" cy="6.5" r="1.2" fill="#ffffff"/>' +
-    '<path d="M 4 12 L 6.5 8.5 L 8.5 10.5 L 10.5 7.5 L 12 12 Z" fill="#ffffff"/>' +
+    '<rect x="2" y="2.5" width="12" height="11" rx="1.5" fill="#0ea5e9"/>' +
+    '<circle cx="5" cy="5.5" r="1.3" fill="#ffffff"/>' +
+    '<path d="M 3.5 12 L 6.5 8 L 8.5 10 L 10.5 7.5 L 12.5 12 Z" fill="#ffffff"/>' +
     '</svg>';
 
   FT_ICON_FILE_CODE =
     '<svg viewBox="0 0 16 16" width="16" height="16">' +
-    '<path d="M 3 1.5 C 3 1.2 3.2 1 3.5 1 L 9.5 1 L 13 4.5 L 13 14.5 C 13 14.8 12.8 15 12.5 15 L 3.5 15 C 3.2 15 3 14.8 3 14.5 Z" fill="#6366f1"/>' +
-    '<path d="M 9.5 1 L 9.5 4.5 L 13 4.5 Z" fill="#c7d2fe"/>' +
-    '<path d="M 6 8 L 4.5 9.5 L 6 11 M 10 8 L 11.5 9.5 L 10 11" stroke="#ffffff" stroke-width="1.2" stroke-linecap="round" fill="none"/>' +
+    '<rect x="2.5" y="1.5" width="11" height="13" rx="1.5" fill="#6366f1"/>' +
+    '<path d="M 6 6 L 4.5 8 L 6 10 M 10 6 L 11.5 8 L 10 10 M 9 5 L 7 11" stroke="#ffffff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>' +
     '</svg>';
 
   FT_ICON_FILE_ARCHIVE =
     '<svg viewBox="0 0 16 16" width="16" height="16">' +
-    '<path d="M 3 1.5 C 3 1.2 3.2 1 3.5 1 L 9.5 1 L 13 4.5 L 13 14.5 C 13 14.8 12.8 15 12.5 15 L 3.5 15 C 3.2 15 3 14.8 3 14.5 Z" fill="#f97316"/>' +
-    '<path d="M 9.5 1 L 9.5 4.5 L 13 4.5 Z" fill="#fed7aa"/>' +
-    '<rect x="7" y="6" width="2" height="1" fill="#ffffff"/>' +
-    '<rect x="7" y="8" width="2" height="1" fill="#ffffff"/>' +
-    '<rect x="6.5" y="10" width="3" height="3" rx="0.5" fill="#ffffff"/>' +
+    '<rect x="2.5" y="2.5" width="11" height="11" rx="1.5" fill="#f97316"/>' +
+    '<line x1="8" y1="2.5" x2="8" y2="9" stroke="#fed7aa" stroke-width="1.2"/>' +
+    '<rect x="7" y="3.5" width="2" height="1" fill="#ffffff"/>' +
+    '<rect x="7" y="5.5" width="2" height="1" fill="#ffffff"/>' +
+    '<rect x="7" y="7.5" width="2" height="1" fill="#ffffff"/>' +
+    '<rect x="6.5" y="9" width="3" height="3" rx="0.6" fill="#ffffff"/>' +
+    '</svg>';
+
+  FT_ICON_FILE_AUDIO =
+    '<svg viewBox="0 0 16 16" width="16" height="16">' +
+    '<circle cx="8" cy="8" r="6.5" fill="#ec4899"/>' +
+    '<circle cx="8" cy="8" r="4.5" fill="none" stroke="#f472b6" stroke-width="0.8"/>' +
+    '<circle cx="8" cy="8" r="1.8" fill="#ffffff"/>' +
+    '<circle cx="8" cy="8" r="0.8" fill="#ec4899"/>' +
+    '</svg>';
+
+  FT_ICON_FILE_VIDEO =
+    '<svg viewBox="0 0 16 16" width="16" height="16">' +
+    '<rect x="2" y="2.5" width="12" height="11" rx="1.5" fill="#8b5cf6"/>' +
+    '<rect x="3" y="4" width="1.2" height="1.2" rx="0.2" fill="#ffffff"/>' +
+    '<rect x="3" y="7.4" width="1.2" height="1.2" rx="0.2" fill="#ffffff"/>' +
+    '<rect x="3" y="10.8" width="1.2" height="1.2" rx="0.2" fill="#ffffff"/>' +
+    '<rect x="11.8" y="4" width="1.2" height="1.2" rx="0.2" fill="#ffffff"/>' +
+    '<rect x="11.8" y="7.4" width="1.2" height="1.2" rx="0.2" fill="#ffffff"/>' +
+    '<rect x="11.8" y="10.8" width="1.2" height="1.2" rx="0.2" fill="#ffffff"/>' +
+    '<path d="M 6.5 5.8 L 10.5 8 L 6.5 10.2 Z" fill="#ffffff"/>' +
+    '</svg>';
+
+  FT_ICON_FILE_PACKAGE =
+    '<svg viewBox="0 0 16 16" width="16" height="16">' +
+    '<path d="M 2.5 5 L 8 2 L 13.5 5 L 13.5 12 C 13.5 12.6 13 13 12.5 13 L 3.5 13 C 3 13 2.5 12.6 2.5 12 Z" fill="#d97706"/>' +
+    '<path d="M 2.5 5 L 8 8 L 13.5 5" fill="none" stroke="#b45309" stroke-width="0.8"/>' +
+    '<line x1="8" y1="8" x2="8" y2="13" stroke="#b45309" stroke-width="0.8"/>' +
+    '<path d="M 6.5 2.8 L 6.5 8 L 9.5 8 L 9.5 2.8 Z" fill="#fde68a" opacity="0.9"/>' +
+    '</svg>';
+
+  FT_ICON_FILE_EXECUTABLE =
+    '<svg viewBox="0 0 16 16" width="16" height="16">' +
+    '<rect x="2.5" y="1.5" width="11" height="13" rx="1.5" fill="#059669"/>' +
+    '<path d="M 5 6 L 7.5 8 L 5 10 M 8.5 10 L 11 10" stroke="#ffffff" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>' +
+    '</svg>';
+
+  FT_ICON_FILE_FONT =
+    '<svg viewBox="0 0 16 16" width="16" height="16">' +
+    '<rect x="2.5" y="1.5" width="11" height="13" rx="1.5" fill="#06b6d4"/>' +
+    '<path d="M 5.5 11.5 L 8 4.5 L 10.5 11.5 M 6.3 9.5 L 9.7 9.5" stroke="#ffffff" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>' +
+    '</svg>';
+
+  FT_ICON_FILE_DISK_IMAGE =
+    '<svg viewBox="0 0 16 16" width="16" height="16">' +
+    '<circle cx="8" cy="8" r="6.5" fill="#64748b"/>' +
+    '<circle cx="8" cy="8" r="5" fill="none" stroke="#94a3b8" stroke-width="1"/>' +
+    '<circle cx="8" cy="8" r="2.5" fill="#f1f5f9"/>' +
+    '<circle cx="8" cy="8" r="1.2" fill="#64748b"/>' +
     '</svg>';
 
   { Places Icons }
@@ -912,9 +1003,35 @@ begin
   { Files & Directories }
   RegisterIcon('folder', FT_ICON_FOLDER);
   RegisterIcon('file', FT_ICON_FILE);
+  RegisterIcon('file-text', FT_ICON_FILE_TEXT);
+  RegisterIcon('text', FT_ICON_FILE_TEXT);
+  RegisterIcon('file-pdf', FT_ICON_FILE_PDF);
+  RegisterIcon('pdf', FT_ICON_FILE_PDF);
+  RegisterIcon('file-document', FT_ICON_FILE_DOCUMENT);
+  RegisterIcon('document', FT_ICON_FILE_DOCUMENT);
+  RegisterIcon('file-spreadsheet', FT_ICON_FILE_SPREADSHEET);
+  RegisterIcon('spreadsheet', FT_ICON_FILE_SPREADSHEET);
+  RegisterIcon('file-presentation', FT_ICON_FILE_PRESENTATION);
+  RegisterIcon('presentation', FT_ICON_FILE_PRESENTATION);
   RegisterIcon('file-image', FT_ICON_FILE_IMAGE);
+  RegisterIcon('image', FT_ICON_FILE_IMAGE);
   RegisterIcon('file-code', FT_ICON_FILE_CODE);
+  RegisterIcon('code', FT_ICON_FILE_CODE);
   RegisterIcon('file-archive', FT_ICON_FILE_ARCHIVE);
+  RegisterIcon('archive', FT_ICON_FILE_ARCHIVE);
+  RegisterIcon('file-audio', FT_ICON_FILE_AUDIO);
+  RegisterIcon('audio', FT_ICON_FILE_AUDIO);
+  RegisterIcon('file-video', FT_ICON_FILE_VIDEO);
+  RegisterIcon('video', FT_ICON_FILE_VIDEO);
+  RegisterIcon('file-package', FT_ICON_FILE_PACKAGE);
+  RegisterIcon('package', FT_ICON_FILE_PACKAGE);
+  RegisterIcon('file-executable', FT_ICON_FILE_EXECUTABLE);
+  RegisterIcon('executable', FT_ICON_FILE_EXECUTABLE);
+  RegisterIcon('file-font', FT_ICON_FILE_FONT);
+  RegisterIcon('font', FT_ICON_FILE_FONT);
+  RegisterIcon('file-disk-image', FT_ICON_FILE_DISK_IMAGE);
+  RegisterIcon('disk-image', FT_ICON_FILE_DISK_IMAGE);
+  RegisterIcon('iso', FT_ICON_FILE_DISK_IMAGE);
 
   { Places }
   RegisterIcon('place-home', FT_ICON_PLACE_HOME);

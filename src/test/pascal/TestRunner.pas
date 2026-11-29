@@ -65,6 +65,7 @@ type
     procedure TestMonochromeDarkModeAdaptation();
     procedure TestCustomIconRegistration();
     procedure TestIconBitmapRendering();
+    procedure TestFileTypeIconsExistAndRender();
   end;
 
   TFtDesktopWidgetsTest = class(TTestCase)
@@ -410,6 +411,70 @@ begin
   img := FtGetIconBitmap('lock', 16, 16, False);
   AssertNotNull('Lock bitmap not nil', img);
   img.Free();
+end;
+
+procedure TFtIconsTest.TestFileTypeIconsExistAndRender();
+const
+  ExpectedIcons: array[0..15] of string = (
+    'folder',
+    'file',
+    'file-text',
+    'file-pdf',
+    'file-document',
+    'file-spreadsheet',
+    'file-presentation',
+    'file-image',
+    'file-code',
+    'file-archive',
+    'file-audio',
+    'file-video',
+    'file-package',
+    'file-executable',
+    'file-font',
+    'file-disk-image'
+  );
+var
+  i: Integer;
+  iconName: string;
+  img16, img48: TFloriaImage;
+begin
+  for i := 0 to High(ExpectedIcons) do
+  begin
+    iconName := ExpectedIcons[i];
+    AssertTrue('Icon manager has ' + iconName, FtIconManager().HasIcon(iconName));
+    AssertTrue('SVG for ' + iconName + ' is non-empty', Length(FtGetIconSvg(iconName)) > 0);
+
+    img16 := FtGetIconBitmap(iconName, 16, 16, False);
+    try
+      AssertNotNull('16px bitmap not nil for ' + iconName, img16);
+      AssertEquals('16px width for ' + iconName, 16, img16.Width);
+      AssertEquals('16px height for ' + iconName, 16, img16.Height);
+    finally
+      img16.Free();
+    end;
+
+    img48 := FtGetIconBitmap(iconName, 48, 48, False);
+    try
+      AssertNotNull('48px bitmap not nil for ' + iconName, img48);
+      AssertEquals('48px width for ' + iconName, 48, img48.Width);
+      AssertEquals('48px height for ' + iconName, 48, img48.Height);
+    finally
+      img48.Free();
+    end;
+  end;
+
+  // Test aliases
+  AssertTrue('Has text alias', FtIconManager().HasIcon('text'));
+  AssertTrue('Has pdf alias', FtIconManager().HasIcon('pdf'));
+  AssertTrue('Has document alias', FtIconManager().HasIcon('document'));
+  AssertTrue('Has spreadsheet alias', FtIconManager().HasIcon('spreadsheet'));
+  AssertTrue('Has presentation alias', FtIconManager().HasIcon('presentation'));
+  AssertTrue('Has audio alias', FtIconManager().HasIcon('audio'));
+  AssertTrue('Has video alias', FtIconManager().HasIcon('video'));
+  AssertTrue('Has package alias', FtIconManager().HasIcon('package'));
+  AssertTrue('Has executable alias', FtIconManager().HasIcon('executable'));
+  AssertTrue('Has font alias', FtIconManager().HasIcon('font'));
+  AssertTrue('Has iso alias', FtIconManager().HasIcon('iso'));
 end;
 
 procedure TFtCssTest.TestColorParsing();
