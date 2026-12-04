@@ -84,9 +84,9 @@ static void open_popup(void) {
     ft_window_set_window_type(g_popup, FT_WINDOW_TYPE_POPUP_MENU);
     ft_window_set_borderless(g_popup, 1);
 
-    g_area = ft_drawingarea_create(g_popup, 0, 0, 300, 200);
-    ft_drawingarea_on_paint(g_area, on_area_paint, NULL);
-    ft_drawingarea_on_mouse_down(g_area, on_area_mouse_down, NULL);
+    g_area = ft_drawing_area_create(g_popup, 0, 0, 300, 200);
+    ft_drawing_area_on_paint(g_area, on_area_paint, NULL);
+    ft_drawing_area_on_mouse_down(g_area, on_area_mouse_down, NULL);
     ft_widget_show(g_area);
 
     ft_window_set_position(g_popup, 220, 180);

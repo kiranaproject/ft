@@ -90,12 +90,12 @@ void on_copy_click(FtWidget widget, void* user_data) {
     (void)widget;
     (void)user_data;
     if (s_txt_selectable) {
-        ft_text_copy(s_txt_selectable);
+        ft_label_copy(s_txt_selectable);
         const char* clip = ft_clipboard_get_text();
         char buf[256];
         snprintf(buf, sizeof(buf), "Clipboard: %s", (clip && *clip) ? clip : "(empty)");
         if (s_lbl_clipboard)
-            ft_text_set_text(s_lbl_clipboard, buf);
+            ft_label_set_text(s_lbl_clipboard, buf);
         printf("[Floria Toolkit C] Copy button pressed -> Clipboard: '%s'\n", clip ? clip : "");
     }
 }
@@ -113,8 +113,8 @@ int main(void) {
     FtWidget win = ft_window_create(500, 385, "Floria Toolkit (C Demo) - Widgets & Text");
 
     // Header: Static (Non-Selectable) Text
-    FtWidget lbl_header = ft_text_create(win, 30, 14, 440, 22, "Static Label (Non-Selectable): Floria GUI Showcase");
-    ft_text_set_selectable(lbl_header, 0);
+    FtWidget lbl_header = ft_label_create(win, 30, 14, 440, 22, "Static Label (Non-Selectable): Floria GUI Showcase");
+    ft_label_set_selectable(lbl_header, 0);
 
     // Row 1: Theme & Dark Mode
     FtWidget btn1 = ft_button_create(win, 30, 42, 205, 42, "Next Theme");
@@ -148,26 +148,26 @@ int main(void) {
     // Row 4: Switch Widgets
     FtWidget sw_dark = ft_switch_create(win, 30, 204, 205, 26, "Dark Mode");
     ft_switch_set_checked(sw_dark, ft_theme_get_dark_mode());
-    ft_switch_on_toggle(sw_dark, on_switch_dark_toggle, (void*)"DarkSwitch");
+    ft_switch_on_change(sw_dark, on_switch_dark_toggle, (void*)"DarkSwitch");
 
     FtWidget sw_shadow = ft_switch_create(win, 265, 204, 205, 26, "Drop Shadows");
     ft_switch_set_checked(sw_shadow, ft_theme_get_shadow());
-    ft_switch_on_toggle(sw_shadow, on_switch_shadow_toggle, (void*)"ShadowSwitch");
+    ft_switch_on_change(sw_shadow, on_switch_shadow_toggle, (void*)"ShadowSwitch");
 
     // Row 5: Selectable Text Widget (User can select text and copy via mouse drag or Ctrl+C)
-    s_txt_selectable = ft_text_create(win, 30, 246, 440, 26, "Selectable Text: Click & drag to select me, or Ctrl+C to copy!");
-    ft_text_set_selectable(s_txt_selectable, 1);
+    s_txt_selectable = ft_label_create(win, 30, 246, 440, 26, "Selectable Text: Click & drag to select me, or Ctrl+C to copy!");
+    ft_label_set_selectable(s_txt_selectable, 1);
 
     // Row 6: Non-Selectable Label Widget
-    FtWidget lbl_static2 = ft_text_create(win, 30, 280, 440, 24, "Static Label (Non-Selectable): Try clicking here - no selection!");
-    ft_text_set_selectable(lbl_static2, 0);
+    FtWidget lbl_static2 = ft_label_create(win, 30, 280, 440, 24, "Static Label (Non-Selectable): Try clicking here - no selection!");
+    ft_label_set_selectable(lbl_static2, 0);
 
     // Row 7: Clipboard Demonstration Controls
     FtWidget btn_copy = ft_button_create(win, 30, 318, 190, 38, "Copy Selected Text");
     ft_button_on_click(btn_copy, on_copy_click, NULL);
 
-    s_lbl_clipboard = ft_text_create(win, 235, 318, 240, 38, "Clipboard: (empty)");
-    ft_text_set_selectable(s_lbl_clipboard, 1);
+    s_lbl_clipboard = ft_label_create(win, 235, 318, 240, 38, "Clipboard: (empty)");
+    ft_label_set_selectable(s_lbl_clipboard, 1);
 
     ft_widget_show(win);
     ft_main_loop();

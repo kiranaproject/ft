@@ -12,8 +12,8 @@ int main(int argc, char* argv[]) {
     ft_widget_show(win);
 
     /* Title & Explanation */
-    ft_text_create(win, 30, 20, 900, 32, "Dynamic Container Render Area Conformance");
-    ft_text_create(win, 30, 55, 900, 24, "Child items automatically conform to container shape (0px sharp, 16px rounded, 28px squircle) with zero per-widget edits.");
+    ft_label_create(win, 30, 20, 900, 32, "Dynamic Container Render Area Conformance");
+    ft_label_create(win, 30, 55, 900, 24, "Child items automatically conform to container shape (0px sharp, 16px rounded, 28px squircle) with zero per-widget edits.");
 
     double radii[3] = {0.0, 16.0, 28.0};
     const char* titles[3] = {
@@ -53,19 +53,19 @@ int main(int argc, char* argv[]) {
 
         char title_buf[64];
         snprintf(title_buf, sizeof(title_buf), "%s", titles[i]);
-        FtWidget lbl_t = ft_text_create(banner, 16, 12, card_w - 32, 22, title_buf);
+        FtWidget lbl_t = ft_label_create(banner, 16, 12, card_w - 32, 22, title_buf);
         ft_widget_set_style(lbl_t, "color: #FFFFFF; font-size: 14px; font-weight: bold;");
 
         char rad_buf[64];
         snprintf(rad_buf, sizeof(rad_buf), "Inner Radius: %.1f px", rrad);
-        FtWidget lbl_r = ft_text_create(banner, 16, 36, card_w - 32, 18, rad_buf);
+        FtWidget lbl_r = ft_label_create(banner, 16, 36, card_w - 32, 18, rad_buf);
         ft_widget_set_style(lbl_r, "color: #E2E8F0; font-size: 12px;");
 
         /* Interior Content Area */
-        ft_text_create(card, 16, 85, card_w - 32, 20, "Child widgets and fills rendered");
-        ft_text_create(card, 16, 110, card_w - 32, 20, "inside this container adhere");
-        ft_text_create(card, 16, 135, card_w - 32, 20, "to the exact inner contour.");
-        ft_text_create(card, 16, 160, card_w - 32, 20, "Zero per-widget styling hacks!");
+        ft_label_create(card, 16, 85, card_w - 32, 20, "Child widgets and fills rendered");
+        ft_label_create(card, 16, 110, card_w - 32, 20, "inside this container adhere");
+        ft_label_create(card, 16, 135, card_w - 32, 20, "to the exact inner contour.");
+        ft_label_create(card, 16, 160, card_w - 32, 20, "Zero per-widget styling hacks!");
 
         /* Child Buttons inside card */
         FtWidget btn1 = ft_button_create(card, 16, 210, card_w - 32, 36, "Interactive Action");
@@ -81,7 +81,7 @@ int main(int argc, char* argv[]) {
         ft_container_set_scrollbar_mode(footer, 0);
         ft_container_set_padding(footer, 0.0, 0.0);
 
-        FtWidget foot_lbl = ft_text_create(footer, 16, 14, card_w - 32, 20, "Bottom Footer (Auto-clipped)");
+        FtWidget foot_lbl = ft_label_create(footer, 16, 14, card_w - 32, 20, "Bottom Footer (Auto-clipped)");
         ft_widget_set_style(foot_lbl, "color: #94A3B8; font-size: 12px; font-weight: bold;");
     }
 

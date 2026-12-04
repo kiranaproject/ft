@@ -9,14 +9,12 @@ uses
   Ft.Canvas, Floria.Font, Ft.Widget, Ft.Widget.Containers, Ft.Theme, Ft.Css;
 
 type
-  TFtSplitterOrientation = (soHorizontal, soVertical);
-
   TFtSplitterPositionChangeEvent = procedure(Sender: TObject; Position: Double) of object;
   TFtSplitterPositionCallback = procedure(Sender: Pointer; Position: Double; UserData: Pointer); cdecl;
 
   TFtSplitter = class(TFtWidget)
   private
-    FOrientation: TFtSplitterOrientation;
+    FOrientation: TFtOrientation;
     FPane1: TFtWidget;
     FPane2: TFtWidget;
     FSplitterSize: Double;
@@ -35,7 +33,7 @@ type
     FOnPositionChangeCb: TFtSplitterPositionCallback;
     FUserData: Pointer;
 
-    procedure SetOrientation(AValue: TFtSplitterOrientation);
+    procedure SetOrientation(AValue: TFtOrientation);
     procedure SetSplitterSize(AValue: Double);
     procedure SetSplitterPos(AValue: Double);
     procedure SetMinPane1Size(AValue: Double);
@@ -66,7 +64,7 @@ type
     procedure MouseLeave(); override;
     function GetCursor(): Integer; override;
 
-    property Orientation: TFtSplitterOrientation read FOrientation write SetOrientation;
+    property Orientation: TFtOrientation read FOrientation write SetOrientation;
     property Pane1: TFtWidget read FPane1 write SetPane1;
     property Pane2: TFtWidget read FPane2 write SetPane2;
     property SplitterSize: Double read FSplitterSize write SetSplitterSize;
@@ -88,7 +86,7 @@ uses
 constructor TFtSplitter.Create(AParent: TFtWidget);
 begin
   inherited Create(AParent);
-  FOrientation := soHorizontal;
+  FOrientation := ftoHorizontal;
   FPane1 := nil;
   FPane2 := nil;
   FSplitterSize := 6.0;
@@ -112,13 +110,13 @@ begin
     begin
       Width := Round(FSplitterSize);
       Height := AParent.Height;
-      FOrientation := soHorizontal;
+      FOrientation := ftoHorizontal;
     end
     else
     begin
       Width := AParent.Width;
       Height := Round(FSplitterSize);
-      FOrientation := soVertical;
+      FOrientation := ftoVertical;
     end;
     FPreferredWidth := Width;
     FPreferredHeight := Height;
@@ -135,7 +133,7 @@ begin
   Result := 'splitter';
 end;
 
-procedure TFtSplitter.SetOrientation(AValue: TFtSplitterOrientation);
+procedure TFtSplitter.SetOrientation(AValue: TFtOrientation);
 begin
   if FOrientation <> AValue then
   begin
@@ -158,7 +156,7 @@ procedure TFtSplitter.SetSplitterPos(AValue: Double);
 var
   maxPos: Double;
 begin
-  if FOrientation = soHorizontal then
+  if FOrientation = ftoHorizontal then
     maxPos := Width - FSplitterSize - FMinPane2Size
   else
     maxPos := Height - FSplitterSize - FMinPane2Size;
@@ -184,7 +182,7 @@ begin
   if ARatio < 0.05 then ARatio := 0.05;
   if ARatio > 0.95 then ARatio := 0.95;
 
-  if FOrientation = soHorizontal then
+  if FOrientation = ftoHorizontal then
     total := Width
   else
     total := Height;
@@ -283,13 +281,13 @@ begin
 
   if FSplitterPos < 0.0 then
   begin
-    if FOrientation = soHorizontal then
+    if FOrientation = ftoHorizontal then
       FSplitterPos := (Width - FSplitterSize) * 0.5
     else
       FSplitterPos := (Height - FSplitterSize) * 0.5;
   end;
 
-  if FOrientation = soHorizontal then
+  if FOrientation = ftoHorizontal then
   begin
     BX := X + FSplitterPos;
     BY := Y;
@@ -353,13 +351,13 @@ var
 begin
   if FSplitterPos < 0.0 then
   begin
-    if FOrientation = soHorizontal then
+    if FOrientation = ftoHorizontal then
       FSplitterPos := (Width - FSplitterSize) * 0.5
     else
       FSplitterPos := (Height - FSplitterSize) * 0.5;
   end;
 
-  if FOrientation = soHorizontal then
+  if FOrientation = ftoHorizontal then
   begin
     p1W := Round(FSplitterPos);
     if p1W < Round(FMinPane1Size) then p1W := Round(FMinPane1Size);
@@ -420,7 +418,7 @@ begin
     dotR := 0.3; dotG := 0.3; dotB := 0.3; dotA := 0.25;
   end;
 
-  if FOrientation = soHorizontal then
+  if FOrientation = ftoHorizontal then
   begin
     Canvas.DrawCircle(cx, cy - 8.0, 1.2, dotR, dotG, dotB, dotA);
     Canvas.DrawCircle(cx, cy,       1.2, dotR, dotG, dotB, dotA);
@@ -514,7 +512,7 @@ begin
     end
     else
     begin
-      if FOrientation = soHorizontal then
+      if FOrientation = ftoHorizontal then
         FDragStartMouse := AX
       else
         FDragStartMouse := AY;
@@ -645,7 +643,7 @@ begin
     end
     else
     begin
-      if FOrientation = soHorizontal then
+      if FOrientation = ftoHorizontal then
         delta := AX - FDragStartMouse
       else
         delta := AY - FDragStartMouse;
@@ -685,7 +683,7 @@ begin
     end
     else
     begin
-      if FOrientation = soHorizontal then
+      if FOrientation = ftoHorizontal then
         Result := FT_CURSOR_SIZE_H
       else
         Result := FT_CURSOR_SIZE_V;

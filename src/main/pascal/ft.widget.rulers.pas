@@ -19,8 +19,7 @@ uses
   Ft.Widget;
 
 type
-  TFtRulerOrientation = (ftroHorizontal, ftroVertical);
-  TFtRulerUnit = (fruPixels, fruPoints, fruMillimeters, fruCentimeters, fruInches);
+  TFtRulerUnit = (ftruPixels = 0, ftruPoints = 1, ftruMillimeters = 2, ftruCentimeters = 3, ftruInches = 4);
 
   TFtRuler = class;
 
@@ -29,7 +28,7 @@ type
   { TFtRuler }
   TFtRuler = class(TFtWidget)
   private
-    FOrientation: TFtRulerOrientation;
+    FOrientation: TFtOrientation;
     FUnitKind: TFtRulerUnit;
     FOrigin: Double;        { Screen pixel position where World 0 is mapped }
     FScale: Double;         { Zoom factor (1.0 = 100%) }
@@ -48,7 +47,7 @@ type
   protected
     function GetElementType(): string; override;
   public
-    constructor Create(AParent: TFtWidget; AOrientation: TFtRulerOrientation = ftroHorizontal); reintroduce;
+    constructor Create(AParent: TFtWidget; AOrientation: TFtOrientation = ftoHorizontal); reintroduce;
     destructor Destroy(); override;
 
     procedure Draw(Canvas: TFtCanvas); override;
@@ -59,7 +58,7 @@ type
     procedure SetOriginAndScale(AOrigin, AScale: Double);
     procedure SetPointerPosition(APos: Double);
 
-    property Orientation: TFtRulerOrientation read FOrientation write FOrientation;
+    property Orientation: TFtOrientation read FOrientation write FOrientation;
     property UnitKind: TFtRulerUnit read FUnitKind write FUnitKind;
     property Origin: Double read FOrigin write FOrigin;
     property Scale: Double read FScale write FScale;
@@ -73,11 +72,11 @@ type
 
 implementation
 
-constructor TFtRuler.Create(AParent: TFtWidget; AOrientation: TFtRulerOrientation);
+constructor TFtRuler.Create(AParent: TFtWidget; AOrientation: TFtOrientation);
 begin
   inherited Create(AParent);
   FOrientation := AOrientation;
-  FUnitKind := fruPixels;
+  FUnitKind := ftruPixels;
   FOrigin := 0.0;
   FScale := 1.0;
   FPointerPos := -1.0;
@@ -89,7 +88,7 @@ begin
   FOnCreateGuide := nil;
   FFont := FtFontManager().GetFont('sans-serif,8');
 
-  if FOrientation = ftroHorizontal then
+  if FOrientation = ftoHorizontal then
   begin
     Height := FThickness;
     PreferredHeight := FThickness;
@@ -136,11 +135,11 @@ end;
 function TFtRuler.GetPixelsPerUnit(): Double;
 begin
   case FUnitKind of
-    fruPixels:      Result := 1.0;
-    fruPoints:      Result := FDPI / 72.0;          { 1 pt = 1/72 in }
-    fruInches:      Result := FDPI;                 { 1 in = 96 px }
-    fruMillimeters: Result := FDPI / 25.4;          { 1 mm = 1/25.4 in }
-    fruCentimeters: Result := (FDPI / 25.4) * 10.0; { 1 cm = 10 mm }
+    ftruPixels:      Result := 1.0;
+    ftruPoints:      Result := FDPI / 72.0;          { 1 pt = 1/72 in }
+    ftruInches:      Result := FDPI;                 { 1 in = 96 px }
+    ftruMillimeters: Result := FDPI / 25.4;          { 1 mm = 1/25.4 in }
+    ftruCentimeters: Result := (FDPI / 25.4) * 10.0; { 1 cm = 10 mm }
     else            Result := 1.0;
   end;
 end;
@@ -201,7 +200,7 @@ begin
     Canvas.DrawRect(X, Y, Width, Height, bgR, bgG, bgB, 1.0);
 
     // 2. Draw outer border divider line
-    if FOrientation = ftroHorizontal then
+    if FOrientation = ftoHorizontal then
       Canvas.DrawLine(X, Y + Height - 1, X + Width, Y + Height - 1, 1.0, bdR, bdG, bdB, 1.0)
     else
       Canvas.DrawLine(X + Width - 1, Y, X + Width - 1, Y + Height, 1.0, bdR, bdG, bdB, 1.0);
@@ -236,7 +235,7 @@ begin
       minorStep := majorStep / 2.0;
 
     // 4. Determine visible world bounds
-    if FOrientation = ftroHorizontal then
+    if FOrientation = ftoHorizontal then
     begin
       startScr := 0.0;
       endScr := Width;
@@ -272,7 +271,7 @@ begin
       else
         tickLen := FThickness * 0.25;
 
-      if FOrientation = ftroHorizontal then
+      if FOrientation = ftoHorizontal then
       begin
         if (s >= 0) and (s <= Width) then
         begin
@@ -284,7 +283,7 @@ begin
           end;
         end;
       end
-      else // ftroVertical
+      else // ftoVertical
       begin
         if (s >= 0) and (s <= Height) then
         begin
@@ -304,7 +303,7 @@ begin
     // 6. Draw Pointer Hairline Tracking Marker
     if FShowPointer and (FPointerPos >= 0.0) then
     begin
-      if FOrientation = ftroHorizontal then
+      if FOrientation = ftoHorizontal then
       begin
         if (FPointerPos >= 0.0) and (FPointerPos <= Width) then
           Canvas.DrawLine(Round(X + FPointerPos), Y, Round(X + FPointerPos), Y + Height, 1.5, ptrR, ptrG, ptrB, 1.0);
@@ -331,7 +330,7 @@ end;
 procedure TFtRuler.MouseMove(AX, AY: Integer);
 begin
   inherited MouseMove(AX, AY);
-  if FOrientation = ftroHorizontal then
+  if FOrientation = ftoHorizontal then
     FPointerPos := AX - X
   else
     FPointerPos := AY - Y;
@@ -349,13 +348,13 @@ begin
     FIsDraggingGuide := False;
     if Assigned(FOnCreateGuide) then
     begin
-      if FOrientation = ftroHorizontal then
+      if FOrientation = ftoHorizontal then
         pos := AY - Y
       else
         pos := AX - X;
 
       ppu := GetPixelsPerUnit();
-      if FOrientation = ftroHorizontal then
+      if FOrientation = ftoHorizontal then
         wldPos := (AY - FOrigin) / (FScale * ppu)
       else
         wldPos := (AX - FOrigin) / (FScale * ppu);

@@ -68,10 +68,10 @@ ft.ft_widget_set_opacity.restype = None
 ft.ft_widget_set_style.argtypes = [ctypes.c_void_p, ctypes.c_char_p]
 ft.ft_widget_set_style.restype = None
 
-ft.ft_text_create.argtypes = [ctypes.c_void_p, ctypes.c_int32, ctypes.c_int32, ctypes.c_int32, ctypes.c_int32, ctypes.c_char_p]
-ft.ft_text_create.restype = ctypes.c_void_p
-ft.ft_text_set_text.argtypes = [ctypes.c_void_p, ctypes.c_char_p]
-ft.ft_text_set_text.restype = None
+ft.ft_label_create.argtypes = [ctypes.c_void_p, ctypes.c_int32, ctypes.c_int32, ctypes.c_int32, ctypes.c_int32, ctypes.c_char_p]
+ft.ft_label_create.restype = ctypes.c_void_p
+ft.ft_label_set_text.argtypes = [ctypes.c_void_p, ctypes.c_char_p]
+ft.ft_label_set_text.restype = None
 
 ft.ft_button_create.argtypes = [ctypes.c_void_p, ctypes.c_int32, ctypes.c_int32, ctypes.c_int32, ctypes.c_int32, ctypes.c_char_p]
 ft.ft_button_create.restype = ctypes.c_void_p
@@ -162,7 +162,7 @@ def main():
     ft.ft_button_set_corner_radius(btn_new_tab, 4.0)
 
     # Terminal Visual Mode Indicator on the right of the tab bar
-    lbl_glass_status = ft.ft_text_create(tab_bar, win_w - 235, 12, 225, 20, to_bytes("[32-bit ARGB TrueColor Visual]"))
+    lbl_glass_status = ft.ft_label_create(tab_bar, win_w - 235, 12, 225, 20, to_bytes("[32-bit ARGB TrueColor Visual]"))
     ft.ft_widget_set_style(lbl_glass_status, to_bytes("color: #e95420; font-size: 11px; font-weight: bold;"))
 
     # -------------------------------------------------------------
@@ -173,34 +173,34 @@ def main():
     line_h = 22
 
     # Prompt 1
-    p1_user = ft.ft_text_create(win, term_x, cur_y, 100, line_h, to_bytes("afumi@ubuntu"))
+    p1_user = ft.ft_label_create(win, term_x, cur_y, 100, line_h, to_bytes("afumi@ubuntu"))
     ft.ft_widget_set_style(p1_user, to_bytes("color: #4ade80; font-size: 13px; font-weight: bold;"))
 
-    p1_sep = ft.ft_text_create(win, term_x + 98, cur_y, 8, line_h, to_bytes(":"))
+    p1_sep = ft.ft_label_create(win, term_x + 98, cur_y, 8, line_h, to_bytes(":"))
     ft.ft_widget_set_style(p1_sep, to_bytes("color: #a1a1aa; font-size: 13px;"))
 
-    p1_dir = ft.ft_text_create(win, term_x + 108, cur_y, 185, line_h, to_bytes("~/projects/floria-toolkit"))
+    p1_dir = ft.ft_label_create(win, term_x + 108, cur_y, 185, line_h, to_bytes("~/projects/floria-toolkit"))
     ft.ft_widget_set_style(p1_dir, to_bytes("color: #38bdf8; font-size: 13px; font-weight: bold;"))
 
-    p1_cmd = ft.ft_text_create(win, term_x + 298, cur_y, 300, line_h, to_bytes("$ git status"))
+    p1_cmd = ft.ft_label_create(win, term_x + 298, cur_y, 300, line_h, to_bytes("$ git status"))
     ft.ft_widget_set_style(p1_cmd, to_bytes("color: #ffffff; font-size: 13px;"))
 
     cur_y += line_h + 2
 
     # Git status details
-    out1 = ft.ft_text_create(win, term_x, cur_y, 400, line_h, to_bytes("On branch main"))
+    out1 = ft.ft_label_create(win, term_x, cur_y, 400, line_h, to_bytes("On branch main"))
     ft.ft_widget_set_style(out1, to_bytes("color: #f4f4f5; font-size: 12px; font-weight: bold;"))
     cur_y += line_h
 
-    out2 = ft.ft_text_create(win, term_x, cur_y, 500, line_h, to_bytes("Your branch is up to date with 'origin/main'."))
+    out2 = ft.ft_label_create(win, term_x, cur_y, 500, line_h, to_bytes("Your branch is up to date with 'origin/main'."))
     ft.ft_widget_set_style(out2, to_bytes("color: #a1a1aa; font-size: 12px;"))
     cur_y += line_h
 
-    out3 = ft.ft_text_create(win, term_x, cur_y, 400, line_h, to_bytes("Changes to be committed:"))
+    out3 = ft.ft_label_create(win, term_x, cur_y, 400, line_h, to_bytes("Changes to be committed:"))
     ft.ft_widget_set_style(out3, to_bytes("color: #facc15; font-size: 12px; font-weight: bold;"))
     cur_y += line_h
 
-    out4 = ft.ft_text_create(win, term_x, cur_y, 550, line_h, to_bytes("  (use \"git restore --staged <file>...\" to unstage)"))
+    out4 = ft.ft_label_create(win, term_x, cur_y, 550, line_h, to_bytes("  (use \"git restore --staged <file>...\" to unstage)"))
     ft.ft_widget_set_style(out4, to_bytes("color: #71717a; font-size: 12px;"))
     cur_y += line_h
 
@@ -212,50 +212,50 @@ def main():
     ]
 
     for fname, note in files:
-        f_lbl = ft.ft_text_create(win, term_x + 16, cur_y, 350, line_h, to_bytes(fname))
+        f_lbl = ft.ft_label_create(win, term_x + 16, cur_y, 350, line_h, to_bytes(fname))
         ft.ft_widget_set_style(f_lbl, to_bytes("color: #22c55e; font-size: 12px; font-weight: bold;"))
 
-        n_lbl = ft.ft_text_create(win, term_x + 375, cur_y, 420, line_h, to_bytes(note))
+        n_lbl = ft.ft_label_create(win, term_x + 375, cur_y, 420, line_h, to_bytes(note))
         ft.ft_widget_set_style(n_lbl, to_bytes("color: #94a3b8; font-size: 12px;"))
         cur_y += line_h
 
     cur_y += 6
 
     # Prompt 2: system banner
-    p2_user = ft.ft_text_create(win, term_x, cur_y, 100, line_h, to_bytes("afumi@ubuntu"))
+    p2_user = ft.ft_label_create(win, term_x, cur_y, 100, line_h, to_bytes("afumi@ubuntu"))
     ft.ft_widget_set_style(p2_user, to_bytes("color: #4ade80; font-size: 13px; font-weight: bold;"))
 
-    p2_sep = ft.ft_text_create(win, term_x + 98, cur_y, 8, line_h, to_bytes(":"))
+    p2_sep = ft.ft_label_create(win, term_x + 98, cur_y, 8, line_h, to_bytes(":"))
     ft.ft_widget_set_style(p2_sep, to_bytes("color: #a1a1aa; font-size: 13px;"))
 
-    p2_dir = ft.ft_text_create(win, term_x + 108, cur_y, 185, line_h, to_bytes("~/projects/floria-toolkit"))
+    p2_dir = ft.ft_label_create(win, term_x + 108, cur_y, 185, line_h, to_bytes("~/projects/floria-toolkit"))
     ft.ft_widget_set_style(p2_dir, to_bytes("color: #38bdf8; font-size: 13px; font-weight: bold;"))
 
-    p2_cmd = ft.ft_text_create(win, term_x + 298, cur_y, 400, line_h, to_bytes("$ ./floria --display-info"))
+    p2_cmd = ft.ft_label_create(win, term_x + 298, cur_y, 400, line_h, to_bytes("$ ./floria --display-info"))
     ft.ft_widget_set_style(p2_cmd, to_bytes("color: #ffffff; font-size: 13px;"))
     cur_y += line_h + 2
 
     # Info banner line 1
-    sys1 = ft.ft_text_create(win, term_x + 8, cur_y, 700, line_h, to_bytes("[OK] Compositor: Active  |  Depth: 32-bit TrueColor  |  Engine: AggPas Subpixel AA"))
+    sys1 = ft.ft_label_create(win, term_x + 8, cur_y, 700, line_h, to_bytes("[OK] Compositor: Active  |  Depth: 32-bit TrueColor  |  Engine: AggPas Subpixel AA"))
     ft.ft_widget_set_style(sys1, to_bytes("color: #a78bfa; font-size: 12px; font-weight: bold;"))
     cur_y += line_h
 
     # Info banner line 2
-    sys2 = ft.ft_text_create(win, term_x + 8, cur_y, 750, line_h, to_bytes("[OK] Window Background: Translucent  |  Widgets & Text: 100% Solid & Crisp"))
+    sys2 = ft.ft_label_create(win, term_x + 8, cur_y, 750, line_h, to_bytes("[OK] Window Background: Translucent  |  Widgets & Text: 100% Solid & Crisp"))
     ft.ft_widget_set_style(sys2, to_bytes("color: #38bdf8; font-size: 12px;"))
     cur_y += line_h + 4
 
     # Active Prompt 3 with cursor block
-    p3_user = ft.ft_text_create(win, term_x, cur_y, 100, line_h, to_bytes("afumi@ubuntu"))
+    p3_user = ft.ft_label_create(win, term_x, cur_y, 100, line_h, to_bytes("afumi@ubuntu"))
     ft.ft_widget_set_style(p3_user, to_bytes("color: #4ade80; font-size: 13px; font-weight: bold;"))
 
-    p3_sep = ft.ft_text_create(win, term_x + 98, cur_y, 8, line_h, to_bytes(":"))
+    p3_sep = ft.ft_label_create(win, term_x + 98, cur_y, 8, line_h, to_bytes(":"))
     ft.ft_widget_set_style(p3_sep, to_bytes("color: #a1a1aa; font-size: 13px;"))
 
-    p3_dir = ft.ft_text_create(win, term_x + 108, cur_y, 185, line_h, to_bytes("~/projects/floria-toolkit"))
+    p3_dir = ft.ft_label_create(win, term_x + 108, cur_y, 185, line_h, to_bytes("~/projects/floria-toolkit"))
     ft.ft_widget_set_style(p3_dir, to_bytes("color: #38bdf8; font-size: 13px; font-weight: bold;"))
 
-    p3_cmd = ft.ft_text_create(win, term_x + 298, cur_y, 30, line_h, to_bytes("$ #"))
+    p3_cmd = ft.ft_label_create(win, term_x + 298, cur_y, 30, line_h, to_bytes("$ #"))
     ft.ft_widget_set_style(p3_cmd, to_bytes("color: #ffffff; font-size: 13px; font-weight: bold;"))
 
     # -------------------------------------------------------------
@@ -274,19 +274,19 @@ def main():
     ft.ft_container_set_draw_frame(panel, 1)
 
     # Card Title
-    card_title = ft.ft_text_create(panel, 16, 12, 500, 22, to_bytes("[Preferences] Terminal Background Transparency Controls"))
+    card_title = ft.ft_label_create(panel, 16, 12, 500, 22, to_bytes("[Preferences] Terminal Background Transparency Controls"))
     ft.ft_widget_set_style(card_title, to_bytes("color: #f4f4f5; font-size: 13px; font-weight: bold;"))
 
-    card_desc = ft.ft_text_create(panel, 16, 34, 780, 18, to_bytes(
+    card_desc = ft.ft_label_create(panel, 16, 34, 780, 18, to_bytes(
         "Window background is translucent (showing desktop). All text, buttons, and controls remain 100% solid & opaque."
     ))
     ft.ft_widget_set_style(card_desc, to_bytes("color: #a1a1aa; font-size: 11px;"))
 
     # Row 1: Slider and Presets
-    lbl_slider = ft.ft_text_create(panel, 16, 62, 140, 22, to_bytes("Background Opacity:"))
+    lbl_slider = ft.ft_label_create(panel, 16, 62, 140, 22, to_bytes("Background Opacity:"))
     ft.ft_widget_set_style(lbl_slider, to_bytes("color: #e4e4e7; font-size: 12px; font-weight: bold;"))
 
-    lbl_opacity_val = ft.ft_text_create(panel, 165, 62, 45, 22, to_bytes("80%"))
+    lbl_opacity_val = ft.ft_label_create(panel, 165, 62, 45, 22, to_bytes("80%"))
     ft.ft_widget_set_style(lbl_opacity_val, to_bytes("color: #38bdf8; font-size: 13px; font-weight: bold;"))
 
     slider = ft.ft_slider_create(panel, 215, 64, 210, 18, 0)
@@ -305,12 +305,12 @@ def main():
         ft.ft_window_set_background_opacity(win, val)
         ft.ft_slider_set_value(slider, val)
         pct = int(round(val * 100))
-        ft.ft_text_set_text(lbl_opacity_val, to_bytes(f"{pct}%"))
+        ft.ft_label_set_text(lbl_opacity_val, to_bytes(f"{pct}%"))
 
     def on_slider_change(sld, val, ud):
         ft.ft_window_set_background_opacity(win, val)
         pct = int(round(val * 100))
-        ft.ft_text_set_text(lbl_opacity_val, to_bytes(f"{pct}%"))
+        ft.ft_label_set_text(lbl_opacity_val, to_bytes(f"{pct}%"))
     cb_slider = SLIDER_CB(on_slider_change)
     g_callbacks.append(cb_slider)
     ft.ft_slider_on_change(slider, cb_slider, None)
@@ -333,7 +333,7 @@ def main():
         preset_x += btn_w + 8
 
     # Row 2: Background Tint Row
-    lbl_tint = ft.ft_text_create(panel, 16, 105, 135, 22, to_bytes("Background Tint:"))
+    lbl_tint = ft.ft_label_create(panel, 16, 105, 135, 22, to_bytes("Background Tint:"))
     ft.ft_widget_set_style(lbl_tint, to_bytes("color: #e4e4e7; font-size: 12px; font-weight: bold;"))
 
     tints = [

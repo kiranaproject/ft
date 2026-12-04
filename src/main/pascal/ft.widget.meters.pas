@@ -8,15 +8,13 @@ uses
   ctypes, SysUtils, Classes, Math, Floria.Canvas.Agg, Ft.Canvas, Floria.Font, Ft.Widget, Ft.Theme, Ft.Css, Ft.Animation;
 
 type
-  TFtSliderOrientation = (ftSliderHorizontal = 0, ftSliderVertical = 1);
-  TFtProgressOrientation = (ftProgressHorizontal = 0, ftProgressVertical = 1);
-
+  
   TFtSliderChangeCallback = procedure(Sender: Pointer; Value: Double; UserData: Pointer); cdecl;
 
   { TFtSlider }
   TFtSlider = class(TFtWidget)
   private
-    FOrientation: TFtSliderOrientation;
+    FOrientation: TFtOrientation;
     FMin: Double;
     FMax: Double;
     FValue: Double;
@@ -26,7 +24,7 @@ type
     FState: TFtButtonState;
     FOnChange: TFtSliderChangeCallback;
     FUserData: Pointer;
-    procedure SetOrientation(AValue: TFtSliderOrientation);
+    procedure SetOrientation(AValue: TFtOrientation);
     procedure SetMin(AValue: Double);
     procedure SetMax(AValue: Double);
     procedure SetValue(AValue: Double);
@@ -35,7 +33,7 @@ type
     procedure UpdateValueFromPos(AX, AY: Integer);
     function ClampValue(AValue: Double): Double;
   public
-    constructor Create(AParent: TFtWidget; AOrientation: TFtSliderOrientation = ftSliderHorizontal); reintroduce;
+    constructor Create(AParent: TFtWidget; AOrientation: TFtOrientation = ftoHorizontal); reintroduce;
 
     procedure Draw(Canvas: TFtCanvas); override;
     procedure MouseDown(AX, AY: Integer; AButton: Integer); override;
@@ -48,7 +46,7 @@ type
     function GetElementType(): string; override;
     function GetStatePseudoClass(): string; override;
 
-    property Orientation: TFtSliderOrientation read FOrientation write SetOrientation;
+    property Orientation: TFtOrientation read FOrientation write SetOrientation;
     property Min: Double read FMin write SetMin;
     property Max: Double read FMax write SetMax;
     property Value: Double read FValue write SetValue;
@@ -61,7 +59,7 @@ type
   { TFtProgressBar }
   TFtProgressBar = class(TFtWidget)
   private
-    FOrientation: TFtProgressOrientation;
+    FOrientation: TFtOrientation;
     FMin: Double;
     FMax: Double;
     FValue: Double;
@@ -69,7 +67,7 @@ type
     FShowText: Boolean;
     FTextFormat: string;
     FCornerRadius: Double;
-    procedure SetOrientation(AValue: TFtProgressOrientation);
+    procedure SetOrientation(AValue: TFtOrientation);
     procedure SetMin(AValue: Double);
     procedure SetMax(AValue: Double);
     procedure SetValue(AValue: Double);
@@ -79,7 +77,7 @@ type
     procedure SetCornerRadius(AValue: Double);
     function ClampValue(AValue: Double): Double;
   public
-    constructor Create(AParent: TFtWidget; AOrientation: TFtProgressOrientation = ftProgressHorizontal); reintroduce;
+    constructor Create(AParent: TFtWidget; AOrientation: TFtOrientation = ftoHorizontal); reintroduce;
     destructor Destroy(); override;
 
     procedure Draw(Canvas: TFtCanvas); override;
@@ -87,7 +85,7 @@ type
 
     function GetElementType(): string; override;
 
-    property Orientation: TFtProgressOrientation read FOrientation write SetOrientation;
+    property Orientation: TFtOrientation read FOrientation write SetOrientation;
     property Min: Double read FMin write SetMin;
     property Max: Double read FMax write SetMax;
     property Value: Double read FValue write SetValue;
@@ -101,7 +99,7 @@ implementation
 
 { TFtSlider }
 
-constructor TFtSlider.Create(AParent: TFtWidget; AOrientation: TFtSliderOrientation);
+constructor TFtSlider.Create(AParent: TFtWidget; AOrientation: TFtOrientation);
 begin
   inherited Create(AParent);
   FFocusable := True;
@@ -112,11 +110,11 @@ begin
   FStep := 0.0;
   FThumbSize := 18.0;
   FIsDragging := False;
-  FState := bsNormal;
+  FState := ftbsNormal;
   FOnChange := nil;
   FUserData := nil;
 
-  if FOrientation = ftSliderHorizontal then
+  if FOrientation = ftoHorizontal then
   begin
     Width := 160;
     Height := 24;
@@ -148,7 +146,7 @@ begin
   Result := clamped;
 end;
 
-procedure TFtSlider.SetOrientation(AValue: TFtSliderOrientation);
+procedure TFtSlider.SetOrientation(AValue: TFtOrientation);
 begin
   if FOrientation <> AValue then
   begin
@@ -217,7 +215,7 @@ var
 begin
   if FMax <= FMin then Exit;
 
-  if FOrientation = ftSliderHorizontal then
+  if FOrientation = ftoHorizontal then
   begin
     trackStart := FThumbSize / 2.0;
     trackLength := Math.Max(1.0, Width - FThumbSize);
@@ -244,7 +242,7 @@ begin
   if (AButton = 1) and FEnabled then
   begin
     FIsDragging := True;
-    FState := bsPressed;
+    FState := ftbsPressed;
     UpdateValueFromPos(AX, AY);
     InvalidateStyle();
     Invalidate();
@@ -267,9 +265,9 @@ begin
   begin
     FIsDragging := False;
     if (AX >= X) and (AX < X + Width) and (AY >= Y) and (AY < Y + Height) then
-      FState := bsHovered
+      FState := ftbsHovered
     else
-      FState := bsNormal;
+      FState := ftbsNormal;
     InvalidateStyle();
     Invalidate();
   end;
@@ -278,9 +276,9 @@ end;
 procedure TFtSlider.MouseEnter();
 begin
   inherited MouseEnter();
-  if FState <> bsPressed then
+  if FState <> ftbsPressed then
   begin
-    FState := bsHovered;
+    FState := ftbsHovered;
     InvalidateStyle();
     Invalidate();
   end;
@@ -289,9 +287,9 @@ end;
 procedure TFtSlider.MouseLeave();
 begin
   inherited MouseLeave();
-  if not FIsDragging and (FState <> bsNormal) then
+  if not FIsDragging and (FState <> ftbsNormal) then
   begin
-    FState := bsNormal;
+    FState := ftbsNormal;
     InvalidateStyle();
     Invalidate();
   end;
@@ -330,9 +328,9 @@ function TFtSlider.GetStatePseudoClass(): string;
 begin
   if not FEnabled then
     Result := ':disabled'
-  else if FState = bsPressed then
+  else if FState = ftbsPressed then
     Result := ':active'
-  else if FState = bsHovered then
+  else if FState = ftbsHovered then
     Result := ':hover'
   else if FFocused then
     Result := ':focus'
@@ -389,7 +387,7 @@ begin
     fillR := accent.R; fillG := accent.G; fillB := accent.B;
   end;
 
-  if FOrientation = ftSliderHorizontal then
+  if FOrientation = ftoHorizontal then
   begin
     trackX := X + thumbRad;
     trackY := Y + (Height - trackThick) / 2.0;
@@ -450,7 +448,7 @@ end;
 
 { TFtProgressBar }
 
-constructor TFtProgressBar.Create(AParent: TFtWidget; AOrientation: TFtProgressOrientation);
+constructor TFtProgressBar.Create(AParent: TFtWidget; AOrientation: TFtOrientation);
 begin
   inherited Create(AParent);
   FOrientation := AOrientation;
@@ -462,7 +460,7 @@ begin
   FTextFormat := '%.0f%%';
   FCornerRadius := 5.0;
 
-  if FOrientation = ftProgressHorizontal then
+  if FOrientation = ftoHorizontal then
   begin
     Width := 200;
     Height := 18;
@@ -490,7 +488,7 @@ begin
     Result := AValue;
 end;
 
-procedure TFtProgressBar.SetOrientation(AValue: TFtProgressOrientation);
+procedure TFtProgressBar.SetOrientation(AValue: TFtOrientation);
 begin
   if FOrientation <> AValue then
   begin
@@ -665,7 +663,7 @@ begin
     // Bouncing oscillation: 0 -> 1 -> 0
     animPhase := (1.0 - Cos(cyclePos * 2.0 * Pi)) / 2.0;
 
-    if FOrientation = ftProgressHorizontal then
+    if FOrientation = ftoHorizontal then
     begin
       blockLen := Math.Max(10.0, (Width - 2.0) * 0.35);
       fillX := X + 1.0 + animPhase * (Width - 2.0 - blockLen);
@@ -687,7 +685,7 @@ begin
 
     if ratio > 0.001 then
     begin
-      if FOrientation = ftProgressHorizontal then
+      if FOrientation = ftoHorizontal then
       begin
         fillW := Math.Max(rad * 2.0, ratio * Width);
         if fillW > Width then fillW := Width;
@@ -704,7 +702,7 @@ begin
   end;
 
   // Draw Percentage Text
-  if FShowText and not FIndeterminate and (FOrientation = ftProgressHorizontal) then
+  if FShowText and not FIndeterminate and (FOrientation = ftoHorizontal) then
   begin
     if FMax > FMin then
       ratio := (FValue - FMin) / (FMax - FMin) * 100.0

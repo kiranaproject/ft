@@ -75,7 +75,6 @@ type
   protected
     procedure DrawContent(Canvas: TFtCanvas); override;
     procedure GetRenderArea(out AX, AY, AW, AH, ARadius: Double); override;
-    procedure SetScrollY(AValue: Double); override;
   public
     constructor Create(AParent: TFtWidget); override;
     destructor Destroy(); override;
@@ -236,7 +235,8 @@ begin
   FIndentWidth := 18.0;
   FFocusable := True;
   FDrawFrame := True;
-  FScrollBarMode := ftSbModeAutoBoth;
+  FScrollBarMode := ftsbmAutoBoth;
+  FAutoContentSize := False;
   FCornerRadius := -1.0;
 end;
 
@@ -358,17 +358,6 @@ begin
   ARadius := Math.Max(0.0, GetEffectiveCornerRadius() - bw);
 end;
 
-procedure TFtTreeView.SetScrollY(AValue: Double);
-var
-  maxScroll, viewH: Double;
-begin
-  viewH := Math.Max(0.0, Height - (FPaddingY * 2.0));
-  maxScroll := Math.Max(0.0, FContentHeight - viewH);
-  if AValue > maxScroll then AValue := maxScroll;
-  if AValue < 0.0 then AValue := 0.0;
-  inherited SetScrollY(AValue);
-end;
-
 procedure TFtTreeView.ScrollIntoView(ANode: TFtTreeNode);
 var
   idx: Integer;
@@ -380,7 +369,7 @@ begin
 
   nodeTop := idx * FItemHeight;
   nodeBottom := nodeTop + FItemHeight;
-  viewH := Math.Max(0.0, Height - (FPaddingY * 2.0));
+  viewH := GetScrollViewportHeight();
 
   if nodeTop < FScrollY then
     SetScrollY(nodeTop)

@@ -41,7 +41,7 @@ static void on_dark_toggle(FtWidget widget, int32_t checked, void* user_data) {
     snprintf(buf, sizeof(buf), "Mode: %s | Compositor: %s",
         checked ? "Midnight Rain" : "Morning Rain",
         egl_active ? "EGL 1.5 + GLES2 GPU (Immediate)" : "Software XCB PutImage");
-    ft_text_set_text(g_lbl_status, buf);
+    ft_label_set_text(g_lbl_status, buf);
 }
 
 static void on_egl_toggle(FtWidget widget, int32_t checked, void* user_data) {
@@ -58,21 +58,21 @@ static void on_egl_toggle(FtWidget widget, int32_t checked, void* user_data) {
     snprintf(buf, sizeof(buf), "Mode: %s | Compositor: %s",
         ft_theme_get_dark_mode() ? "Midnight Rain" : "Morning Rain",
         active ? "EGL 1.5 + GLES2 GPU (Immediate)" : "Software XCB PutImage");
-    ft_text_set_text(g_lbl_status, buf);
+    ft_label_set_text(g_lbl_status, buf);
 }
 
 static void on_btn_liquid_click(FtWidget widget, void* user_data) {
     (void)widget;
     (void)user_data;
     printf("[Amamizu] Liquid Glass button clicked!\n");
-    ft_text_set_text(g_lbl_status, "Liquid Glass Button pressed — Tactile ripple transition activated.");
+    ft_label_set_text(g_lbl_status, "Liquid Glass Button pressed — Tactile ripple transition activated.");
 }
 
 static void on_btn_accent_click(FtWidget widget, void* user_data) {
     (void)widget;
     (void)user_data;
     printf("[Amamizu] Aqua Gel Action button clicked!\n");
-    ft_text_set_text(g_lbl_status, "Aqua Gel Droplet clicked — Mac liquid wave animation triggered.");
+    ft_label_set_text(g_lbl_status, "Aqua Gel Droplet clicked — Mac liquid wave animation triggered.");
 }
 
 static void on_traffic_light_click(FtWidget widget, void* user_data) {
@@ -81,7 +81,7 @@ static void on_traffic_light_click(FtWidget widget, void* user_data) {
     char buf[128];
     snprintf(buf, sizeof(buf), "macOS Traffic Light Clicked: %s", action);
     printf("[Amamizu] %s\n", buf);
-    ft_text_set_text(g_lbl_status, buf);
+    ft_label_set_text(g_lbl_status, buf);
 }
 
 int main(void) {
@@ -111,22 +111,22 @@ int main(void) {
     ft_window_button_on_click(btn_max, on_traffic_light_click, "Zoom / Maximize (Green)");
 
     /* Header section */
-    g_lbl_title = ft_text_create(g_win, 96, 12, 450, 22, "Amamizu (Rainwater) — Mac Liquid Glass");
-    ft_text_set_selectable(g_lbl_title, 0);
+    g_lbl_title = ft_label_create(g_win, 96, 12, 450, 22, "Amamizu (Rainwater) — Mac Liquid Glass");
+    ft_label_set_selectable(g_lbl_title, 0);
 
-    g_lbl_subtitle = ft_text_create(g_win, 96, 36, 450, 18, "macOS Aqua vibrancy, frosted blur, and crystalline refraction");
-    ft_text_set_selectable(g_lbl_subtitle, 0);
+    g_lbl_subtitle = ft_label_create(g_win, 96, 36, 450, 18, "macOS Aqua vibrancy, frosted blur, and crystalline refraction");
+    ft_label_set_selectable(g_lbl_subtitle, 0);
 
     /* Top-right Switches: Dark Mode and EGL GPU Acceleration */
     g_switch_dark = ft_switch_create(g_win, 556, 8, 180, 24, "Midnight Rain");
     ft_switch_set_checked(g_switch_dark, 0);
-    ft_switch_on_toggle(g_switch_dark, on_dark_toggle, NULL);
+    ft_switch_on_change(g_switch_dark, on_dark_toggle, NULL);
 
     g_switch_egl = ft_switch_create(g_win, 556, 34, 180, 24, "EGL GPU Accel");
     if (egl_available) {
         ft_window_set_swap_interval(g_win, 0);
         ft_switch_set_checked(g_switch_egl, ft_window_is_hardware_accelerated(g_win));
-        ft_switch_on_toggle(g_switch_egl, on_egl_toggle, NULL);
+        ft_switch_on_change(g_switch_egl, on_egl_toggle, NULL);
     } else {
         ft_switch_set_checked(g_switch_egl, 0);
         ft_widget_set_enabled(g_switch_egl, 0);
@@ -141,24 +141,24 @@ int main(void) {
     ft_widget_set_style(g_bg_canvas,
         "background: #111827; border: 1px solid #1f2937; border-radius: 14px;");
 
-    FtWidget bg_lbl = ft_text_create(g_bg_canvas, 16, 8, 680, 18,
+    FtWidget bg_lbl = ft_label_create(g_bg_canvas, 16, 8, 680, 18,
         "Underlying Graphic Canvas (Colorful vector layers underneath frosted glass):");
     ft_widget_set_style(bg_lbl, "color: #94a3b8; font-size: 11px; font-weight: bold;");
 
     /* Colorful vibrant stripe tags rendered on the underlying layer */
-    FtWidget tag1 = ft_text_create(g_bg_canvas, 16, 28, 680, 18, "• High Performance AggPas 2D Subpixel Vector Graphics Engine");
+    FtWidget tag1 = ft_label_create(g_bg_canvas, 16, 28, 680, 18, "• High Performance AggPas 2D Subpixel Vector Graphics Engine");
     ft_widget_set_style(tag1, "color: #f43f5e; font-size: 11px; font-weight: bold;");
 
-    FtWidget tag2 = ft_text_create(g_bg_canvas, 16, 46, 680, 18, "• 32-bit TrueColor ARGB Translucency with Subpixel Anti-Aliasing");
+    FtWidget tag2 = ft_label_create(g_bg_canvas, 16, 46, 680, 18, "• 32-bit TrueColor ARGB Translucency with Subpixel Anti-Aliasing");
     ft_widget_set_style(tag2, "color: #f97316; font-size: 11px; font-weight: bold;");
 
-    FtWidget tag3 = ft_text_create(g_bg_canvas, 16, 64, 680, 18, "• Universal HarfBuzz + BiDi Native Multilingual Typography");
+    FtWidget tag3 = ft_label_create(g_bg_canvas, 16, 64, 680, 18, "• Universal HarfBuzz + BiDi Native Multilingual Typography");
     ft_widget_set_style(tag3, "color: #eab308; font-size: 11px; font-weight: bold;");
 
-    FtWidget tag4 = ft_text_create(g_bg_canvas, 16, 82, 680, 18, "• Optical Frosted Glass Gaussian Diffusion Filter (20px Blur)");
+    FtWidget tag4 = ft_label_create(g_bg_canvas, 16, 82, 680, 18, "• Optical Frosted Glass Gaussian Diffusion Filter (20px Blur)");
     ft_widget_set_style(tag4, "color: #10b981; font-size: 11px; font-weight: bold;");
 
-    FtWidget tag5 = ft_text_create(g_bg_canvas, 16, 100, 680, 18, "• Specular Highlight Rims with Subpixel Alpha Gradients");
+    FtWidget tag5 = ft_label_create(g_bg_canvas, 16, 100, 680, 18, "• Specular Highlight Rims with Subpixel Alpha Gradients");
     ft_widget_set_style(tag5, "color: #06b6d4; font-size: 11px; font-weight: bold;");
 
     /* -------------------------------------------------------------
@@ -170,9 +170,9 @@ int main(void) {
     ft_container_set_scrollbar_mode(g_glass_card, 0);
 
     /* Inside the card (coordinates relative to container): Title */
-    FtWidget card_title = ft_text_create(g_glass_card, 20, 14, 672, 22,
+    FtWidget card_title = ft_label_create(g_glass_card, 20, 14, 672, 22,
         "Frosted Acrylic Glass Surface (backdrop-filter: blur(20px)) — Blurs underlying canvas above!");
-    ft_text_set_selectable(card_title, 0);
+    ft_label_set_selectable(card_title, 0);
 
     /* Liquid Glass Buttons row */
     g_btn_liquid = ft_button_create(g_glass_card, 20, 44, 180, 36, "Liquid Glass Plate");
@@ -199,20 +199,20 @@ int main(void) {
         "• Pill capsules (border-radius: 9999px) for URL omnibox, switches & traffic lights.\n"
         "• Luminous Aqua Gel Droplet blue and electric cyan for interactive accent buttons.\n"
         "• Fluid CSS ease transitions (180ms cubic ease) on hover, press, and focus states.";
-    g_textarea = ft_textarea_create(g_glass_card, 20, 180, 672, 215, sample_text);
+    g_textarea = ft_text_area_create(g_glass_card, 20, 180, 672, 215, sample_text);
 
     /* Standalone ScrollBar inside glass card */
-    g_scrollbar = ft_scrollbar_create(g_glass_card, 20, 405, 672, 12, FT_SCROLLBAR_HORIZONTAL);
-    ft_scrollbar_set_range(g_scrollbar, 0, 100, 35);
-    ft_scrollbar_set_value(g_scrollbar, 45);
+    g_scrollbar = ft_scroll_bar_create(g_glass_card, 20, 405, 672, 12, FT_ORIENTATION_HORIZONTAL);
+    ft_scroll_bar_set_range(g_scrollbar, 0, 100, 35);
+    ft_scroll_bar_set_value(g_scrollbar, 45);
 
     /* Status label at the bottom */
     char init_status[256];
     snprintf(init_status, sizeof(init_status),
         "Mode: Morning Rain | Compositor: %s",
         ft_window_is_hardware_accelerated(g_win) ? "EGL 1.5 + GLES2 GPU (Immediate)" : "Software XCB PutImage");
-    g_lbl_status = ft_text_create(g_win, 24, 594, 712, 18, init_status);
-    ft_text_set_selectable(g_lbl_status, 0);
+    g_lbl_status = ft_label_create(g_win, 24, 594, 712, 18, init_status);
+    ft_label_set_selectable(g_lbl_status, 0);
 
     ft_widget_show(g_win);
     ft_main_loop();

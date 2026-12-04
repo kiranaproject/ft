@@ -13,7 +13,7 @@ static void on_tab_changed(FtNotebook notebook, int32_t new_index, int32_t old_i
     if (s_status_lbl) {
         char buf[128];
         snprintf(buf, sizeof(buf), "Status: Switched from Tab %d to Tab %d", old_index + 1, new_index + 1);
-        ft_text_set_text(s_status_lbl, buf);
+        ft_label_set_text(s_status_lbl, buf);
     }
 }
 
@@ -21,10 +21,10 @@ static void on_tree_node_selected(FtTreeView treeview, FtTreeNode node, void* us
     (void)treeview;
     (void)user_data;
     if (s_status_lbl && node) {
-        const char* text = ft_treenode_get_text(node);
+        const char* text = ft_tree_node_get_text(node);
         char buf[128];
         snprintf(buf, sizeof(buf), "Status: TreeView node selected: '%s'", text ? text : "(null)");
-        ft_text_set_text(s_status_lbl, buf);
+        ft_label_set_text(s_status_lbl, buf);
     }
 }
 
@@ -34,7 +34,7 @@ static void on_table_row_selected(FtTable table, int32_t row_index, void* user_d
         const char* name = ft_table_get_cell(table, row_index, 0);
         char buf[128];
         snprintf(buf, sizeof(buf), "Status: Selected row %d ('%s')", row_index, name ? name : "");
-        ft_text_set_text(s_status_lbl, buf);
+        ft_label_set_text(s_status_lbl, buf);
     }
 }
 
@@ -44,7 +44,7 @@ static void on_splitter_moved(FtSplitter splitter, double pos, void* user_data) 
     if (s_status_lbl) {
         char buf[128];
         snprintf(buf, sizeof(buf), "Status: Splitter dragged to position %.1f px", pos);
-        ft_text_set_text(s_status_lbl, buf);
+        ft_label_set_text(s_status_lbl, buf);
     }
 }
 
@@ -67,7 +67,7 @@ static void on_add_row_click(FtWidget widget, void* user_data) {
     if (s_status_lbl) {
         char buf[128];
         snprintf(buf, sizeof(buf), "Status: Added new row with ID #%s (total: %d rows)", id_buf, ft_table_get_row_count(s_data_table));
-        ft_text_set_text(s_status_lbl, buf);
+        ft_label_set_text(s_status_lbl, buf);
     }
 }
 
@@ -82,10 +82,10 @@ static void on_delete_row_click(FtWidget widget, void* user_data) {
         if (s_status_lbl) {
             char buf[128];
             snprintf(buf, sizeof(buf), "Status: Deleted row %d (remaining: %d rows)", sel, ft_table_get_row_count(s_data_table));
-            ft_text_set_text(s_status_lbl, buf);
+            ft_label_set_text(s_status_lbl, buf);
         }
     } else if (s_status_lbl) {
-        ft_text_set_text(s_status_lbl, "Status: Please select a row in the table first!");
+        ft_label_set_text(s_status_lbl, "Status: Please select a row in the table first!");
     }
 }
 
@@ -97,7 +97,7 @@ static void on_toggle_grid_click(FtWidget widget, void* user_data) {
     int show = !ft_table_get_show_gridlines(s_data_table);
     ft_table_set_show_gridlines(s_data_table, show);
     if (s_status_lbl) {
-        ft_text_set_text(s_status_lbl, show ? "Status: Grid lines enabled" : "Status: Grid lines disabled");
+        ft_label_set_text(s_status_lbl, show ? "Status: Grid lines enabled" : "Status: Grid lines disabled");
     }
 }
 
@@ -109,7 +109,7 @@ static void on_toggle_zebra_click(FtWidget widget, void* user_data) {
     int zebra = !ft_table_get_zebra_striping(s_data_table);
     ft_table_set_zebra_striping(s_data_table, zebra);
     if (s_status_lbl) {
-        ft_text_set_text(s_status_lbl, zebra ? "Status: Zebra striping enabled" : "Status: Zebra striping disabled");
+        ft_label_set_text(s_status_lbl, zebra ? "Status: Zebra striping enabled" : "Status: Zebra striping disabled");
     }
 }
 
@@ -131,41 +131,41 @@ int main(int argc, char* argv[]) {
     /* ===================================================================== */
     FtTabPage tab1 = ft_notebook_add_tab(notebook, "Project Explorer", 1);
 
-    FtSplitter split1 = ft_splitter_create(tab1, 10, 10, 900, 535, FT_SPLITTER_HORIZONTAL);
+    FtSplitter split1 = ft_splitter_create(tab1, 10, 10, 900, 535, FT_ORIENTATION_HORIZONTAL);
     ft_splitter_on_position_change(split1, on_splitter_moved, NULL);
 
     /* Left: TreeView */
-    FtTreeView tree = ft_treeview_create(split1, 0, 0, 270, 535);
-    ft_treeview_on_select(tree, on_tree_node_selected, NULL);
+    FtTreeView tree = ft_tree_view_create(split1, 0, 0, 270, 535);
+    ft_tree_view_on_select(tree, on_tree_node_selected, NULL);
 
-    FtTreeNode n_src = ft_treeview_add_node(tree, "src", NULL);
-    ft_treenode_set_expanded(n_src, 1);
-    FtTreeNode n_main = ft_treenode_add_child(n_src, "main/pascal");
-    ft_treenode_set_expanded(n_main, 1);
-    ft_treenode_add_child(n_main, "ft.pas");
-    ft_treenode_add_child(n_main, "ft.widget.tabs.pas");
-    ft_treenode_add_child(n_main, "ft.widget.splitters.pas");
-    ft_treenode_add_child(n_main, "ft.widget.treeviews.pas");
-    ft_treenode_add_child(n_main, "ft.widget.tables.pas");
-    FtTreeNode n_test = ft_treenode_add_child(n_src, "test/pascal");
-    ft_treenode_add_child(n_test, "TestRunner.pas");
+    FtTreeNode n_src = ft_tree_view_add_node(tree, "src", NULL);
+    ft_tree_node_set_expanded(n_src, 1);
+    FtTreeNode n_main = ft_tree_node_add_child(n_src, "main/pascal");
+    ft_tree_node_set_expanded(n_main, 1);
+    ft_tree_node_add_child(n_main, "ft.pas");
+    ft_tree_node_add_child(n_main, "ft.widget.tabs.pas");
+    ft_tree_node_add_child(n_main, "ft.widget.splitters.pas");
+    ft_tree_node_add_child(n_main, "ft.widget.treeviews.pas");
+    ft_tree_node_add_child(n_main, "ft.widget.tables.pas");
+    FtTreeNode n_test = ft_tree_node_add_child(n_src, "test/pascal");
+    ft_tree_node_add_child(n_test, "TestRunner.pas");
 
-    FtTreeNode n_inc = ft_treeview_add_node(tree, "include", NULL);
-    ft_treenode_add_child(n_inc, "ft.h");
+    FtTreeNode n_inc = ft_tree_view_add_node(tree, "include", NULL);
+    ft_tree_node_add_child(n_inc, "ft.h");
 
-    FtTreeNode n_ex = ft_treeview_add_node(tree, "examples", NULL);
-    ft_treenode_set_expanded(n_ex, 1);
-    ft_treenode_add_child(n_ex, "c/advanced_desktop_widgets.c");
-    ft_treenode_add_child(n_ex, "c/containers.c");
-    ft_treenode_add_child(n_ex, "c/menus.c");
+    FtTreeNode n_ex = ft_tree_view_add_node(tree, "examples", NULL);
+    ft_tree_node_set_expanded(n_ex, 1);
+    ft_tree_node_add_child(n_ex, "c/advanced_desktop_widgets.c");
+    ft_tree_node_add_child(n_ex, "c/containers.c");
+    ft_tree_node_add_child(n_ex, "c/menus.c");
 
-    FtTreeNode n_doc = ft_treeview_add_node(tree, "docs", NULL);
-    ft_treenode_add_child(n_doc, "ROADMAP.md");
-    ft_treenode_add_child(n_doc, "architecture.md");
+    FtTreeNode n_doc = ft_tree_view_add_node(tree, "docs", NULL);
+    ft_tree_node_add_child(n_doc, "ROADMAP.md");
+    ft_tree_node_add_child(n_doc, "architecture.md");
 
     /* Right: Table showing file details */
     FtTable tbl_files = ft_table_create(split1, 0, 0, 620, 535);
-    ft_table_on_select_row(tbl_files, on_table_row_selected, NULL);
+    ft_table_on_select(tbl_files, on_table_row_selected, NULL);
     ft_table_add_column(tbl_files, "Filename", 210, 0); // left
     ft_table_add_column(tbl_files, "Size", 85, 2);      // right
     ft_table_add_column(tbl_files, "Type", 130, 0);     // left
@@ -223,7 +223,7 @@ int main(int argc, char* argv[]) {
     FtTabPage tab2 = ft_notebook_add_tab(notebook, "Data Table & Grid", 1);
 
     s_data_table = ft_table_create(tab2, 15, 15, 890, 465);
-    ft_table_on_select_row(s_data_table, on_table_row_selected, NULL);
+    ft_table_on_select(s_data_table, on_table_row_selected, NULL);
     ft_table_add_column(s_data_table, "ID", 70, 1);          // center
     ft_table_add_column(s_data_table, "Product Name", 260, 0); // left
     ft_table_add_column(s_data_table, "Category", 180, 0);     // left
@@ -264,24 +264,24 @@ int main(int argc, char* argv[]) {
     /* ===================================================================== */
     FtTabPage tab3 = ft_notebook_add_tab(notebook, "Vertical Splitter", 1);
 
-    FtSplitter split_v = ft_splitter_create(tab3, 10, 10, 900, 535, FT_SPLITTER_VERTICAL);
+    FtSplitter split_v = ft_splitter_create(tab3, 10, 10, 900, 535, FT_ORIENTATION_VERTICAL);
     ft_splitter_on_position_change(split_v, on_splitter_moved, NULL);
 
     FtWidget pane_top = ft_container_create(split_v, 0, 0, 900, 260);
     ft_container_set_corner_radius(pane_top, 6.0);
-    ft_text_create(pane_top, 20, 20, 800, 30, "Top Pane: Drag the horizontal splitter bar below up/down to resize!");
-    ft_text_create(pane_top, 20, 60, 800, 24, "Dual-orientation splitters support min-sizes, hover dots, and live cursor indicators.");
+    ft_label_create(pane_top, 20, 20, 800, 30, "Top Pane: Drag the horizontal splitter bar below up/down to resize!");
+    ft_label_create(pane_top, 20, 60, 800, 24, "Dual-orientation splitters support min-sizes, hover dots, and live cursor indicators.");
 
     FtWidget pane_bot = ft_container_create(split_v, 0, 0, 900, 260);
     ft_container_set_corner_radius(pane_bot, 6.0);
-    ft_text_create(pane_bot, 20, 20, 800, 30, "Bottom Pane: Live layout recalculation across any container hierarchy.");
-    ft_text_create(pane_bot, 20, 60, 800, 24, "Integrated with the Floria Toolkit theme engine, dark mode, and AggPas antialiased rendering.");
+    ft_label_create(pane_bot, 20, 20, 800, 30, "Bottom Pane: Live layout recalculation across any container hierarchy.");
+    ft_label_create(pane_bot, 20, 60, 800, 24, "Integrated with the Floria Toolkit theme engine, dark mode, and AggPas antialiased rendering.");
 
     ft_splitter_set_panes(split_v, pane_top, pane_bot);
     ft_splitter_set_ratio(split_v, 0.48);
 
     /* Bottom Status Bar */
-    s_status_lbl = ft_text_create(win, 20, 630, 920, 24, "Ready. Switch tabs, drag splitter, expand tree nodes, or select table rows!");
+    s_status_lbl = ft_label_create(win, 20, 630, 920, 24, "Ready. Switch tabs, drag splitter, expand tree nodes, or select table rows!");
 
     ft_main_loop();
     ft_quit();

@@ -10,10 +10,10 @@ uses
 type
   { ScrollBar visibility modes for scrollable containers }
   TFtScrollBarMode = (
-    ftSbModeNone,            { Hide scroll bar }
-    ftSbModeHorizontalOnly,  { Only horizontal }
-    ftSbModeVerticalOnly,    { Only vertical }
-    ftSbModeAutoBoth         { Auto show both }
+    ftsbmNone = 0,            { Hide scroll bar }
+    ftsbmHorizontalOnly = 1,  { Only horizontal }
+    ftsbmVerticalOnly = 2,    { Only vertical }
+    ftsbmAutoBoth = 3         { Auto show both }
   );
 
   TFtScrollCallback = procedure(Sender: Pointer; Value: Double; UserData: Pointer); cdecl;
@@ -21,7 +21,7 @@ type
 
   TFtScrollBar = class(TFtWidget)
   private
-    FOrientation: TFtScrollBarOrientation;
+    FOrientation: TFtOrientation;
     FMin: Double;
     FMax: Double;
     FValue: Double;
@@ -36,7 +36,7 @@ type
     FOnScrollEvent: TFtScrollEvent;
     FUserData: Pointer;
 
-    procedure SetOrientation(AValue: TFtScrollBarOrientation);
+    procedure SetOrientation(AValue: TFtOrientation);
     procedure SetMin(AValue: Double);
     procedure SetMax(AValue: Double);
     procedure SetValue(AValue: Double);
@@ -47,7 +47,7 @@ type
     function IsPointInThumb(PX, PY: Double): Boolean;
     procedure NotifyScroll();
   public
-    constructor Create(AParent: TFtWidget; AOrientation: TFtScrollBarOrientation = ftSbVertical); reintroduce;
+    constructor Create(AParent: TFtWidget; AOrientation: TFtOrientation = ftoVertical); reintroduce;
     destructor Destroy(); override;
 
     procedure Draw(Canvas: TFtCanvas); override;
@@ -63,7 +63,7 @@ type
 
     procedure SetRange(AMin, AMax, APageSize: Double);
 
-    property Orientation: TFtScrollBarOrientation read FOrientation write SetOrientation;
+    property Orientation: TFtOrientation read FOrientation write SetOrientation;
     property Min: Double read FMin write SetMin;
     property Max: Double read FMax write SetMax;
     property Value: Double read FValue write SetValue;
@@ -81,7 +81,7 @@ implementation
 
 { TFtScrollBar }
 
-constructor TFtScrollBar.Create(AParent: TFtWidget; AOrientation: TFtScrollBarOrientation = ftSbVertical);
+constructor TFtScrollBar.Create(AParent: TFtWidget; AOrientation: TFtOrientation = ftoVertical);
 begin
   inherited Create(AParent);
   FFocusable := False;
@@ -100,7 +100,7 @@ begin
   FOnScrollEvent := nil;
   FUserData := nil;
 
-  if FOrientation = ftSbVertical then
+  if FOrientation = ftoVertical then
   begin
     Width := 9;
     Height := 100;
@@ -117,7 +117,7 @@ begin
   inherited Destroy();
 end;
 
-procedure TFtScrollBar.SetOrientation(AValue: TFtScrollBarOrientation);
+procedure TFtScrollBar.SetOrientation(AValue: TFtOrientation);
 begin
   if FOrientation <> AValue then
   begin
@@ -211,7 +211,7 @@ var
   trackLength, rangeVal, thumbLength, travel, normVal: Double;
 begin
   rangeVal := FMax - FMin;
-  if FOrientation = ftSbVertical then
+  if FOrientation = ftoVertical then
   begin
     trackLength := Height;
     if (rangeVal <= 0.0) or (FPageSize <= 0.0) then
@@ -343,7 +343,7 @@ begin
     if (AX >= tx) and (AX <= tx + tw) and (AY >= ty) and (AY <= ty + th) then
     begin
       FDragging := True;
-      if FOrientation = ftSbVertical then
+      if FOrientation = ftoVertical then
         FDragStartMouse := AY
       else
         FDragStartMouse := AX;
@@ -354,7 +354,7 @@ begin
     else
     begin
       // Clicked on track: page up/left or page down/right
-      if FOrientation = ftSbVertical then
+      if FOrientation = ftoVertical then
       begin
         if AY < ty then
           SetValue(FValue - FPageSize)
@@ -383,7 +383,7 @@ begin
   begin
     GetThumbRect(tx, ty, tw, th);
     rangeVal := FMax - FMin;
-    if FOrientation = ftSbVertical then
+    if FOrientation = ftoVertical then
     begin
       travel := Height - th;
       delta := AY - FDragStartMouse;

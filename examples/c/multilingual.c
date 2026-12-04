@@ -59,12 +59,12 @@ void on_copy_active_click(FtWidget widget, void* user_data) {
     (void)widget;
     (void)user_data;
     if (s_banner_text) {
-        ft_text_copy(s_banner_text);
+        ft_label_copy(s_banner_text);
         const char* clip = ft_clipboard_get_text();
         char buf[256];
         snprintf(buf, sizeof(buf), "Clipboard: %s", (clip && *clip) ? clip : "(empty)");
         if (s_lbl_clipboard)
-            ft_text_set_text(s_lbl_clipboard, buf);
+            ft_label_set_text(s_lbl_clipboard, buf);
         printf("[Floria Multilingual] Copied to clipboard: '%s'\n", clip ? clip : "");
     }
 }
@@ -73,10 +73,10 @@ void on_sample_btn_click(FtWidget widget, void* user_data) {
     (void)widget;
     int idx = (int)(size_t)user_data;
     if (idx >= 0 && idx < s_sample_count && s_banner_text) {
-        ft_text_set_text(s_banner_text, s_samples[idx].phrase);
+        ft_label_set_text(s_banner_text, s_samples[idx].phrase);
         if (s_samples[idx].font && s_samples[idx].font[0])
             ft_widget_set_font(s_banner_text, s_samples[idx].font);
-        ft_text_select_all(s_banner_text);
+        ft_label_select_all(s_banner_text);
         printf("[Floria Multilingual] Selected sample [%s]: %s\n", 
                s_samples[idx].label, s_samples[idx].phrase);
     }
@@ -92,14 +92,14 @@ int main(void) {
     FtWidget win = ft_window_create(880, 640, "Floria Toolkit — Multilingual & Internationalization Showcase");
 
     // Header Title
-    FtWidget lbl_title = ft_text_create(win, 24, 12, 832, 26, 
+    FtWidget lbl_title = ft_label_create(win, 24, 12, 832, 26, 
                                         "Floria Toolkit — Internationalization & Unicode Typography");
-    ft_text_set_selectable(lbl_title, 0);
+    ft_label_set_selectable(lbl_title, 0);
 
     // Header Subtitle
-    FtWidget lbl_sub = ft_text_create(win, 24, 38, 832, 20, 
+    FtWidget lbl_sub = ft_label_create(win, 24, 38, 832, 20, 
                                       "Full UTF-8 support across Latin, Cyrillic, Greek, CJK (Chinese/Japanese/Korean), Thai, Indic & BiDi/RTL scripts.");
-    ft_text_set_selectable(lbl_sub, 0);
+    ft_label_set_selectable(lbl_sub, 0);
 
     // Top Controls Bar
     FtWidget btn_theme = ft_button_create(win, 24, 66, 140, 36, "Next Theme");
@@ -107,21 +107,21 @@ int main(void) {
 
     FtWidget sw_dark = ft_switch_create(win, 180, 71, 140, 26, "Dark Mode");
     ft_switch_set_checked(sw_dark, ft_theme_get_dark_mode());
-    ft_switch_on_toggle(sw_dark, on_dark_mode_toggle, NULL);
+    ft_switch_on_change(sw_dark, on_dark_mode_toggle, NULL);
 
     FtWidget btn_copy = ft_button_create(win, 335, 66, 170, 36, "Copy Active Phrase");
     ft_button_on_click(btn_copy, on_copy_active_click, NULL);
 
-    s_lbl_clipboard = ft_text_create(win, 520, 72, 335, 24, "Clipboard: (empty)");
-    ft_text_set_selectable(s_lbl_clipboard, 1);
+    s_lbl_clipboard = ft_label_create(win, 520, 72, 335, 24, "Clipboard: (empty)");
+    ft_label_set_selectable(s_lbl_clipboard, 1);
 
     // Section 1 Header (Column 1: European & Mediterranean)
-    FtWidget lbl_col1 = ft_text_create(win, 24, 115, 400, 22, "1. European & Mediterranean Scripts:");
-    ft_text_set_selectable(lbl_col1, 0);
+    FtWidget lbl_col1 = ft_label_create(win, 24, 115, 400, 22, "1. European & Mediterranean Scripts:");
+    ft_label_set_selectable(lbl_col1, 0);
 
     // Section 2 Header (Column 2: Asian & Global Scripts)
-    FtWidget lbl_col2 = ft_text_create(win, 450, 115, 400, 22, "2. Asian & Global Writing Systems:");
-    ft_text_set_selectable(lbl_col2, 0);
+    FtWidget lbl_col2 = ft_label_create(win, 450, 115, 400, 22, "2. Asian & Global Writing Systems:");
+    ft_label_set_selectable(lbl_col2, 0);
 
     // Build sample rows
     int start_y = 142;
@@ -136,8 +136,8 @@ int main(void) {
         // Label above sample
         char lbl_buf[128];
         snprintf(lbl_buf, sizeof(lbl_buf), "%s:", s_samples[i].label);
-        FtWidget lbl_lang = ft_text_create(win, col_x, cur_y, 260, 18, lbl_buf);
-        ft_text_set_selectable(lbl_lang, 0);
+        FtWidget lbl_lang = ft_label_create(win, col_x, cur_y, 260, 18, lbl_buf);
+        ft_label_set_selectable(lbl_lang, 0);
         if (s_samples[i].font && s_samples[i].font[0])
             ft_widget_set_font(lbl_lang, s_samples[i].font);
 
@@ -146,20 +146,20 @@ int main(void) {
         ft_button_on_click(btn_test, on_sample_btn_click, (void*)(size_t)i);
 
         // The phrase widget itself (selectable!)
-        s_lang_widgets[i] = ft_text_create(win, col_x, cur_y + 20, 400, 26, s_samples[i].phrase);
-        ft_text_set_selectable(s_lang_widgets[i], 1);
+        s_lang_widgets[i] = ft_label_create(win, col_x, cur_y + 20, 400, 26, s_samples[i].phrase);
+        ft_label_set_selectable(s_lang_widgets[i], 1);
         if (s_samples[i].font && s_samples[i].font[0])
             ft_widget_set_font(s_lang_widgets[i], s_samples[i].font);
     }
 
     // Bottom Banner Area: Active Selected Text for Editing / Inspection
-    FtWidget lbl_banner_title = ft_text_create(win, 24, 564, 832, 20, 
+    FtWidget lbl_banner_title = ft_label_create(win, 24, 564, 832, 20, 
                                                "Interactive UTF-8 Text Selection & Copying Banner (Click 'Select' above or drag & double-click below):");
-    ft_text_set_selectable(lbl_banner_title, 0);
+    ft_label_set_selectable(lbl_banner_title, 0);
 
-    s_banner_text = ft_text_create(win, 24, 588, 832, 34, 
+    s_banner_text = ft_label_create(win, 24, 588, 832, 34, 
                                    "こんにちは、世界！欢迎使用 Floria Toolkit (Click & drag to select any part)");
-    ft_text_set_selectable(s_banner_text, 1);
+    ft_label_set_selectable(s_banner_text, 1);
     ft_widget_set_font(s_banner_text, "Noto Sans CJK JP-13");
 
     ft_widget_show(win);

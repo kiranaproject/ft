@@ -20,7 +20,7 @@ type
 
   { SegmentedControl Callbacks }
   TFtSegmentSelectCallback = procedure(Sender: Pointer; SelectedIndex: cint32; Text: PChar; UserData: Pointer); cdecl;
-  TFtSegmentSelectEvent = procedure(Sender: TFtWidget; SelectedIndex: Integer) of object;
+  TFtSegmentSelectEvent = procedure(Sender: TObject; SelectedIndex: Integer) of object;
 
   TFtSegmentItem = record
     Text: string;
@@ -35,11 +35,11 @@ type
     FState: TFtButtonState;
     FIsMouseDown: Boolean;
     FCornerRadius: Double;
-    FCaption: string;
-    FOnToggle: TFtCheckCallback;
+    FText: string;
+    FOnChange: TFtCheckCallback;
     FUserData: Pointer;
     procedure SetChecked(AValue: Boolean);
-    procedure SetCaption(const AValue: string);
+    procedure SetText(const AValue: string);
     procedure SetCornerRadius(AValue: Double);
   public
     constructor Create(AParent: TFtWidget); override;
@@ -60,10 +60,10 @@ type
     function GetPreferredHeight(): Integer; override;
 
     property Checked: Boolean read FChecked write SetChecked;
-    property Caption: string read FCaption write SetCaption;
+    property Text: string read FText write SetText;
     property State: TFtButtonState read FState;
     property CornerRadius: Double read FCornerRadius write SetCornerRadius;
-    property OnToggle: TFtCheckCallback read FOnToggle write FOnToggle;
+    property OnChange: TFtCheckCallback read FOnChange write FOnChange;
     property UserData: Pointer read FUserData write FUserData;
   end;
 
@@ -74,11 +74,11 @@ type
     FState: TFtButtonState;
     FIsMouseDown: Boolean;
     FGroupId: Integer;
-    FCaption: string;
-    FOnToggle: TFtRadioCallback;
+    FText: string;
+    FOnChange: TFtRadioCallback;
     FUserData: Pointer;
     procedure SetChecked(AValue: Boolean);
-    procedure SetCaption(const AValue: string);
+    procedure SetText(const AValue: string);
     procedure SetGroupId(AValue: Integer);
     procedure UncheckOthersInGroup();
   public
@@ -97,10 +97,10 @@ type
     function GetEffectiveHint(): string; override;
 
     property Checked: Boolean read FChecked write SetChecked;
-    property Caption: string read FCaption write SetCaption;
+    property Text: string read FText write SetText;
     property GroupId: Integer read FGroupId write SetGroupId;
     property State: TFtButtonState read FState;
-    property OnToggle: TFtRadioCallback read FOnToggle write FOnToggle;
+    property OnChange: TFtRadioCallback read FOnChange write FOnChange;
     property UserData: Pointer read FUserData write FUserData;
   end;
 
@@ -252,21 +252,21 @@ begin
   inherited Create(AParent);
   FFocusable := True;
   FChecked := False;
-  FState := bsNormal;
+  FState := ftbsNormal;
   FIsMouseDown := False;
   FCornerRadius := 4.0;
-  FCaption := '';
-  FOnToggle := nil;
+  FText := '';
+  FOnChange := nil;
   FUserData := nil;
   Width := 120;
   Height := 24;
 end;
 
-procedure TFtCheckBox.SetCaption(const AValue: string);
+procedure TFtCheckBox.SetText(const AValue: string);
 begin
-  if FCaption <> AValue then
+  if FText <> AValue then
   begin
-    FCaption := AValue;
+    FText := AValue;
     Invalidate();
   end;
 end;
@@ -287,12 +287,12 @@ begin
     FChecked := AValue;
     InvalidateStyle();
     Invalidate();
-    if Assigned(FOnToggle) then
+    if Assigned(FOnChange) then
     begin
       if FChecked then
-        FOnToggle(Pointer(Self), 1, FUserData)
+        FOnChange(Pointer(Self), 1, FUserData)
       else
-        FOnToggle(Pointer(Self), 0, FUserData);
+        FOnChange(Pointer(Self), 0, FUserData);
     end;
   end;
 end;
@@ -319,9 +319,9 @@ begin
     Result := ':disabled'
   else if FChecked then
     Result := ':checked'
-  else if FState = bsPressed then
+  else if FState = ftbsPressed then
     Result := ':active'
-  else if FState = bsHovered then
+  else if FState = ftbsHovered then
     Result := ':hover'
   else if FFocused then
     Result := ':focus'
@@ -335,11 +335,11 @@ var
 begin
   if not FShowHint or not Visible then Exit('');
   if FHint <> '' then Exit(FHint);
-  if FCaption = '' then Exit('');
+  if FText = '' then Exit('');
   f := GetFont();
   if not Assigned(f) then f := FtGetSystemFont();
-  if Assigned(f) and (Width > 0) and (f.GetTextWidth(FCaption) > (Width - 28.0)) then
-    Result := FCaption
+  if Assigned(f) and (Width > 0) and (f.GetTextWidth(FText) > (Width - 28.0)) then
+    Result := FText
   else
     Result := '';
 end;
@@ -352,8 +352,8 @@ begin
     Exit(FPreferredWidth);
   f := GetFont();
   if not Assigned(f) then f := FtGetSystemFont();
-  if Assigned(f) and (FCaption <> '') then
-    Result := 26 + Round(f.GetTextWidth(FCaption)) + 8
+  if Assigned(f) and (FText <> '') then
+    Result := 26 + Round(f.GetTextWidth(FText)) + 8
   else
     Result := 26;
 end;
@@ -368,9 +368,9 @@ end;
 procedure TFtCheckBox.MouseEnter();
 begin
   inherited MouseEnter();
-  if FState <> bsPressed then
+  if FState <> ftbsPressed then
   begin
-    FState := bsHovered;
+    FState := ftbsHovered;
     InvalidateStyle();
     Invalidate();
   end;
@@ -380,9 +380,9 @@ procedure TFtCheckBox.MouseLeave();
 begin
   inherited MouseLeave();
   FIsMouseDown := False;
-  if FState <> bsNormal then
+  if FState <> ftbsNormal then
   begin
-    FState := bsNormal;
+    FState := ftbsNormal;
     InvalidateStyle();
     Invalidate();
   end;
@@ -395,7 +395,7 @@ begin
   if (AButton = 1) and FEnabled then
   begin
     FIsMouseDown := True;
-    FState := bsPressed;
+    FState := ftbsPressed;
     InvalidateStyle();
     Invalidate();
   end;
@@ -408,9 +408,9 @@ begin
   begin
     FIsMouseDown := False;
     if (AX >= X) and (AX < X + Width) and (AY >= Y) and (AY < Y + Height) then
-      FState := bsHovered
+      FState := ftbsHovered
     else
-      FState := bsNormal;
+      FState := ftbsNormal;
     InvalidateStyle();
     Invalidate();
   end;
@@ -520,8 +520,8 @@ begin
   if FFocused then
     FtGetTheme().DrawFocusRing(Canvas, boxX, boxY, boxSize, boxSize, rad);
 
-  // Draw Caption Label
-  if FCaption <> '' then
+  // Draw Text Label
+  if FText <> '' then
   begin
     if st.HasTextColor then
     begin
@@ -534,7 +534,7 @@ begin
     end;
 
     fnt := GetFont();
-    Canvas.DrawTextLeft(boxX + boxSize + 8.0, Y, Width - (boxSize + 10.0), Height, FCaption, fnt, txR, txG, txB);
+    Canvas.DrawTextLeft(boxX + boxSize + 8.0, Y, Width - (boxSize + 10.0), Height, FText, fnt, txR, txG, txB);
   end;
 end;
 
@@ -545,21 +545,21 @@ begin
   inherited Create(AParent);
   FFocusable := True;
   FChecked := False;
-  FState := bsNormal;
+  FState := ftbsNormal;
   FIsMouseDown := False;
   FGroupId := 0;
-  FCaption := '';
-  FOnToggle := nil;
+  FText := '';
+  FOnChange := nil;
   FUserData := nil;
   Width := 120;
   Height := 24;
 end;
 
-procedure TFtRadioButton.SetCaption(const AValue: string);
+procedure TFtRadioButton.SetText(const AValue: string);
 begin
-  if FCaption <> AValue then
+  if FText <> AValue then
   begin
-    FCaption := AValue;
+    FText := AValue;
     Invalidate();
   end;
 end;
@@ -591,8 +591,8 @@ begin
         radio.FChecked := False;
         radio.InvalidateStyle();
         radio.Invalidate();
-        if Assigned(radio.FOnToggle) then
-          radio.FOnToggle(Pointer(radio), 0, radio.FUserData);
+        if Assigned(radio.FOnChange) then
+          radio.FOnChange(Pointer(radio), 0, radio.FUserData);
       end;
     end;
   end;
@@ -607,12 +607,12 @@ begin
       UncheckOthersInGroup();
     InvalidateStyle();
     Invalidate();
-    if Assigned(FOnToggle) then
+    if Assigned(FOnChange) then
     begin
       if FChecked then
-        FOnToggle(Pointer(Self), 1, FUserData)
+        FOnChange(Pointer(Self), 1, FUserData)
       else
-        FOnToggle(Pointer(Self), 0, FUserData);
+        FOnChange(Pointer(Self), 0, FUserData);
     end;
   end;
 end;
@@ -635,9 +635,9 @@ begin
     Result := ':disabled'
   else if FChecked then
     Result := ':checked'
-  else if FState = bsPressed then
+  else if FState = ftbsPressed then
     Result := ':active'
-  else if FState = bsHovered then
+  else if FState = ftbsHovered then
     Result := ':hover'
   else if FFocused then
     Result := ':focus'
@@ -651,11 +651,11 @@ var
 begin
   if not FShowHint or not Visible then Exit('');
   if FHint <> '' then Exit(FHint);
-  if FCaption = '' then Exit('');
+  if FText = '' then Exit('');
   f := GetFont();
   if not Assigned(f) then f := FtGetSystemFont();
-  if Assigned(f) and (Width > 0) and (f.GetTextWidth(FCaption) > (Width - 28.0)) then
-    Result := FCaption
+  if Assigned(f) and (Width > 0) and (f.GetTextWidth(FText) > (Width - 28.0)) then
+    Result := FText
   else
     Result := '';
 end;
@@ -663,9 +663,9 @@ end;
 procedure TFtRadioButton.MouseEnter();
 begin
   inherited MouseEnter();
-  if FState <> bsPressed then
+  if FState <> ftbsPressed then
   begin
-    FState := bsHovered;
+    FState := ftbsHovered;
     InvalidateStyle();
     Invalidate();
   end;
@@ -675,9 +675,9 @@ procedure TFtRadioButton.MouseLeave();
 begin
   inherited MouseLeave();
   FIsMouseDown := False;
-  if FState <> bsNormal then
+  if FState <> ftbsNormal then
   begin
-    FState := bsNormal;
+    FState := ftbsNormal;
     InvalidateStyle();
     Invalidate();
   end;
@@ -690,7 +690,7 @@ begin
   if (AButton = 1) and FEnabled then
   begin
     FIsMouseDown := True;
-    FState := bsPressed;
+    FState := ftbsPressed;
     InvalidateStyle();
     Invalidate();
   end;
@@ -703,9 +703,9 @@ begin
   begin
     FIsMouseDown := False;
     if (AX >= X) and (AX < X + Width) and (AY >= Y) and (AY < Y + Height) then
-      FState := bsHovered
+      FState := ftbsHovered
     else
-      FState := bsNormal;
+      FState := ftbsNormal;
     InvalidateStyle();
     Invalidate();
   end;
@@ -802,8 +802,8 @@ begin
   if FFocused then
     FtGetTheme().DrawFocusRing(Canvas, circleX, circleY, diameter, diameter, radius);
 
-  // Caption Label
-  if FCaption <> '' then
+  // Text Label
+  if FText <> '' then
   begin
     if st.HasTextColor then
     begin
@@ -816,7 +816,7 @@ begin
     end;
 
     fnt := GetFont();
-    Canvas.DrawTextLeft(circleX + diameter + 8.0, Y, Width - (diameter + 10.0), Height, FCaption, fnt, txR, txG, txB);
+    Canvas.DrawTextLeft(circleX + diameter + 8.0, Y, Width - (diameter + 10.0), Height, FText, fnt, txR, txG, txB);
   end;
 end;
 
@@ -831,7 +831,7 @@ begin
   FText := '';
   FPlaceholder := 'Select...';
   FEditable := False;
-  FState := bsNormal;
+  FState := ftbsNormal;
   FIsMouseDown := False;
   FCornerRadius := 6.0;
   FPopupMenu := nil;
@@ -979,9 +979,9 @@ function TFtComboBox.GetStatePseudoClass(): string;
 begin
   if not FEnabled then
     Result := ':disabled'
-  else if FState = bsPressed then
+  else if FState = ftbsPressed then
     Result := ':active'
-  else if FState = bsHovered then
+  else if FState = ftbsHovered then
     Result := ':hover'
   else if FFocused then
     Result := ':focus'
@@ -992,9 +992,9 @@ end;
 procedure TFtComboBox.MouseEnter();
 begin
   inherited MouseEnter();
-  if FState <> bsPressed then
+  if FState <> ftbsPressed then
   begin
-    FState := bsHovered;
+    FState := ftbsHovered;
     InvalidateStyle();
     Invalidate();
   end;
@@ -1004,9 +1004,9 @@ procedure TFtComboBox.MouseLeave();
 begin
   inherited MouseLeave();
   FIsMouseDown := False;
-  if FState <> bsNormal then
+  if FState <> ftbsNormal then
   begin
-    FState := bsNormal;
+    FState := ftbsNormal;
     InvalidateStyle();
     Invalidate();
   end;
@@ -1018,7 +1018,7 @@ begin
   if (AButton = 1) and FEnabled then
   begin
     FIsMouseDown := True;
-    FState := bsPressed;
+    FState := ftbsPressed;
     InvalidateStyle();
     Invalidate();
   end;
@@ -1031,9 +1031,9 @@ begin
   begin
     FIsMouseDown := False;
     if (AX >= X) and (AX < X + Width) and (AY >= Y) and (AY < Y + Height) then
-      FState := bsHovered
+      FState := ftbsHovered
     else
-      FState := bsNormal;
+      FState := ftbsNormal;
     InvalidateStyle();
     Invalidate();
   end;

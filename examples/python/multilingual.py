@@ -55,23 +55,23 @@ ft.ft_switch_create.restype = ctypes.c_void_p
 ft.ft_switch_set_checked.argtypes = [ctypes.c_void_p, ctypes.c_int32]
 ft.ft_switch_set_checked.restype = None
 
-ft.ft_switch_on_toggle.argtypes = [ctypes.c_void_p, TOGGLE_CB, ctypes.c_void_p]
-ft.ft_switch_on_toggle.restype = None
+ft.ft_switch_on_change.argtypes = [ctypes.c_void_p, TOGGLE_CB, ctypes.c_void_p]
+ft.ft_switch_on_change.restype = None
 
-ft.ft_text_create.argtypes = [ctypes.c_void_p, ctypes.c_int32, ctypes.c_int32, ctypes.c_int32, ctypes.c_int32, ctypes.c_char_p]
-ft.ft_text_create.restype = ctypes.c_void_p
+ft.ft_label_create.argtypes = [ctypes.c_void_p, ctypes.c_int32, ctypes.c_int32, ctypes.c_int32, ctypes.c_int32, ctypes.c_char_p]
+ft.ft_label_create.restype = ctypes.c_void_p
 
-ft.ft_text_set_text.argtypes = [ctypes.c_void_p, ctypes.c_char_p]
-ft.ft_text_set_text.restype = None
+ft.ft_label_set_text.argtypes = [ctypes.c_void_p, ctypes.c_char_p]
+ft.ft_label_set_text.restype = None
 
-ft.ft_text_set_selectable.argtypes = [ctypes.c_void_p, ctypes.c_int32]
-ft.ft_text_set_selectable.restype = None
+ft.ft_label_set_selectable.argtypes = [ctypes.c_void_p, ctypes.c_int32]
+ft.ft_label_set_selectable.restype = None
 
-ft.ft_text_select_all.argtypes = [ctypes.c_void_p]
-ft.ft_text_select_all.restype = None
+ft.ft_label_select_all.argtypes = [ctypes.c_void_p]
+ft.ft_label_select_all.restype = None
 
-ft.ft_text_copy.argtypes = [ctypes.c_void_p]
-ft.ft_text_copy.restype = ctypes.c_int32
+ft.ft_label_copy.argtypes = [ctypes.c_void_p]
+ft.ft_label_copy.restype = ctypes.c_int32
 
 ft.ft_clipboard_get_text.argtypes = []
 ft.ft_clipboard_get_text.restype = ctypes.c_char_p
@@ -142,21 +142,21 @@ def on_dark_mode_toggle(widget, checked, user_data):
 def on_copy_active(widget, user_data):
     global s_banner_text, s_lbl_clipboard
     if s_banner_text:
-        ft.ft_text_copy(s_banner_text)
+        ft.ft_label_copy(s_banner_text)
         clip = ft.ft_clipboard_get_text()
         text_str = clip.decode('utf-8', errors='replace') if clip else "(empty)"
         if s_lbl_clipboard:
-            ft.ft_text_set_text(s_lbl_clipboard, f"Clipboard: {text_str}".encode('utf-8'))
+            ft.ft_label_set_text(s_lbl_clipboard, f"Clipboard: {text_str}".encode('utf-8'))
         print(f"[Python Multilingual] Copied: '{text_str}'")
 
 def make_sample_callback(phrase, font_name):
     def cb(widget, user_data):
         global s_banner_text
         if s_banner_text:
-            ft.ft_text_set_text(s_banner_text, phrase.encode("utf-8"))
+            ft.ft_label_set_text(s_banner_text, phrase.encode("utf-8"))
             if font_name:
                 ft.ft_widget_set_font(s_banner_text, font_name.encode("utf-8"))
-            ft.ft_text_select_all(s_banner_text)
+            ft.ft_label_select_all(s_banner_text)
             print(f"[Python Multilingual] Loaded phrase: {phrase}")
     return CLICK_CB(cb)
 
@@ -175,11 +175,11 @@ def main():
     win = ft.ft_window_create(880, 640, "Floria Toolkit (Python) — Multilingual Showcase".encode("utf-8"))
 
     # Headers
-    title = ft.ft_text_create(win, 24, 12, 832, 26, "Floria Toolkit — Internationalization & Unicode Typography".encode("utf-8"))
-    ft.ft_text_set_selectable(title, 0)
+    title = ft.ft_label_create(win, 24, 12, 832, 26, "Floria Toolkit — Internationalization & Unicode Typography".encode("utf-8"))
+    ft.ft_label_set_selectable(title, 0)
 
-    sub = ft.ft_text_create(win, 24, 38, 832, 20, "Full UTF-8 support across Latin, Cyrillic, Greek, CJK, Thai, Indic & BiDi/RTL scripts.".encode("utf-8"))
-    ft.ft_text_set_selectable(sub, 0)
+    sub = ft.ft_label_create(win, 24, 38, 832, 20, "Full UTF-8 support across Latin, Cyrillic, Greek, CJK, Thai, Indic & BiDi/RTL scripts.".encode("utf-8"))
+    ft.ft_label_set_selectable(sub, 0)
 
     # Top Controls
     cb_theme = CLICK_CB(on_theme_cycle)
@@ -191,22 +191,22 @@ def main():
     callbacks.append(cb_dark)
     sw_dark = ft.ft_switch_create(win, 180, 71, 140, 26, "Dark Mode".encode("utf-8"))
     ft.ft_switch_set_checked(sw_dark, ft.ft_theme_get_dark_mode())
-    ft.ft_switch_on_toggle(sw_dark, cb_dark, None)
+    ft.ft_switch_on_change(sw_dark, cb_dark, None)
 
     cb_copy = CLICK_CB(on_copy_active)
     callbacks.append(cb_copy)
     btn_copy = ft.ft_button_create(win, 335, 66, 170, 36, "Copy Active Phrase".encode("utf-8"))
     ft.ft_button_on_click(btn_copy, cb_copy, None)
 
-    s_lbl_clipboard = ft.ft_text_create(win, 520, 72, 335, 24, "Clipboard: (empty)".encode("utf-8"))
-    ft.ft_text_set_selectable(s_lbl_clipboard, 1)
+    s_lbl_clipboard = ft.ft_label_create(win, 520, 72, 335, 24, "Clipboard: (empty)".encode("utf-8"))
+    ft.ft_label_set_selectable(s_lbl_clipboard, 1)
 
     # Column Headers
-    c1 = ft.ft_text_create(win, 24, 115, 400, 22, "1. European & Mediterranean Scripts:".encode("utf-8"))
-    ft.ft_text_set_selectable(c1, 0)
+    c1 = ft.ft_label_create(win, 24, 115, 400, 22, "1. European & Mediterranean Scripts:".encode("utf-8"))
+    ft.ft_label_set_selectable(c1, 0)
 
-    c2 = ft.ft_text_create(win, 450, 115, 400, 22, "2. Asian & Global Writing Systems:".encode("utf-8"))
-    ft.ft_text_set_selectable(c2, 0)
+    c2 = ft.ft_label_create(win, 450, 115, 400, 22, "2. Asian & Global Writing Systems:".encode("utf-8"))
+    ft.ft_label_set_selectable(c2, 0)
 
     # Language Rows
     start_y = 142
@@ -218,8 +218,8 @@ def main():
         row_idx = (i - 6) if is_col2 else i
         cur_y = start_y + row_idx * row_h
 
-        lbl_w = ft.ft_text_create(win, col_x, cur_y, 260, 18, f"{label}:".encode("utf-8"))
-        ft.ft_text_set_selectable(lbl_w, 0)
+        lbl_w = ft.ft_label_create(win, col_x, cur_y, 260, 18, f"{label}:".encode("utf-8"))
+        ft.ft_label_set_selectable(lbl_w, 0)
         if font_name:
             ft.ft_widget_set_font(lbl_w, font_name.encode("utf-8"))
 
@@ -228,19 +228,19 @@ def main():
         btn_sel = ft.ft_button_create(win, col_x + 335, cur_y - 2, 65, 22, "Select".encode("utf-8"))
         ft.ft_button_on_click(btn_sel, cb_sample, None)
 
-        txt_w = ft.ft_text_create(win, col_x, cur_y + 20, 400, 26, phrase.encode("utf-8"))
-        ft.ft_text_set_selectable(txt_w, 1)
+        txt_w = ft.ft_label_create(win, col_x, cur_y + 20, 400, 26, phrase.encode("utf-8"))
+        ft.ft_label_set_selectable(txt_w, 1)
         if font_name:
             ft.ft_widget_set_font(txt_w, font_name.encode("utf-8"))
 
     # Bottom Banner
-    banner_lbl = ft.ft_text_create(win, 24, 564, 832, 20, 
+    banner_lbl = ft.ft_label_create(win, 24, 564, 832, 20, 
                                    "Interactive UTF-8 Text Selection Banner (Click 'Select' above or drag & double-click below):".encode("utf-8"))
-    ft.ft_text_set_selectable(banner_lbl, 0)
+    ft.ft_label_set_selectable(banner_lbl, 0)
 
-    s_banner_text = ft.ft_text_create(win, 24, 588, 832, 34, 
+    s_banner_text = ft.ft_label_create(win, 24, 588, 832, 34, 
                                       "こんにちは、世界！欢迎使用 Floria Toolkit (Click & drag to select any part)".encode("utf-8"))
-    ft.ft_text_set_selectable(s_banner_text, 1)
+    ft.ft_label_set_selectable(s_banner_text, 1)
     ft.ft_widget_set_font(s_banner_text, "Noto Sans CJK JP-13".encode("utf-8"))
 
     ft.ft_widget_show(win)

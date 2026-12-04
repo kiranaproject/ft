@@ -13,8 +13,8 @@
 #include "../../include/ft.h"
 
 /* ABI forward declarations (not yet in ft.h) */
-extern void* ft_text_create(void* parent, int x, int y, int w, int h, const char* text);
-extern void  ft_text_set_text(void* widget, const char* text);
+extern void* ft_label_create(void* parent, int x, int y, int w, int h, const char* text);
+extern void  ft_label_set_text(void* widget, const char* text);
 
 /* -- Globals -- */
 static void* g_lbl_result = NULL;
@@ -31,10 +31,10 @@ static void on_btn_open(void* sender, void* user_data) {
     if (ok) {
         const char* path = ft_file_dialog_get_selected_path(dlg);
         printf("Open: %s\n", path ? path : "(none)");
-        if (path) ft_text_set_text(g_lbl_result, path);
+        if (path) ft_label_set_text(g_lbl_result, path);
     } else {
         printf("Open: cancelled\n");
-        ft_text_set_text(g_lbl_result, "(cancelled)");
+        ft_label_set_text(g_lbl_result, "(cancelled)");
     }
     ft_file_dialog_destroy(dlg);
 }
@@ -48,10 +48,10 @@ static void on_btn_save(void* sender, void* user_data) {
     if (ok) {
         const char* path = ft_file_dialog_get_selected_path(dlg);
         printf("Save: %s\n", path ? path : "(none)");
-        if (path) ft_text_set_text(g_lbl_result, path);
+        if (path) ft_label_set_text(g_lbl_result, path);
     } else {
         printf("Save: cancelled\n");
-        ft_text_set_text(g_lbl_result, "(cancelled)");
+        ft_label_set_text(g_lbl_result, "(cancelled)");
     }
     ft_file_dialog_destroy(dlg);
 }
@@ -63,10 +63,10 @@ static void on_btn_folder(void* sender, void* user_data) {
     if (ok) {
         const char* path = ft_file_dialog_get_selected_path(dlg);
         printf("Folder: %s\n", path ? path : "(none)");
-        if (path) ft_text_set_text(g_lbl_result, path);
+        if (path) ft_label_set_text(g_lbl_result, path);
     } else {
         printf("Folder: cancelled\n");
-        ft_text_set_text(g_lbl_result, "(cancelled)");
+        ft_label_set_text(g_lbl_result, "(cancelled)");
     }
     ft_file_dialog_destroy(dlg);
 }
@@ -83,16 +83,16 @@ int main(void) {
     void* window = ft_window_create(560, 260, "File Dialog Demo");
     /* Root VBox Container */
     FtWidget root_vbox = ft_vbox_create(window, 0, 0, 560, 260);
-    ft_flexbox_set_gap(root_vbox, 14.0);
+    ft_flex_box_set_gap(root_vbox, 14.0);
     ft_container_set_padding(root_vbox, 20, 20);
     ft_window_set_layout(window, root_vbox);
 
     /* Row 1: Header (Title + Spacer + Dark Mode Switch) */
     FtWidget top_hbox = ft_hbox_create(root_vbox, 0, 0, 520, 32);
     ft_widget_set_flex_grow(top_hbox, 0.0);
-    ft_flexbox_set_align_items(top_hbox, FT_ALIGN_CENTER);
+    ft_flex_box_set_align_items(top_hbox, FT_ALIGN_CENTER);
 
-    FtWidget title_lbl = ft_text_create(top_hbox, 0, 0, 180, 30, "File Dialog Demo");
+    FtWidget title_lbl = ft_label_create(top_hbox, 0, 0, 180, 30, "File Dialog Demo");
     ft_widget_set_flex_grow(title_lbl, 0.0);
 
     FtWidget title_spacer = ft_spacer_create(top_hbox);
@@ -101,16 +101,16 @@ int main(void) {
     FtWidget sw_dark = ft_switch_create(top_hbox, 0, 0, 130, 26, "Dark Mode");
     ft_widget_set_flex_grow(sw_dark, 0.0);
     ft_switch_set_checked(sw_dark, ft_theme_get_dark_mode());
-    ft_switch_on_toggle(sw_dark, on_dark_toggle, NULL);
+    ft_switch_on_change(sw_dark, on_dark_toggle, NULL);
 
     /* Row 2: Result Label */
-    g_lbl_result = ft_text_create(root_vbox, 0, 0, 520, 28, "No file selected yet.");
+    g_lbl_result = ft_label_create(root_vbox, 0, 0, 520, 28, "No file selected yet.");
     ft_widget_set_flex_grow(g_lbl_result, 0.0);
 
     /* Row 3: Action Buttons (stretching evenly with flex-grow: 1.0) */
     FtWidget btn_hbox = ft_hbox_create(root_vbox, 0, 0, 520, 42);
     ft_widget_set_flex_grow(btn_hbox, 0.0);
-    ft_flexbox_set_gap(btn_hbox, 12.0);
+    ft_flex_box_set_gap(btn_hbox, 12.0);
 
     g_btn_open = ft_button_create(btn_hbox, 0, 0, 150, 40, "Open File...");
     ft_widget_set_flex_grow(g_btn_open, 1.0);
@@ -125,11 +125,11 @@ int main(void) {
     ft_button_on_click(g_btn_folder, on_btn_folder, NULL);
 
     /* Row 4: Footer Hint */
-    FtWidget hint_lbl = ft_text_create(root_vbox, 0, 0, 520, 24, "Toggle Dark Mode above to launch file dialogs in dark or light theme.");
+    FtWidget hint_lbl = ft_label_create(root_vbox, 0, 0, 520, 24, "Toggle Dark Mode above to launch file dialogs in dark or light theme.");
     ft_widget_set_flex_grow(hint_lbl, 0.0);
 
     /* Initial layout calculation */
-    ft_flexbox_update_layout(root_vbox);
+    ft_flex_box_update_layout(root_vbox);
     ft_widget_show(window);
 
     ft_main_loop();

@@ -140,7 +140,7 @@ begin
   inherited Create(AParent);
   FFocusable := True;
   FAutoContentSize := False;
-  FScrollBarMode := ftSbModeAutoBoth;
+  FScrollBarMode := ftsbmAutoBoth;
   FPaddingX := 8.0;
   FPaddingY := 6.0;
   FDrawFrame := True;

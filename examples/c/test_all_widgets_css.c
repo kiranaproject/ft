@@ -18,7 +18,7 @@ static int s_theme_step = 0;
 static void update_status_label(const char* name) {
     char buf[128];
     snprintf(buf, sizeof(buf), "Active Theme: %s (Click cycle button to switch)", name);
-    ft_text_set_text(g_lbl_status, buf);
+    ft_label_set_text(g_lbl_status, buf);
 }
 
 static void on_cycle_click(FtWidget widget, void* user_data) {
@@ -90,12 +90,12 @@ int main(void) {
     g_win = ft_window_create(620, 520, "Floria Toolkit - Unified CSS Styling Test");
 
     // Title label
-    g_lbl_title = ft_text_create(g_win, 24, 18, 570, 24, "Floria Toolkit Unified CSS Styling Test");
-    ft_text_set_selectable(g_lbl_title, 0);
+    g_lbl_title = ft_label_create(g_win, 24, 18, 570, 24, "Floria Toolkit Unified CSS Styling Test");
+    ft_label_set_selectable(g_lbl_title, 0);
 
     // Status label
-    g_lbl_status = ft_text_create(g_win, 24, 46, 570, 20, "Active Theme: Default (Light)");
-    ft_text_set_selectable(g_lbl_status, 0);
+    g_lbl_status = ft_label_create(g_win, 24, 46, 570, 20, "Active Theme: Default (Light)");
+    ft_label_set_selectable(g_lbl_status, 0);
 
     // Section: Buttons
     g_btn_cycle = ft_button_create(g_win, 24, 76, 270, 36, "Cycle CSS Theme");
@@ -118,16 +118,16 @@ int main(void) {
                          "All background plates, borders, selection colors,\n"
                          "and text colors are dynamically resolved from CSS themes.\n"
                          "Transitions animate border and background colors smoothly!";
-    g_textarea = ft_textarea_create(g_win, 24, 214, 560, 150, sample);
+    g_textarea = ft_text_area_create(g_win, 24, 214, 560, 150, sample);
 
     // Section: Standalone ScrollBar
-    g_scrollbar = ft_scrollbar_create(g_win, 24, 380, 560, 14, FT_SCROLLBAR_HORIZONTAL);
-    ft_scrollbar_set_range(g_scrollbar, 0, 100, 30);
-    ft_scrollbar_set_value(g_scrollbar, 40);
+    g_scrollbar = ft_scroll_bar_create(g_win, 24, 380, 560, 14, FT_ORIENTATION_HORIZONTAL);
+    ft_scroll_bar_set_range(g_scrollbar, 0, 100, 30);
+    ft_scroll_bar_set_value(g_scrollbar, 40);
 
     // Bottom info
-    FtWidget lbl_footer = ft_text_create(g_win, 24, 410, 560, 20, "Every element renders purely through CSS stylesheets & transitions.");
-    ft_text_set_selectable(lbl_footer, 0);
+    FtWidget lbl_footer = ft_label_create(g_win, 24, 410, 560, 20, "Every element renders purely through CSS stylesheets & transitions.");
+    ft_label_set_selectable(lbl_footer, 0);
 
     ft_widget_show(g_win);
     ft_main_loop();

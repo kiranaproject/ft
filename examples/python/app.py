@@ -118,8 +118,8 @@ ft.ft_switch_get_toggled.restype = ctypes.c_int32
 ft.ft_switch_get_state.argtypes = [ctypes.c_void_p]
 ft.ft_switch_get_state.restype = ctypes.c_int32
 
-ft.ft_switch_on_toggle.argtypes = [ctypes.c_void_p, TOGGLE_CALLBACK, ctypes.c_void_p]
-ft.ft_switch_on_toggle.restype = None
+ft.ft_switch_on_change.argtypes = [ctypes.c_void_p, TOGGLE_CALLBACK, ctypes.c_void_p]
+ft.ft_switch_on_change.restype = None
 
 ft.ft_switch_on_change.argtypes = [ctypes.c_void_p, TOGGLE_CALLBACK, ctypes.c_void_p]
 ft.ft_switch_on_change.restype = None
@@ -139,51 +139,51 @@ ft.ft_switch_set_shadow.restype = None
 ft.ft_switch_get_shadow.argtypes = [ctypes.c_void_p]
 ft.ft_switch_get_shadow.restype = ctypes.c_int32
 
-ft.ft_switch_set_caption.argtypes = [ctypes.c_void_p, ctypes.c_char_p]
-ft.ft_switch_set_caption.restype = None
+ft.ft_switch_set_text.argtypes = [ctypes.c_void_p, ctypes.c_char_p]
+ft.ft_switch_set_text.restype = None
 
-ft.ft_switch_get_caption.argtypes = [ctypes.c_void_p]
-ft.ft_switch_get_caption.restype = ctypes.c_char_p
+ft.ft_switch_get_text.argtypes = [ctypes.c_void_p]
+ft.ft_switch_get_text.restype = ctypes.c_char_p
 
 # Text Widget Management
-ft.ft_text_create.argtypes = [ctypes.c_void_p, ctypes.c_int32, ctypes.c_int32, ctypes.c_int32, ctypes.c_int32, ctypes.c_char_p]
-ft.ft_text_create.restype = ctypes.c_void_p
+ft.ft_label_create.argtypes = [ctypes.c_void_p, ctypes.c_int32, ctypes.c_int32, ctypes.c_int32, ctypes.c_int32, ctypes.c_char_p]
+ft.ft_label_create.restype = ctypes.c_void_p
 
-ft.ft_text_set_text.argtypes = [ctypes.c_void_p, ctypes.c_char_p]
-ft.ft_text_set_text.restype = None
+ft.ft_label_set_text.argtypes = [ctypes.c_void_p, ctypes.c_char_p]
+ft.ft_label_set_text.restype = None
 
-ft.ft_text_get_text.argtypes = [ctypes.c_void_p]
-ft.ft_text_get_text.restype = ctypes.c_char_p
+ft.ft_label_get_text.argtypes = [ctypes.c_void_p]
+ft.ft_label_get_text.restype = ctypes.c_char_p
 
-ft.ft_text_set_selectable.argtypes = [ctypes.c_void_p, ctypes.c_int32]
-ft.ft_text_set_selectable.restype = None
+ft.ft_label_set_selectable.argtypes = [ctypes.c_void_p, ctypes.c_int32]
+ft.ft_label_set_selectable.restype = None
 
-ft.ft_text_get_selectable.argtypes = [ctypes.c_void_p]
-ft.ft_text_get_selectable.restype = ctypes.c_int32
+ft.ft_label_get_selectable.argtypes = [ctypes.c_void_p]
+ft.ft_label_get_selectable.restype = ctypes.c_int32
 
-ft.ft_text_get_selected_text.argtypes = [ctypes.c_void_p]
-ft.ft_text_get_selected_text.restype = ctypes.c_char_p
+ft.ft_label_get_selected_text.argtypes = [ctypes.c_void_p]
+ft.ft_label_get_selected_text.restype = ctypes.c_char_p
 
-ft.ft_text_select_all.argtypes = [ctypes.c_void_p]
-ft.ft_text_select_all.restype = None
+ft.ft_label_select_all.argtypes = [ctypes.c_void_p]
+ft.ft_label_select_all.restype = None
 
-ft.ft_text_clear_selection.argtypes = [ctypes.c_void_p]
-ft.ft_text_clear_selection.restype = None
+ft.ft_label_clear_selection.argtypes = [ctypes.c_void_p]
+ft.ft_label_clear_selection.restype = None
 
-ft.ft_text_copy.argtypes = [ctypes.c_void_p]
-ft.ft_text_copy.restype = None
+ft.ft_label_copy.argtypes = [ctypes.c_void_p]
+ft.ft_label_copy.restype = None
 
-ft.ft_text_set_alignment.argtypes = [ctypes.c_void_p, ctypes.c_int32]
-ft.ft_text_set_alignment.restype = None
+ft.ft_label_set_alignment.argtypes = [ctypes.c_void_p, ctypes.c_int32]
+ft.ft_label_set_alignment.restype = None
 
-ft.ft_text_get_alignment.argtypes = [ctypes.c_void_p]
-ft.ft_text_get_alignment.restype = ctypes.c_int32
+ft.ft_label_get_alignment.argtypes = [ctypes.c_void_p]
+ft.ft_label_get_alignment.restype = ctypes.c_int32
 
-ft.ft_text_set_color.argtypes = [ctypes.c_void_p, ctypes.c_double, ctypes.c_double, ctypes.c_double]
-ft.ft_text_set_color.restype = None
+ft.ft_label_set_color.argtypes = [ctypes.c_void_p, ctypes.c_double, ctypes.c_double, ctypes.c_double]
+ft.ft_label_set_color.restype = None
 
-ft.ft_text_reset_color.argtypes = [ctypes.c_void_p]
-ft.ft_text_reset_color.restype = None
+ft.ft_label_reset_color.argtypes = [ctypes.c_void_p]
+ft.ft_label_reset_color.restype = None
 
 # Clipboard Management
 ft.ft_clipboard_set_text.argtypes = [ctypes.c_char_p]
@@ -324,8 +324,8 @@ print(f"[Python Host] Available Themes: {avail_themes}")
 win = ft.ft_window_create(500, 395, b"Floria Toolkit - Widgets & Text Selection")
 
 # Header Label (Non-Selectable)
-lbl_head = ft.ft_text_create(win, 30, 14, 440, 22, b"Static Label: Floria Python Showcase")
-ft.ft_text_set_selectable(lbl_head, 0)
+lbl_head = ft.ft_label_create(win, 30, 14, 440, 22, b"Static Label: Floria Python Showcase")
+ft.ft_label_set_selectable(lbl_head, 0)
 
 # Row 1: Next theme & Dark Mode
 btn1 = ft.ft_button_create(win, 30, 42, 205, 42, b"Next Theme")
@@ -370,31 +370,31 @@ cb_sw_shadow = TOGGLE_CALLBACK(handle_switch_shadow)
 # Row 4: Switches (Interactive Toggle Switches)
 sw1 = ft.ft_switch_create(win, 30, 202, 205, 26, b"Dark Mode")
 ft.ft_switch_set_checked(sw1, is_dark)
-ft.ft_switch_on_toggle(sw1, cb_sw_dark, None)
+ft.ft_switch_on_change(sw1, cb_sw_dark, None)
 
 sw2 = ft.ft_switch_create(win, 265, 202, 205, 26, b"Drop Shadows")
 ft.ft_switch_set_checked(sw2, ft.ft_theme_get_shadow())
-ft.ft_switch_on_toggle(sw2, cb_sw_shadow, None)
+ft.ft_switch_on_change(sw2, cb_sw_shadow, None)
 
 # Row 5: Selectable Text Widget (User can select text and copy via drag or Ctrl+C)
-txt_sel = ft.ft_text_create(win, 30, 242, 440, 26, b"Selectable Text: Click & drag to select, or Ctrl+C to copy!")
-ft.ft_text_set_selectable(txt_sel, 1)
+txt_sel = ft.ft_label_create(win, 30, 242, 440, 26, b"Selectable Text: Click & drag to select, or Ctrl+C to copy!")
+ft.ft_label_set_selectable(txt_sel, 1)
 
 # Row 6: Non-Selectable Label Widget
-lbl_static = ft.ft_text_create(win, 30, 276, 440, 24, b"Static Label (Non-Selectable): Protected plain text")
-ft.ft_text_set_selectable(lbl_static, 0)
+lbl_static = ft.ft_label_create(win, 30, 276, 440, 24, b"Static Label (Non-Selectable): Protected plain text")
+ft.ft_label_set_selectable(lbl_static, 0)
 
 # Row 7: Copy Button & Clipboard Status
-lbl_clip = ft.ft_text_create(win, 235, 314, 240, 36, b"Clipboard: (empty)")
-ft.ft_text_set_selectable(lbl_clip, 1)
+lbl_clip = ft.ft_label_create(win, 235, 314, 240, 36, b"Clipboard: (empty)")
+ft.ft_label_set_selectable(lbl_clip, 1)
 
 def handle_copy_btn(widget, user_data):
-    ft.ft_text_copy(txt_sel)
+    ft.ft_label_copy(txt_sel)
     clip = ft.ft_clipboard_get_text()
     clip_str = clip.decode('utf-8') if clip else ""
     print(f"[Python Host] Copied text: '{clip_str}'")
     display_str = f"Clipboard: {clip_str}" if clip_str else "Clipboard: (empty)"
-    ft.ft_text_set_text(lbl_clip, display_str.encode('utf-8'))
+    ft.ft_label_set_text(lbl_clip, display_str.encode('utf-8'))
 
 cb_copy = CLICK_CALLBACK(handle_copy_btn)
 btn_copy = ft.ft_button_create(win, 30, 314, 190, 36, b"Copy Selected Text")

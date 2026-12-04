@@ -13,8 +13,7 @@ uses
   Ft.Widget, Ft.Widget.Texts, Ft.Theme, Ft.Css, Ft.Animation;
 
 type
-  TFtTextAlign = TFtTextAlignment;
-  TFtClickCallback = procedure(Sender: Pointer; UserData: Pointer); cdecl;
+    TFtClickCallback = procedure(Sender: Pointer; UserData: Pointer); cdecl;
   TFtHoverCallback = procedure(Sender: Pointer; Hovered: cint32; UserData: Pointer); cdecl;
   TFtPressCallback = procedure(Sender: Pointer; Pressed: cint32; UserData: Pointer); cdecl;
   TFtToggleCallback = procedure(Sender: Pointer; Toggled: cint32; UserData: Pointer); cdecl;
@@ -75,7 +74,7 @@ type
     procedure SetAlignment(AValue: TFtTextAlignment);
     procedure ReloadIconSVG();
   public
-    Caption: string;
+    Text: string;
     constructor Create(AParent: TFtWidget); override;
     destructor Destroy(); override;
 
@@ -135,20 +134,20 @@ type
   end;
 
   TFtWindowButtonKind = (
-    wbkClose,      // '×' vector cross with scarlet glowing halo on hover/click
-    wbkMinimize,   // '—' horizontal dash with amber halo on hover/click
-    wbkMaximize,   // Dual outward chevrons (Mac-style) with emerald halo on hover/click
-    wbkRestore,    // Dual inward chevrons (Mac-style) with emerald halo on hover/click
-    wbkShade,      // '▴' window rollup chevron
-    wbkPin,        // '•' pin / stick-on-top indicator
-    wbkMenu,       // '☰' window hamburger / dots menu
-    wbkAdd         // '+' new tab / add button
+    ftwbClose,      // '×' vector cross with scarlet glowing halo on hover/click
+    ftwbMinimize,   // '—' horizontal dash with amber halo on hover/click
+    ftwbMaximize,   // Dual outward chevrons (Mac-style) with emerald halo on hover/click
+    ftwbRestore,    // Dual inward chevrons (Mac-style) with emerald halo on hover/click
+    ftwbShade,      // '▴' window rollup chevron
+    ftwbPin,        // '•' pin / stick-on-top indicator
+    ftwbMenu,       // '☰' window hamburger / dots menu
+    ftwbAdd         // '+' new tab / add button
   );
 
   TFtWindowButtonStyle = (
-    wbsCircle,     // Circular pill/halo (macOS traffic lights, modern tabs)
-    wbsSquircle,   // Rounded rectangle (modern GTK / GNOME header bar)
-    wbsSquare      // Flat rectangle (traditional Windows caption button)
+    ftwsCircle,     // Circular pill/halo (macOS traffic lights, modern tabs)
+    ftwsSquircle,   // Rounded rectangle (modern GTK / GNOME header bar)
+    ftwsSquare      // Flat rectangle (traditional Windows caption button)
   );
 
   TFtWindowButton = class(TFtWidget)
@@ -178,7 +177,7 @@ type
     procedure SetEnabled(AValue: Boolean); override;
   public
     constructor Create(AParent: TFtWidget); override;
-    constructor CreateKind(AParent: TFtWidget; AKind: TFtWindowButtonKind; AStyle: TFtWindowButtonStyle = wbsCircle);
+    constructor CreateKind(AParent: TFtWidget; AKind: TFtWindowButtonKind; AStyle: TFtWindowButtonStyle = ftwsCircle);
     destructor Destroy(); override;
 
     function GetElementType(): string; override;
@@ -223,7 +222,7 @@ constructor TFtButton.Create(AParent: TFtWidget);
 begin
   inherited Create(AParent);
   FFocusable := True;
-  FState := bsNormal;
+  FState := ftbsNormal;
   FIsMouseDown := False;
   FCanToggle := False;
   FToggled := False;
@@ -244,7 +243,7 @@ begin
   FIconHeight := 0;
   FIconGap := 6;
   FPaddingX := -1.0;
-  FAlignment := taCenter;
+  FAlignment := fttaCenter;
   FHasExplicitAlignment := False;
   FOnPaintIcon := nil;
   FOnPaintIconUserData := nil;
@@ -467,11 +466,11 @@ begin
     if st.HasTextAlign then
     begin
       if (st.TextAlign = 'left') or (st.TextAlign = 'start') then
-        Result := taLeft
+        Result := fttaLeft
       else if (st.TextAlign = 'right') or (st.TextAlign = 'end') then
-        Result := taRight
+        Result := fttaRight
       else if st.TextAlign = 'center' then
-        Result := taCenter
+        Result := fttaCenter
       else
         Result := FAlignment;
     end
@@ -496,11 +495,11 @@ var
 begin
   if FPreferredWidth > 0 then Exit(FPreferredWidth);
   reqW := 24; // padding
-  if Caption <> '' then
+  if Text <> '' then
   begin
     fnt := GetFont();
     if Assigned(fnt) then
-      reqW := reqW + Round(fnt.GetTextWidth(Caption));
+      reqW := reqW + Round(fnt.GetTextWidth(Text));
   end;
   if Assigned(FIcon) or Assigned(FOnPaintIcon) then
     reqW := reqW + FIconWidth + FIconGap;
@@ -578,9 +577,9 @@ function TFtButton.GetStatePseudoClass(): string;
 begin
   if not FEnabled then
     Result := ':disabled'
-  else if FState = bsPressed then
+  else if FState = ftbsPressed then
     Result := ':active'
-  else if FState = bsHovered then
+  else if FState = ftbsHovered then
     Result := ':hover'
   else if FCanToggle and FToggled then
     Result := ':checked'
@@ -596,11 +595,11 @@ var
 begin
   if not FShowHint or not Visible then Exit('');
   if FHint <> '' then Exit(FHint);
-  if Caption = '' then Exit('');
+  if Text = '' then Exit('');
   f := GetFont();
   if not Assigned(f) then f := FtGetSystemFont();
-  if Assigned(f) and (Width > 0) and (f.GetTextWidth(Caption) > (Width - 16.0)) then
-    Result := Caption
+  if Assigned(f) and (Width > 0) and (f.GetTextWidth(Text) > (Width - 16.0)) then
+    Result := Text
   else
     Result := '';
 end;
@@ -612,7 +611,7 @@ begin
     inherited SetEnabled(AValue);
     if not FEnabled then
     begin
-      FState := bsNormal;
+      FState := ftbsNormal;
       FIsMouseDown := False;
     end;
     InvalidateStyle();
@@ -624,9 +623,9 @@ procedure TFtButton.MouseEnter();
 begin
   if not FEnabled then Exit;
   if FIsMouseDown then
-    FState := bsPressed
+    FState := ftbsPressed
   else
-    FState := bsHovered;
+    FState := ftbsHovered;
   InvalidateStyle();
   Invalidate();
   if Assigned(FOnHover) then
@@ -636,7 +635,7 @@ end;
 procedure TFtButton.MouseLeave();
 begin
   if not FEnabled then Exit;
-  FState := bsNormal;
+  FState := ftbsNormal;
   InvalidateStyle();
   Invalidate();
   if Assigned(FOnHover) then
@@ -651,7 +650,7 @@ begin
   if AButton = 1 then
   begin
     FIsMouseDown := True;
-    FState := bsPressed;
+    FState := ftbsPressed;
     InvalidateStyle();
     Invalidate();
     if Assigned(FOnPress) then
@@ -666,9 +665,9 @@ begin
   begin
     FIsMouseDown := False;
     if (AX >= X) and (AX < X + Width) and (AY >= Y) and (AY < Y + Height) then
-      FState := bsHovered
+      FState := ftbsHovered
     else
-      FState := bsNormal;
+      FState := ftbsNormal;
     InvalidateStyle();
     Invalidate();
     if Assigned(FOnPress) then
@@ -717,7 +716,7 @@ begin
 
   hasIcon := Assigned(FIcon) and (FIcon.Width > 0) and (FIcon.Height > 0);
   hasCustomIcon := Assigned(FOnPaintIcon);
-  hasText := (Caption <> '') and (FIconPosition <> ftbipOnly);
+  hasText := (Text <> '') and (FIconPosition <> ftbipOnly);
 
   if st.HasBgColor or st.HasBorderColor or st.HasBorderRadius or st.HasBorderWidth or st.HasTextColor then
   begin
@@ -729,7 +728,7 @@ begin
       effRadius := FtGetTheme().CornerRadius;
 
     // 1. Signature Floria squircle hover halo bloom
-    if not effFlat and (FState = bsHovered) and (effRadius > 0.0) then
+    if not effFlat and (FState = ftbsHovered) and (effRadius > 0.0) then
     begin
       if st.HasBorderColor then
       begin
@@ -754,26 +753,26 @@ begin
        (not st.HasShadow and (FEnableShadow = 1)) or
        (not st.HasShadow and (FEnableShadow = -1) and FtGetTheme().EnableShadow)) then
     begin
-      if FState <> bsPressed then
+      if FState <> ftbsPressed then
         Canvas.DrawShadow(X, Y, Width, Height, effRadius, 0.0, FtGetTheme().ShadowOffsetY, FtGetTheme().ShadowBlur, 0.0, 0.0, 0.0, FtGetTheme().ShadowOpacity);
     end;
 
     // 3. Background
     if st.HasBgColor then
     begin
-      if (not effFlat or (FState <> bsNormal) or FToggled) and (st.BgColor.A > 0.0) then
+      if (not effFlat or (FState <> ftbsNormal) or FToggled) and (st.BgColor.A > 0.0) then
         Canvas.DrawRoundedRect(X, Y, Width, Height, effRadius, st.BgColor.R, st.BgColor.G, st.BgColor.B, st.BgColor.A);
     end
     else if not effFlat or FToggled then
       Canvas.DrawRoundedRect(X, Y, Width, Height, effRadius, 0.23, 0.51, 0.96, 1.0)
-    else if FState = bsHovered then
+    else if FState = ftbsHovered then
     begin
       if FtGetDarkMode() then
         Canvas.DrawRoundedRect(X, Y, Width, Height, effRadius, 1.0, 1.0, 1.0, 0.08)
       else
         Canvas.DrawRoundedRect(X, Y, Width, Height, effRadius, 0.0, 0.0, 0.0, 0.06);
     end
-    else if FState = bsPressed then
+    else if FState = ftbsPressed then
     begin
       if FtGetDarkMode() then
         Canvas.DrawRoundedRect(X, Y, Width, Height, effRadius, 1.0, 1.0, 1.0, 0.14)
@@ -795,14 +794,14 @@ begin
   end
   else
   begin
-    if (hasIcon or hasCustomIcon) or (effAlign <> taCenter) then
+    if (hasIcon or hasCustomIcon) or (effAlign <> fttaCenter) then
       FtGetTheme().DrawButtonEx(Canvas, X, Y, Width, Height, FState, FToggled, '', GetFont(), FCornerRadius, FEnableShadow, effFlat)
     else
-      FtGetTheme().DrawButtonEx(Canvas, X, Y, Width, Height, FState, FToggled, Caption, GetFont(), FCornerRadius, FEnableShadow, effFlat);
+      FtGetTheme().DrawButtonEx(Canvas, X, Y, Width, Height, FState, FToggled, Text, GetFont(), FCornerRadius, FEnableShadow, effFlat);
   end;
 
   shiftY := 0;
-  if FState = bsPressed then
+  if FState = ftbsPressed then
     shiftY := 1;
 
   // Resolve text font and color
@@ -823,17 +822,17 @@ begin
   else if FtGetDarkMode() then
   begin
     case FState of
-      bsNormal:  begin txtR := 0.85; txtG := 0.87; txtB := 0.90; end;
-      bsHovered: begin txtR := 1.00; txtG := 1.00; txtB := 1.00; end;
-      bsPressed: begin txtR := 0.85; txtG := 0.86; txtB := 0.88; end;
+      ftbsNormal:  begin txtR := 0.85; txtG := 0.87; txtB := 0.90; end;
+      ftbsHovered: begin txtR := 1.00; txtG := 1.00; txtB := 1.00; end;
+      ftbsPressed: begin txtR := 0.85; txtG := 0.86; txtB := 0.88; end;
     end;
   end
   else
   begin
     case FState of
-      bsNormal:  begin txtR := 0.20; txtG := 0.25; txtB := 0.33; end;
-      bsHovered: begin txtR := 0.11; txtG := 0.30; txtB := 0.85; end;
-      bsPressed: begin txtR := 0.06; txtG := 0.09; txtB := 0.16; end;
+      ftbsNormal:  begin txtR := 0.20; txtG := 0.25; txtB := 0.33; end;
+      ftbsHovered: begin txtR := 0.11; txtG := 0.30; txtB := 0.85; end;
+      ftbsPressed: begin txtR := 0.06; txtG := 0.09; txtB := 0.16; end;
     end;
   end;
 
@@ -872,7 +871,7 @@ begin
       th := 14.0;
       if hasText and Assigned(txtFont) then
       begin
-        tw := txtFont.GetTextWidth(Caption);
+        tw := txtFont.GetTextWidth(Text);
         th := txtFont.Height;
       end;
 
@@ -888,11 +887,11 @@ begin
         begin
           totalW := iw + gap + tw;
           case effAlign of
-            taLeft:
+            fttaLeft:
             begin
               contentX := X + padX;
             end;
-            taRight:
+            fttaRight:
             begin
               contentX := X + Width - padX - totalW;
               if contentX < X + 4.0 then contentX := X + 4.0;
@@ -918,9 +917,9 @@ begin
           begin
             availW := Width - (textX - X) - padX;
             if (availW > 0.0) and (tw > availW) then
-              fitCaption := FtFitTextWithEllipsis(Caption, txtFont, availW)
+              fitCaption := FtFitTextWithEllipsis(Text, txtFont, availW)
             else
-              fitCaption := Caption;
+              fitCaption := Text;
             Canvas.DrawTextLeft(textX, textY, availW, Height, fitCaption, txtFont, txtR, txtG, txtB);
           end;
         end;
@@ -929,11 +928,11 @@ begin
         begin
           totalW := iw + gap + tw;
           case effAlign of
-            taLeft:
+            fttaLeft:
             begin
               contentX := X + padX;
             end;
-            taRight:
+            fttaRight:
             begin
               contentX := X + Width - padX - totalW;
               if contentX < X + 4.0 then contentX := X + 4.0;
@@ -956,9 +955,9 @@ begin
           begin
             availW := Math.Max(0.0, iconX - gap - textX);
             if (availW > 0.0) and (tw > availW) then
-              fitCaption := FtFitTextWithEllipsis(Caption, txtFont, availW)
+              fitCaption := FtFitTextWithEllipsis(Text, txtFont, availW)
             else
-              fitCaption := Caption;
+              fitCaption := Text;
             Canvas.DrawTextLeft(textX, textY, availW, Height, fitCaption, txtFont, txtR, txtG, txtB);
           end;
 
@@ -976,9 +975,9 @@ begin
           textY := Round(contentY + ih + gap);
 
           case effAlign of
-            taLeft:
+            fttaLeft:
               iconX := Round(X + padX);
-            taRight:
+            fttaRight:
               iconX := Round(X + Width - padX - iw);
             else
               iconX := Round(X + (Width - iw) / 2.0);
@@ -994,14 +993,14 @@ begin
           begin
             availW := Math.Max(0.0, Width - padX * 2.0);
             if (availW > 0.0) and (tw > availW) then
-              fitCaption := FtFitTextWithEllipsis(Caption, txtFont, availW)
+              fitCaption := FtFitTextWithEllipsis(Text, txtFont, availW)
             else
-              fitCaption := Caption;
+              fitCaption := Text;
 
             case effAlign of
-              taLeft:
+              fttaLeft:
                 Canvas.DrawTextLeft(X + padX, textY, availW, th, fitCaption, txtFont, txtR, txtG, txtB);
-              taRight:
+              fttaRight:
               begin
                 curW := txtFont.GetTextWidth(fitCaption);
                 Canvas.DrawTextLeft(X + Width - padX - curW, textY, availW, th, fitCaption, txtFont, txtR, txtG, txtB);
@@ -1015,9 +1014,9 @@ begin
         ftbipOnly:
         begin
           case effAlign of
-            taLeft:
+            fttaLeft:
               iconX := Round(X + padX);
-            taRight:
+            fttaRight:
               iconX := Round(X + Width - padX - iw);
             else
               iconX := Round(X + (Width - iw) / 2.0);
@@ -1031,22 +1030,22 @@ begin
         end;
       end;
     end
-    else if Caption <> '' then
+    else if Text <> '' then
     begin
       // Text-only button
-      if (st.HasBgColor or st.HasBorderColor or st.HasBorderRadius or st.HasTextColor) or (effAlign <> taCenter) then
+      if (st.HasBgColor or st.HasBorderColor or st.HasBorderRadius or st.HasTextColor) or (effAlign <> fttaCenter) then
       begin
-        tw := txtFont.GetTextWidth(Caption);
+        tw := txtFont.GetTextWidth(Text);
         availW := Math.Max(0.0, Width - padX * 2.0);
         if (availW > 0.0) and (tw > availW) then
-          fitCaption := FtFitTextWithEllipsis(Caption, txtFont, availW)
+          fitCaption := FtFitTextWithEllipsis(Text, txtFont, availW)
         else
-          fitCaption := Caption;
+          fitCaption := Text;
 
         case effAlign of
-          taLeft:
+          fttaLeft:
             Canvas.DrawTextLeft(X + padX, Y + shiftY, availW, Height, fitCaption, txtFont, txtR, txtG, txtB);
-          taRight:
+          fttaRight:
           begin
             curW := txtFont.GetTextWidth(fitCaption);
             Canvas.DrawTextLeft(X + Width - padX - curW, Y + shiftY, availW, Height, fitCaption, txtFont, txtR, txtG, txtB);
@@ -1084,9 +1083,9 @@ begin
   inherited KeyDown(AKeySym, AState, AChar);
   if (AKeySym = $20) then // Space
   begin
-    if FState <> bsPressed then
+    if FState <> ftbsPressed then
     begin
-      FState := bsPressed;
+      FState := ftbsPressed;
       InvalidateStyle();
       Invalidate();
     end;
@@ -1103,9 +1102,9 @@ begin
   inherited KeyUp(AKeySym, AState);
   if (AKeySym = $20) then // Space
   begin
-    if FState = bsPressed then
+    if FState = ftbsPressed then
     begin
-      FState := bsNormal;
+      FState := ftbsNormal;
       InvalidateStyle();
       Invalidate();
       Click();
@@ -1115,9 +1114,9 @@ end;
 
 procedure TFtButton.LostFocus();
 begin
-  if FState = bsPressed then
+  if FState = ftbsPressed then
   begin
-    FState := bsNormal;
+    FState := ftbsNormal;
     InvalidateStyle();
     Invalidate();
   end;
@@ -1137,9 +1136,9 @@ end;
 constructor TFtWindowButton.Create(AParent: TFtWidget);
 begin
   inherited Create(AParent);
-  FKind := wbkClose;
-  FStyle := wbsCircle;
-  FState := bsNormal;
+  FKind := ftwbClose;
+  FStyle := ftwsCircle;
+  FState := ftbsNormal;
   FIsMouseDown := False;
   FGlyphArm := 0.0;
   FHoverProgress := 0.0;
@@ -1218,7 +1217,7 @@ begin
       FtGetAnimator().UnregisterContinuous(Self);
     end;
     FHoverProgress := 0.0;
-    FState := bsNormal;
+    FState := ftbsNormal;
     Invalidate();
   end;
 end;
@@ -1266,9 +1265,9 @@ function TFtWindowButton.GetStatePseudoClass(): string;
 begin
   if not FEnabled then
     Result := ':disabled'
-  else if FState = bsPressed then
+  else if FState = ftbsPressed then
     Result := ':active'
-  else if FState = bsHovered then
+  else if FState = ftbsHovered then
     Result := ':hover'
   else
     Result := '';
@@ -1279,14 +1278,14 @@ begin
   if not FShowHint or not Visible then Exit('');
   if FHint <> '' then Exit(FHint);
   case FKind of
-    wbkClose: Result := 'Close';
-    wbkMinimize: Result := 'Minimize';
-    wbkMaximize: Result := 'Maximize';
-    wbkRestore: Result := 'Restore';
-    wbkShade: Result := 'Shade';
-    wbkPin: Result := 'Pin';
-    wbkMenu: Result := 'Menu';
-    wbkAdd: Result := 'Add';
+    ftwbClose: Result := 'Close';
+    ftwbMinimize: Result := 'Minimize';
+    ftwbMaximize: Result := 'Maximize';
+    ftwbRestore: Result := 'Restore';
+    ftwbShade: Result := 'Shade';
+    ftwbPin: Result := 'Pin';
+    ftwbMenu: Result := 'Menu';
+    ftwbAdd: Result := 'Add';
   else
     Result := '';
   end;
@@ -1304,9 +1303,9 @@ begin
   inherited MouseEnter();
   if not FEnabled then Exit;
   if FIsMouseDown then
-    FState := bsPressed
+    FState := ftbsPressed
   else
-    FState := bsHovered;
+    FState := ftbsHovered;
   InvalidateStyle();
   StartHoverTransition(1.0);
   if Assigned(FOnHover) then
@@ -1317,7 +1316,7 @@ procedure TFtWindowButton.MouseLeave();
 begin
   inherited MouseLeave();
   if not FEnabled then Exit;
-  FState := bsNormal;
+  FState := ftbsNormal;
   InvalidateStyle();
   StartHoverTransition(0.0);
   if Assigned(FOnHover) then
@@ -1331,7 +1330,7 @@ begin
   if AButton = 1 then
   begin
     FIsMouseDown := True;
-    FState := bsPressed;
+    FState := ftbsPressed;
     InvalidateStyle();
     Invalidate();
     if Assigned(FOnPress) then
@@ -1350,14 +1349,14 @@ begin
       FIsMouseDown := False;
       if (AX >= X) and (AX < X + Width) and (AY >= Y) and (AY < Y + Height) then
       begin
-        FState := bsHovered;
+        FState := ftbsHovered;
         InvalidateStyle();
         Invalidate();
         Click();
       end
       else
       begin
-        FState := bsNormal;
+        FState := ftbsNormal;
         InvalidateStyle();
         StartHoverTransition(0.0);
       end;
@@ -1440,7 +1439,7 @@ begin
   if arm <= 0.0 then
     arm := btnRad * 0.42;
 
-  isPressed := (AState = bsPressed);
+  isPressed := (AState = ftbsPressed);
 
   if AHoverProgress >= 0.0 then
   begin
@@ -1450,7 +1449,7 @@ begin
   end
   else
   begin
-    if (AState = bsHovered) or isPressed then
+    if (AState = ftbsHovered) or isPressed then
       prog := 1.0
     else
       prog := 0.0;
@@ -1473,7 +1472,7 @@ begin
   end;
 
   case AKind of
-    wbkClose:
+    ftwbClose:
     begin
       hovBgR := 0.98; hovBgG := 0.06; hovBgB := 0.11; // #FA0F1B
       hovHaloR := 0.98; hovHaloG := 0.06; hovHaloB := 0.11;
@@ -1481,7 +1480,7 @@ begin
       pressBgR := 0.70; pressBgG := 0.02; pressBgB := 0.05; // #B2060C
     end;
 
-    wbkMinimize:
+    ftwbMinimize:
     begin
       hovBgR := 0.96; hovBgG := 0.62; hovBgB := 0.04; // #F59E0B
       hovHaloR := 0.96; hovHaloG := 0.62; hovHaloB := 0.04;
@@ -1489,7 +1488,7 @@ begin
       pressBgR := 0.78; pressBgG := 0.48; pressBgB := 0.02; // #C67600
     end;
 
-    wbkMaximize, wbkRestore:
+    ftwbMaximize, ftwbRestore:
     begin
       hovBgR := 0.06; hovBgG := 0.72; hovBgB := 0.32; // #10B981
       hovHaloR := 0.06; hovHaloG := 0.72; hovHaloB := 0.32;
@@ -1522,7 +1521,7 @@ begin
   end;
 
   case AStyle of
-    wbsCircle:
+    ftwsCircle:
     begin
       if isPressed then
       begin
@@ -1542,7 +1541,7 @@ begin
       end;
     end;
 
-    wbsSquircle:
+    ftwsSquircle:
     begin
       rad := 4.0;
       if isPressed then
@@ -1562,7 +1561,7 @@ begin
       end;
     end;
 
-    wbsSquare:
+    ftwsSquare:
     begin
       if isPressed then
       begin
@@ -1572,7 +1571,7 @@ begin
       begin
         if prog > 0.005 then
         begin
-          if AKind = wbkClose then
+          if AKind = ftwbClose then
             Canvas.DrawRect(Round(BX), Round(BY), Round(BW), Round(BH), 0.90, 0.10, 0.15, prog)
           else if DarkMode then
             Canvas.DrawRect(Round(BX), Round(BY), Round(BW), Round(BH), 0.30, 0.34, 0.38, prog)
@@ -1585,18 +1584,18 @@ begin
 
   // Render Vector Glyphs
   case AKind of
-    wbkClose:
+    ftwbClose:
     begin
       Canvas.DrawLine(cenX - arm, cenY - arm, cenX + arm, cenY + arm, 1.4, gR, gG, gB, gA);
       Canvas.DrawLine(cenX + arm, cenY - arm, cenX - arm, cenY + arm, 1.4, gR, gG, gB, gA);
     end;
 
-    wbkMinimize:
+    ftwbMinimize:
     begin
       Canvas.DrawLine(cenX - arm, cenY, cenX + arm, cenY, 1.4, gR, gG, gB, gA);
     end;
 
-    wbkMaximize: // Mac-style outward chevrons with subtle expansion on hover
+    ftwbMaximize: // Mac-style outward chevrons with subtle expansion on hover
     begin
       cShift := 0.4 * prog;
       leg := arm * 0.8;
@@ -1608,7 +1607,7 @@ begin
       Canvas.DrawLine(cenX - arm - cShift, cenY + arm + cShift, cenX - arm - cShift, cenY + arm - leg + cShift, 1.3, gR, gG, gB, gA);
     end;
 
-    wbkRestore: // Mac-style inward chevrons with subtle inward convergence on hover
+    ftwbRestore: // Mac-style inward chevrons with subtle inward convergence on hover
     begin
       cShift := 0.28 * prog;
       leg := arm * 0.68;
@@ -1635,25 +1634,25 @@ begin
         1.3, gR, gG, gB, gA);
     end;
 
-    wbkShade:
+    ftwbShade:
     begin
       Canvas.DrawLine(cenX - arm, cenY + arm * 0.4, cenX, cenY - arm * 0.4, 1.3, gR, gG, gB, gA);
       Canvas.DrawLine(cenX, cenY - arm * 0.4, cenX + arm, cenY + arm * 0.4, 1.3, gR, gG, gB, gA);
     end;
 
-    wbkPin:
+    ftwbPin:
     begin
       Canvas.DrawCircle(cenX, cenY, arm * 0.45, gR, gG, gB, gA);
     end;
 
-    wbkMenu:
+    ftwbMenu:
     begin
       Canvas.DrawLine(cenX - arm, cenY - arm * 0.6, cenX + arm, cenY - arm * 0.6, 1.2, gR, gG, gB, gA);
       Canvas.DrawLine(cenX - arm, cenY, cenX + arm, cenY, 1.2, gR, gG, gB, gA);
       Canvas.DrawLine(cenX - arm, cenY + arm * 0.6, cenX + arm, cenY + arm * 0.6, 1.2, gR, gG, gB, gA);
     end;
 
-    wbkAdd:
+    ftwbAdd:
     begin
       Canvas.DrawLine(cenX - arm, cenY, cenX + arm, cenY, 1.3, gR, gG, gB, gA);
       Canvas.DrawLine(cenX, cenY - arm, cenX, cenY + arm, 1.3, gR, gG, gB, gA);

@@ -9,7 +9,7 @@ uses
   Ft.Widget, Ft.Theme, Ft.Widget.Containers, Ft.Widget.ScrollBars, Ft.Widget.Entries, Ft.Css;
 
 type
-  TFtPathBarMode = (pbmBreadcrumbs, pbmEdit);
+  TFtPathBarMode = (ftpbmBreadcrumbs = 0, ftpbmEdit = 1);
 
   TFtPathBarNavigateCallback = procedure(Sender: Pointer; const APath: PChar; UserData: Pointer); cdecl;
   TFtPathBarModeChangeCallback = procedure(Sender: Pointer; AMode: cint32; UserData: Pointer); cdecl;
@@ -112,7 +112,7 @@ begin
   FPathBar := APathBar;
   DrawFrame := False;
   DrawFocusRing := False;
-  ScrollBarMode := ftSbModeNone;
+  ScrollBarMode := ftsbmNone;
   AcceptsTab := True;
   Visible := False;
 end;
@@ -308,8 +308,8 @@ begin
   FPaddingX := 6.0;
   FPaddingY := 3.0;
   FCornerRadius := -1.0;
-  FScrollBarMode := ftSbModeNone;
-  FMode := pbmBreadcrumbs;
+  FScrollBarMode := ftsbmNone;
+  FMode := ftpbmBreadcrumbs;
   FHoverSegment := -1;
   FPressedSegment := -1;
   FHoverToggle := False;
@@ -339,7 +339,7 @@ end;
 
 function TFtPathBar.IsFocusedForDrawing(): Boolean;
 begin
-  Result := FFocused or (FMode = pbmEdit) or (Assigned(FEntry) and FEntry.Focused);
+  Result := FFocused or (FMode = ftpbmEdit) or (Assigned(FEntry) and FEntry.Focused);
 end;
 
 procedure TFtPathBar.SetPath(const AValue: string);
@@ -359,7 +359,7 @@ begin
     FSwitchingMode := True;
     try
       FMode := AValue;
-      if FMode = pbmEdit then
+      if FMode = ftpbmEdit then
       begin
         UpdateEntryBounds();
         FEntry.Text := FPath;
@@ -676,7 +676,7 @@ var
   i: Integer;
 begin
   Result := -1;
-  if FMode <> pbmBreadcrumbs then Exit;
+  if FMode <> ftpbmBreadcrumbs then Exit;
   for i := 0 to High(FSegments) do
   begin
     if FSegments[i].IsVisible and
@@ -693,7 +693,7 @@ var
   togX, togY, togW, togH: Double;
 begin
   Result := False;
-  if FMode <> pbmBreadcrumbs then Exit;
+  if FMode <> ftpbmBreadcrumbs then Exit;
 
   // If outside path bar bounds, not empty area
   if (AX < X) or (AX > X + Width) or (AY < Y) or (AY > Y + Height) then Exit;
@@ -722,7 +722,7 @@ var
   togX, togY, togW, togH: Double;
   rootWin: TFtWidget;
 begin
-  if FMode = pbmBreadcrumbs then
+  if FMode = ftpbmBreadcrumbs then
   begin
     if FHoverToggle then
       Exit(FT_CURSOR_HAND);
@@ -759,7 +759,7 @@ begin
   else
   begin
     FHoverToggle := False;
-    if FMode = pbmBreadcrumbs then
+    if FMode = ftpbmBreadcrumbs then
       FHoverSegment := HitTestSegment(AX, AY)
     else
       FHoverSegment := -1;
@@ -795,14 +795,14 @@ begin
     // Guard against immediate re-toggle if LostFocus just fired
     if (GetTickCount64() - FLastCommitTime < 120) then Exit;
     FPressedToggle := True;
-    if FMode = pbmBreadcrumbs then
-      SetMode(pbmEdit)
+    if FMode = ftpbmBreadcrumbs then
+      SetMode(ftpbmEdit)
     else
       CommitEdit();
     Exit;
   end;
 
-  if FMode = pbmBreadcrumbs then
+  if FMode = ftpbmBreadcrumbs then
   begin
     FHoverSegment := HitTestSegment(AX, AY);
     if FHoverSegment >= 0 then
@@ -813,7 +813,7 @@ begin
     else
     begin
       // Clicked on empty area: switch immediately to text edit mode!
-      SetMode(pbmEdit);
+      SetMode(ftpbmEdit);
     end;
   end;
 end;
@@ -825,12 +825,12 @@ begin
   if AButton <> 1 then Exit;
   FPressedToggle := False;
 
-  if (FMode = pbmBreadcrumbs) and (FPressedSegment >= 0) then
+  if (FMode = ftpbmBreadcrumbs) and (FPressedSegment >= 0) then
   begin
     if FPressedSegment = FHoverSegment then
     begin
       if FSegments[FPressedSegment].IsEllipsis then
-        SetMode(pbmEdit)
+        SetMode(ftpbmEdit)
       else
         NavigateTo(FSegments[FPressedSegment].FullPath);
     end;
@@ -850,7 +850,7 @@ begin
   // Ctrl+L: switch to edit mode & select all (standard browser & Nautilus shortcut)
   if hasCtrl and ((AKeySym = $6C) or (AKeySym = $4C)) then
   begin
-    SetMode(pbmEdit);
+    SetMode(ftpbmEdit);
     Exit;
   end;
 
@@ -869,12 +869,12 @@ var
   newPath: string;
 begin
   FLastCommitTime := GetTickCount64();
-  if FMode = pbmEdit then
+  if FMode = ftpbmEdit then
   begin
     newPath := Trim(FEntry.Text);
     if newPath <> '' then
       FPath := newPath;
-    SetMode(pbmBreadcrumbs);
+    SetMode(ftpbmBreadcrumbs);
     if Assigned(FOnNavigate) then
       FOnNavigate(Self, PChar(FPath), FUserData);
   end;
@@ -883,10 +883,10 @@ end;
 procedure TFtPathBar.CancelEdit();
 begin
   FLastCommitTime := GetTickCount64();
-  if FMode = pbmEdit then
+  if FMode = ftpbmEdit then
   begin
     FEntry.Text := FPath;
-    SetMode(pbmBreadcrumbs);
+    SetMode(ftpbmBreadcrumbs);
   end;
 end;
 
@@ -1008,7 +1008,7 @@ begin
   midX := togX + (togW / 2.0);
   midY := togY + (togH / 2.0);
 
-  if FMode = pbmBreadcrumbs then
+  if FMode = ftpbmBreadcrumbs then
   begin
     // Edit icon: clean, unmistakable slanted vector pencil
     // 1. Conical tip & graphite point
@@ -1042,7 +1042,7 @@ begin
 
   UpdateEntryBounds();
 
-  if FMode = pbmBreadcrumbs then
+  if FMode = ftpbmBreadcrumbs then
   begin
     ComputeLayout();
     DrawBreadcrumbs(Canvas);

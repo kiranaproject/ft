@@ -87,17 +87,17 @@ ft.ft_container_set_scrollbar_mode.argtypes = [ctypes.c_void_p, ctypes.c_int32]
 ft.ft_container_set_scrollbar_mode.restype = None
 
 # Labels / Text
-ft.ft_text_create.argtypes = [ctypes.c_void_p, ctypes.c_int32, ctypes.c_int32, ctypes.c_int32, ctypes.c_int32, ctypes.c_char_p]
-ft.ft_text_create.restype = ctypes.c_void_p
+ft.ft_label_create.argtypes = [ctypes.c_void_p, ctypes.c_int32, ctypes.c_int32, ctypes.c_int32, ctypes.c_int32, ctypes.c_char_p]
+ft.ft_label_create.restype = ctypes.c_void_p
 
-ft.ft_text_set_text.argtypes = [ctypes.c_void_p, ctypes.c_char_p]
-ft.ft_text_set_text.restype = None
+ft.ft_label_set_text.argtypes = [ctypes.c_void_p, ctypes.c_char_p]
+ft.ft_label_set_text.restype = None
 
-ft.ft_text_set_color.argtypes = [ctypes.c_void_p, ctypes.c_double, ctypes.c_double, ctypes.c_double]
-ft.ft_text_set_color.restype = None
+ft.ft_label_set_color.argtypes = [ctypes.c_void_p, ctypes.c_double, ctypes.c_double, ctypes.c_double]
+ft.ft_label_set_color.restype = None
 
-ft.ft_text_set_alignment.argtypes = [ctypes.c_void_p, ctypes.c_int32]
-ft.ft_text_set_alignment.restype = None
+ft.ft_label_set_alignment.argtypes = [ctypes.c_void_p, ctypes.c_int32]
+ft.ft_label_set_alignment.restype = None
 
 ft.ft_widget_set_font.argtypes = [ctypes.c_void_p, ctypes.c_char_p]
 ft.ft_widget_set_font.restype = None
@@ -113,39 +113,39 @@ ft.ft_button_set_corner_radius.argtypes = [ctypes.c_void_p, ctypes.c_double]
 ft.ft_button_set_corner_radius.restype = None
 
 # ComboBox
-ft.ft_combobox_create.argtypes = [ctypes.c_void_p, ctypes.c_int32, ctypes.c_int32, ctypes.c_int32, ctypes.c_int32]
-ft.ft_combobox_create.restype = ctypes.c_void_p
+ft.ft_combo_box_create.argtypes = [ctypes.c_void_p, ctypes.c_int32, ctypes.c_int32, ctypes.c_int32, ctypes.c_int32]
+ft.ft_combo_box_create.restype = ctypes.c_void_p
 
-ft.ft_combobox_add_item.argtypes = [ctypes.c_void_p, ctypes.c_char_p]
-ft.ft_combobox_add_item.restype = ctypes.c_int32
+ft.ft_combo_box_add_item.argtypes = [ctypes.c_void_p, ctypes.c_char_p]
+ft.ft_combo_box_add_item.restype = ctypes.c_int32
 
-ft.ft_combobox_set_selected.argtypes = [ctypes.c_void_p, ctypes.c_int32]
-ft.ft_combobox_set_selected.restype = None
+ft.ft_combo_box_set_selected.argtypes = [ctypes.c_void_p, ctypes.c_int32]
+ft.ft_combo_box_set_selected.restype = None
 
-ft.ft_combobox_on_change.argtypes = [ctypes.c_void_p, COMBO_CB, ctypes.c_void_p]
-ft.ft_combobox_on_change.restype = None
+ft.ft_combo_box_on_change.argtypes = [ctypes.c_void_p, COMBO_CB, ctypes.c_void_p]
+ft.ft_combo_box_on_change.restype = None
 
 # ProgressBar
-ft.ft_progressbar_create.argtypes = [ctypes.c_void_p, ctypes.c_int32, ctypes.c_int32, ctypes.c_int32, ctypes.c_int32, ctypes.c_int32]
-ft.ft_progressbar_create.restype = ctypes.c_void_p
+ft.ft_progress_bar_create.argtypes = [ctypes.c_void_p, ctypes.c_int32, ctypes.c_int32, ctypes.c_int32, ctypes.c_int32, ctypes.c_int32]
+ft.ft_progress_bar_create.restype = ctypes.c_void_p
 
-ft.ft_progressbar_set_range.argtypes = [ctypes.c_void_p, ctypes.c_double, ctypes.c_double]
-ft.ft_progressbar_set_range.restype = None
+ft.ft_progress_bar_set_range.argtypes = [ctypes.c_void_p, ctypes.c_double, ctypes.c_double]
+ft.ft_progress_bar_set_range.restype = None
 
-ft.ft_progressbar_set_value.argtypes = [ctypes.c_void_p, ctypes.c_double]
-ft.ft_progressbar_set_value.restype = None
+ft.ft_progress_bar_set_value.argtypes = [ctypes.c_void_p, ctypes.c_double]
+ft.ft_progress_bar_set_value.restype = None
 
-ft.ft_progressbar_set_show_text.argtypes = [ctypes.c_void_p, ctypes.c_int32]
-ft.ft_progressbar_set_show_text.restype = None
+ft.ft_progress_bar_set_show_text.argtypes = [ctypes.c_void_p, ctypes.c_int32]
+ft.ft_progress_bar_set_show_text.restype = None
 
-ft.ft_progressbar_set_text_format.argtypes = [ctypes.c_void_p, ctypes.c_char_p]
-ft.ft_progressbar_set_text_format.restype = None
+ft.ft_progress_bar_set_text_format.argtypes = [ctypes.c_void_p, ctypes.c_char_p]
+ft.ft_progress_bar_set_text_format.restype = None
 
-ft.ft_progressbar_set_indeterminate.argtypes = [ctypes.c_void_p, ctypes.c_int32]
-ft.ft_progressbar_set_indeterminate.restype = None
+ft.ft_progress_bar_set_indeterminate.argtypes = [ctypes.c_void_p, ctypes.c_int32]
+ft.ft_progress_bar_set_indeterminate.restype = None
 
-ft.ft_progressbar_set_corner_radius.argtypes = [ctypes.c_void_p, ctypes.c_double]
-ft.ft_progressbar_set_corner_radius.restype = None
+ft.ft_progress_bar_set_corner_radius.argtypes = [ctypes.c_void_p, ctypes.c_double]
+ft.ft_progress_bar_set_corner_radius.restype = None
 
 # Themes & Styling
 ft.ft_theme_set.argtypes = [ctypes.c_char_p]
@@ -489,19 +489,19 @@ def main():
     # -----------------------------------------------------------------------
     # Top Header Bar
     # -----------------------------------------------------------------------
-    hdr_title = ft.ft_text_create(win, 20, 16, 360, 24, b"Fastfetch Desktop Inspector")
+    hdr_title = ft.ft_label_create(win, 20, 16, 360, 24, b"Fastfetch Desktop Inspector")
     ft.ft_widget_set_font(hdr_title, b"Inter-Bold-15")
 
-    hdr_subtitle = ft.ft_text_create(win, 20, 40, 360, 18, b"System Hardware & Desktop Dashboard")
+    hdr_subtitle = ft.ft_label_create(win, 20, 40, 360, 18, b"System Hardware & Desktop Dashboard")
     ft.ft_widget_set_font(hdr_subtitle, b"Inter-Regular-11")
 
     # Controls in Header (Theme dropdown, Dark Mode toggle, Refresh button)
-    cb_theme = ft.ft_combobox_create(win, 500, 20, 140, 30)
-    ft.ft_combobox_add_item(cb_theme, b"Default Theme")
-    ft.ft_combobox_add_item(cb_theme, b"Nord Theme")
-    ft.ft_combobox_add_item(cb_theme, b"Dracula Theme")
-    ft.ft_combobox_add_item(cb_theme, b"Gruvbox Theme")
-    ft.ft_combobox_set_selected(cb_theme, 0)
+    cb_theme = ft.ft_combo_box_create(win, 500, 20, 140, 30)
+    ft.ft_combo_box_add_item(cb_theme, b"Default Theme")
+    ft.ft_combo_box_add_item(cb_theme, b"Nord Theme")
+    ft.ft_combo_box_add_item(cb_theme, b"Dracula Theme")
+    ft.ft_combo_box_add_item(cb_theme, b"Gruvbox Theme")
+    ft.ft_combo_box_set_selected(cb_theme, 0)
 
     btn_dark = ft.ft_button_create(win, 650, 20, 135, 30, b"Dark Mode")
     ft.ft_button_set_corner_radius(btn_dark, 5.0)
@@ -537,42 +537,42 @@ def main():
         # Fallback if image not found
         ascii_lines, _ = pick_distro_ascii_and_color(distro_id)
         for line in ascii_lines:
-            lbl_line = ft.ft_text_create(card_distro, 0, cur_y, inner_w, 16, line.encode("utf-8"))
+            lbl_line = ft.ft_label_create(card_distro, 0, cur_y, inner_w, 16, line.encode("utf-8"))
             ft.ft_widget_set_font(lbl_line, b"Monospace-Bold-11")
-            ft.ft_text_set_color(lbl_line, logo_r, logo_g, logo_b)
+            ft.ft_label_set_color(lbl_line, logo_r, logo_g, logo_b)
             cur_y += 16
         cur_y += 6
 
     # User@Host banner
-    lbl_user_host = ft.ft_text_create(card_distro, 0, cur_y, inner_w, 20, user_at_host.encode("utf-8"))
-    ft.ft_text_set_alignment(lbl_user_host, 1)
+    lbl_user_host = ft.ft_label_create(card_distro, 0, cur_y, inner_w, 20, user_at_host.encode("utf-8"))
+    ft.ft_label_set_alignment(lbl_user_host, 1)
     ft.ft_widget_set_font(lbl_user_host, b"Inter-Bold-13")
-    ft.ft_text_set_color(lbl_user_host, logo_r, logo_g, logo_b)
+    ft.ft_label_set_color(lbl_user_host, logo_r, logo_g, logo_b)
     cur_y += 20
 
-    lbl_sep = ft.ft_text_create(card_distro, 0, cur_y, inner_w, 12, b"--------------------------------")
-    ft.ft_text_set_alignment(lbl_sep, 1)
+    lbl_sep = ft.ft_label_create(card_distro, 0, cur_y, inner_w, 12, b"--------------------------------")
+    ft.ft_label_set_alignment(lbl_sep, 1)
     ft.ft_widget_set_font(lbl_sep, b"Monospace-Regular-10")
     cur_y += 14
 
     # Distro summary fields
-    lbl_d_os = ft.ft_text_create(card_distro, 0, cur_y, inner_w, 18, f"OS: {distro_name}".encode("utf-8"))
+    lbl_d_os = ft.ft_label_create(card_distro, 0, cur_y, inner_w, 18, f"OS: {distro_name}".encode("utf-8"))
     ft.ft_widget_set_font(lbl_d_os, b"Inter-Medium-11")
     cur_y += 18
 
-    lbl_d_host = ft.ft_text_create(card_distro, 0, cur_y, inner_w, 18, f"Host: {hardware_model}".encode("utf-8"))
+    lbl_d_host = ft.ft_label_create(card_distro, 0, cur_y, inner_w, 18, f"Host: {hardware_model}".encode("utf-8"))
     ft.ft_widget_set_font(lbl_d_host, b"Inter-Regular-11")
     cur_y += 18
 
-    lbl_d_kernel = ft.ft_text_create(card_distro, 0, cur_y, inner_w, 18, f"Kernel: {kernel_str}".encode("utf-8"))
+    lbl_d_kernel = ft.ft_label_create(card_distro, 0, cur_y, inner_w, 18, f"Kernel: {kernel_str}".encode("utf-8"))
     ft.ft_widget_set_font(lbl_d_kernel, b"Inter-Regular-11")
     cur_y += 18
 
-    lbl_d_uptime = ft.ft_text_create(card_distro, 0, cur_y, inner_w, 18, f"Uptime: {get_uptime_str()}".encode("utf-8"))
+    lbl_d_uptime = ft.ft_label_create(card_distro, 0, cur_y, inner_w, 18, f"Uptime: {get_uptime_str()}".encode("utf-8"))
     ft.ft_widget_set_font(lbl_d_uptime, b"Inter-Regular-11")
     cur_y += 18
 
-    lbl_d_pkgs = ft.ft_text_create(card_distro, 0, cur_y, inner_w, 18, f"Packages: {packages_str}".encode("utf-8"))
+    lbl_d_pkgs = ft.ft_label_create(card_distro, 0, cur_y, inner_w, 18, f"Packages: {packages_str}".encode("utf-8"))
     ft.ft_widget_set_font(lbl_d_pkgs, b"Inter-Regular-11")
 
     # Card 2: Terminal Color Palette Swatches (Classic fastfetch signature)
@@ -581,7 +581,7 @@ def main():
     ft.ft_container_set_corner_radius(card_palette, 8.0)
     ft.ft_container_set_padding(card_palette, 14.0, 12.0)
 
-    lbl_pal_title = ft.ft_text_create(card_palette, 0, 0, col_left_w - 28, 18, b"Terminal ANSI Palette")
+    lbl_pal_title = ft.ft_label_create(card_palette, 0, 0, col_left_w - 28, 18, b"Terminal ANSI Palette")
     ft.ft_widget_set_font(lbl_pal_title, b"Inter-Bold-11")
 
     # ANSI Colors
@@ -607,14 +607,14 @@ def main():
     ]
 
     for i, (sym, cr, cg, cb) in enumerate(ansi_standard):
-        c_lbl = ft.ft_text_create(card_palette, i * 32, 28, 28, 22, sym.encode("utf-8"))
+        c_lbl = ft.ft_label_create(card_palette, i * 32, 28, 28, 22, sym.encode("utf-8"))
         ft.ft_widget_set_font(c_lbl, b"Inter-Bold-16")
-        ft.ft_text_set_color(c_lbl, cr, cg, cb)
+        ft.ft_label_set_color(c_lbl, cr, cg, cb)
 
     for i, (sym, cr, cg, cb) in enumerate(ansi_bright):
-        c_lbl = ft.ft_text_create(card_palette, i * 32, 54, 28, 22, sym.encode("utf-8"))
+        c_lbl = ft.ft_label_create(card_palette, i * 32, 54, 28, 22, sym.encode("utf-8"))
         ft.ft_widget_set_font(c_lbl, b"Inter-Bold-16")
-        ft.ft_text_set_color(c_lbl, cr, cg, cb)
+        ft.ft_label_set_color(c_lbl, cr, cg, cb)
 
     # Card 3: Live Background Activity Heartbeat
     card_pulse = ft.ft_container_create(win, col_left_x, 528, col_left_w, 110)
@@ -622,17 +622,17 @@ def main():
     ft.ft_container_set_corner_radius(card_pulse, 8.0)
     ft.ft_container_set_padding(card_pulse, 14.0, 12.0)
 
-    lbl_pulse_head = ft.ft_text_create(card_pulse, 0, 0, col_left_w - 28, 18, b"Engine Heartbeat (Smooth 30 FPS)")
+    lbl_pulse_head = ft.ft_label_create(card_pulse, 0, 0, col_left_w - 28, 18, b"Engine Heartbeat (Smooth 30 FPS)")
     ft.ft_widget_set_font(lbl_pulse_head, b"Inter-Bold-11")
 
-    pb_pulse = ft.ft_progressbar_create(card_pulse, 0, 24, col_left_w - 28, 14, 0)
-    ft.ft_progressbar_set_indeterminate(pb_pulse, 1)
-    ft.ft_progressbar_set_corner_radius(pb_pulse, 4.0)
+    pb_pulse = ft.ft_progress_bar_create(card_pulse, 0, 24, col_left_w - 28, 14, 0)
+    ft.ft_progress_bar_set_indeterminate(pb_pulse, 1)
+    ft.ft_progress_bar_set_corner_radius(pb_pulse, 4.0)
 
-    lbl_pulse_note1 = ft.ft_text_create(card_pulse, 0, 46, col_left_w - 28, 16, b"Partial blit scissor engine active")
+    lbl_pulse_note1 = ft.ft_label_create(card_pulse, 0, 46, col_left_w - 28, 16, b"Partial blit scissor engine active")
     ft.ft_widget_set_font(lbl_pulse_note1, b"Inter-Regular-10")
 
-    lbl_pulse_note2 = ft.ft_text_create(card_pulse, 0, 64, col_left_w - 28, 16, b"Ambient idle usage: < 2% CPU")
+    lbl_pulse_note2 = ft.ft_label_create(card_pulse, 0, 64, col_left_w - 28, 16, b"Ambient idle usage: < 2% CPU")
     ft.ft_widget_set_font(lbl_pulse_note2, b"Inter-Regular-10")
 
     # -----------------------------------------------------------------------
@@ -647,27 +647,27 @@ def main():
     ft.ft_container_set_corner_radius(card_hw, 8.0)
     ft.ft_container_set_padding(card_hw, 16.0, 14.0)
 
-    lbl_hw_head = ft.ft_text_create(card_hw, 0, 0, col_right_w - 32, 20, b"Hardware Specifications")
+    lbl_hw_head = ft.ft_label_create(card_hw, 0, 0, col_right_w - 32, 20, b"Hardware Specifications")
     ft.ft_widget_set_font(lbl_hw_head, b"Inter-Bold-13")
 
-    ft.ft_text_create(card_hw, 0, 28, 125, 18, b"CPU Model:")
-    lbl_hw_cpu = ft.ft_text_create(card_hw, 130, 28, col_right_w - 162, 18, f"{cpu_model} ({cpu_cores} cores)".encode("utf-8"))
+    ft.ft_label_create(card_hw, 0, 28, 125, 18, b"CPU Model:")
+    lbl_hw_cpu = ft.ft_label_create(card_hw, 130, 28, col_right_w - 162, 18, f"{cpu_model} ({cpu_cores} cores)".encode("utf-8"))
     ft.ft_widget_set_font(lbl_hw_cpu, b"Inter-Medium-11")
 
-    ft.ft_text_create(card_hw, 0, 50, 125, 18, b"GPU Controller:")
-    lbl_hw_gpu = ft.ft_text_create(card_hw, 130, 50, col_right_w - 162, 18, gpu_model.encode("utf-8"))
+    ft.ft_label_create(card_hw, 0, 50, 125, 18, b"GPU Controller:")
+    lbl_hw_gpu = ft.ft_label_create(card_hw, 130, 50, col_right_w - 162, 18, gpu_model.encode("utf-8"))
     ft.ft_widget_set_font(lbl_hw_gpu, b"Inter-Medium-11")
 
-    ft.ft_text_create(card_hw, 0, 72, 125, 18, b"Resolution:")
-    lbl_hw_res = ft.ft_text_create(card_hw, 130, 72, col_right_w - 162, 18, f"{res_str} (Standard DPI)".encode("utf-8"))
+    ft.ft_label_create(card_hw, 0, 72, 125, 18, b"Resolution:")
+    lbl_hw_res = ft.ft_label_create(card_hw, 130, 72, col_right_w - 162, 18, f"{res_str} (Standard DPI)".encode("utf-8"))
     ft.ft_widget_set_font(lbl_hw_res, b"Inter-Medium-11")
 
-    ft.ft_text_create(card_hw, 0, 94, 125, 18, b"Architecture:")
-    lbl_hw_arch = ft.ft_text_create(card_hw, 130, 94, col_right_w - 162, 18, arch_str.encode("utf-8"))
+    ft.ft_label_create(card_hw, 0, 94, 125, 18, b"Architecture:")
+    lbl_hw_arch = ft.ft_label_create(card_hw, 130, 94, col_right_w - 162, 18, arch_str.encode("utf-8"))
     ft.ft_widget_set_font(lbl_hw_arch, b"Inter-Medium-11")
 
-    ft.ft_text_create(card_hw, 0, 116, 125, 18, b"Host Machine:")
-    lbl_hw_host = ft.ft_text_create(card_hw, 130, 116, col_right_w - 162, 18, f"{hardware_model} ({host_str})".encode("utf-8"))
+    ft.ft_label_create(card_hw, 0, 116, 125, 18, b"Host Machine:")
+    lbl_hw_host = ft.ft_label_create(card_hw, 130, 116, col_right_w - 162, 18, f"{hardware_model} ({host_str})".encode("utf-8"))
     ft.ft_widget_set_font(lbl_hw_host, b"Inter-Medium-11")
 
     # Card 2: Desktop & Software Environment
@@ -676,23 +676,23 @@ def main():
     ft.ft_container_set_corner_radius(card_sw, 8.0)
     ft.ft_container_set_padding(card_sw, 16.0, 14.0)
 
-    lbl_sw_head = ft.ft_text_create(card_sw, 0, 0, col_right_w - 32, 20, b"Desktop & Software Environment")
+    lbl_sw_head = ft.ft_label_create(card_sw, 0, 0, col_right_w - 32, 20, b"Desktop & Software Environment")
     ft.ft_widget_set_font(lbl_sw_head, b"Inter-Bold-13")
 
-    ft.ft_text_create(card_sw, 0, 28, 170, 18, b"Desktop (DE):")
-    lbl_sw_de = ft.ft_text_create(card_sw, 175, 28, col_right_w - 207, 18, f"{de_str} ({session_str})".encode("utf-8"))
+    ft.ft_label_create(card_sw, 0, 28, 170, 18, b"Desktop (DE):")
+    lbl_sw_de = ft.ft_label_create(card_sw, 175, 28, col_right_w - 207, 18, f"{de_str} ({session_str})".encode("utf-8"))
     ft.ft_widget_set_font(lbl_sw_de, b"Inter-Medium-11")
 
-    ft.ft_text_create(card_sw, 0, 50, 170, 18, b"Window Manager (WM):")
-    lbl_sw_wm = ft.ft_text_create(card_sw, 175, 50, col_right_w - 207, 18, wm_str.encode("utf-8"))
+    ft.ft_label_create(card_sw, 0, 50, 170, 18, b"Window Manager (WM):")
+    lbl_sw_wm = ft.ft_label_create(card_sw, 175, 50, col_right_w - 207, 18, wm_str.encode("utf-8"))
     ft.ft_widget_set_font(lbl_sw_wm, b"Inter-Medium-11")
 
-    ft.ft_text_create(card_sw, 0, 72, 170, 18, b"Default Shell:")
-    lbl_sw_sh = ft.ft_text_create(card_sw, 175, 72, col_right_w - 207, 18, shell_str.encode("utf-8"))
+    ft.ft_label_create(card_sw, 0, 72, 170, 18, b"Default Shell:")
+    lbl_sw_sh = ft.ft_label_create(card_sw, 175, 72, col_right_w - 207, 18, shell_str.encode("utf-8"))
     ft.ft_widget_set_font(lbl_sw_sh, b"Inter-Medium-11")
 
-    ft.ft_text_create(card_sw, 0, 94, 170, 18, b"Package Count:")
-    lbl_sw_pkg = ft.ft_text_create(card_sw, 175, 94, col_right_w - 207, 18, packages_str.encode("utf-8"))
+    ft.ft_label_create(card_sw, 0, 94, 170, 18, b"Package Count:")
+    lbl_sw_pkg = ft.ft_label_create(card_sw, 175, 94, col_right_w - 207, 18, packages_str.encode("utf-8"))
     ft.ft_widget_set_font(lbl_sw_pkg, b"Inter-Medium-11")
 
     # Card 3: Live Resource Monitors (RAM, Swap, Disk)
@@ -701,40 +701,40 @@ def main():
     ft.ft_container_set_corner_radius(card_res, 8.0)
     ft.ft_container_set_padding(card_res, 16.0, 14.0)
 
-    lbl_res_head = ft.ft_text_create(card_res, 0, 0, col_right_w - 32, 20, b"Live Resource Monitors")
+    lbl_res_head = ft.ft_label_create(card_res, 0, 0, col_right_w - 32, 20, b"Live Resource Monitors")
     ft.ft_widget_set_font(lbl_res_head, b"Inter-Bold-13")
 
     # Memory (RAM)
     mem_tot, mem_used, mem_pct, swap_tot, swap_used, swap_pct = get_memory()
-    lbl_ram = ft.ft_text_create(card_res, 0, 26, col_right_w - 32, 18, f"Memory (RAM): {mem_used:.2f} GiB / {mem_tot:.2f} GiB ({mem_pct:.1f}%)".encode("utf-8"))
+    lbl_ram = ft.ft_label_create(card_res, 0, 26, col_right_w - 32, 18, f"Memory (RAM): {mem_used:.2f} GiB / {mem_tot:.2f} GiB ({mem_pct:.1f}%)".encode("utf-8"))
     ft.ft_widget_set_font(lbl_ram, b"Inter-Medium-11")
 
-    pb_ram = ft.ft_progressbar_create(card_res, 0, 48, col_right_w - 32, 18, 0)
-    ft.ft_progressbar_set_range(pb_ram, ctypes.c_double(0.0), ctypes.c_double(100.0))
-    ft.ft_progressbar_set_value(pb_ram, ctypes.c_double(mem_pct))
-    ft.ft_progressbar_set_show_text(pb_ram, 1)
-    ft.ft_progressbar_set_corner_radius(pb_ram, 5.0)
+    pb_ram = ft.ft_progress_bar_create(card_res, 0, 48, col_right_w - 32, 18, 0)
+    ft.ft_progress_bar_set_range(pb_ram, ctypes.c_double(0.0), ctypes.c_double(100.0))
+    ft.ft_progress_bar_set_value(pb_ram, ctypes.c_double(mem_pct))
+    ft.ft_progress_bar_set_show_text(pb_ram, 1)
+    ft.ft_progress_bar_set_corner_radius(pb_ram, 5.0)
 
     # Swap
-    lbl_swap = ft.ft_text_create(card_res, 0, 76, col_right_w - 32, 18, f"Swap Space: {swap_used:.2f} GiB / {swap_tot:.2f} GiB ({swap_pct:.1f}%)".encode("utf-8"))
+    lbl_swap = ft.ft_label_create(card_res, 0, 76, col_right_w - 32, 18, f"Swap Space: {swap_used:.2f} GiB / {swap_tot:.2f} GiB ({swap_pct:.1f}%)".encode("utf-8"))
     ft.ft_widget_set_font(lbl_swap, b"Inter-Medium-11")
 
-    pb_swap = ft.ft_progressbar_create(card_res, 0, 98, col_right_w - 32, 18, 0)
-    ft.ft_progressbar_set_range(pb_swap, ctypes.c_double(0.0), ctypes.c_double(100.0))
-    ft.ft_progressbar_set_value(pb_swap, ctypes.c_double(swap_pct))
-    ft.ft_progressbar_set_show_text(pb_swap, 1)
-    ft.ft_progressbar_set_corner_radius(pb_swap, 5.0)
+    pb_swap = ft.ft_progress_bar_create(card_res, 0, 98, col_right_w - 32, 18, 0)
+    ft.ft_progress_bar_set_range(pb_swap, ctypes.c_double(0.0), ctypes.c_double(100.0))
+    ft.ft_progress_bar_set_value(pb_swap, ctypes.c_double(swap_pct))
+    ft.ft_progress_bar_set_show_text(pb_swap, 1)
+    ft.ft_progress_bar_set_corner_radius(pb_swap, 5.0)
 
     # Disk (/)
     disk_tot, disk_used, disk_pct = get_disk()
-    lbl_disk = ft.ft_text_create(card_res, 0, 126, col_right_w - 32, 18, f"Root Storage (/): {disk_used:.1f} GiB / {disk_tot:.1f} GiB ({disk_pct:.1f}%)".encode("utf-8"))
+    lbl_disk = ft.ft_label_create(card_res, 0, 126, col_right_w - 32, 18, f"Root Storage (/): {disk_used:.1f} GiB / {disk_tot:.1f} GiB ({disk_pct:.1f}%)".encode("utf-8"))
     ft.ft_widget_set_font(lbl_disk, b"Inter-Medium-11")
 
-    pb_disk = ft.ft_progressbar_create(card_res, 0, 148, col_right_w - 32, 18, 0)
-    ft.ft_progressbar_set_range(pb_disk, ctypes.c_double(0.0), ctypes.c_double(100.0))
-    ft.ft_progressbar_set_value(pb_disk, ctypes.c_double(disk_pct))
-    ft.ft_progressbar_set_show_text(pb_disk, 1)
-    ft.ft_progressbar_set_corner_radius(pb_disk, 5.0)
+    pb_disk = ft.ft_progress_bar_create(card_res, 0, 148, col_right_w - 32, 18, 0)
+    ft.ft_progress_bar_set_range(pb_disk, ctypes.c_double(0.0), ctypes.c_double(100.0))
+    ft.ft_progress_bar_set_value(pb_disk, ctypes.c_double(disk_pct))
+    ft.ft_progress_bar_set_show_text(pb_disk, 1)
+    ft.ft_progress_bar_set_corner_radius(pb_disk, 5.0)
 
     # -----------------------------------------------------------------------
     # Bottom Status Bar
@@ -746,7 +746,7 @@ def main():
         load_str = "Load: N/A"
 
     now_str = datetime.datetime.now().strftime("%H:%M:%S")
-    status_bar = ft.ft_text_create(win, 20, 652, 920, 22, f"System Ready • {load_str} • Refreshed at {now_str}".encode("utf-8"))
+    status_bar = ft.ft_label_create(win, 20, 652, 920, 22, f"System Ready • {load_str} • Refreshed at {now_str}".encode("utf-8"))
     ft.ft_widget_set_font(status_bar, b"Inter-Regular-10")
 
     # -----------------------------------------------------------------------
@@ -756,19 +756,19 @@ def main():
     def do_refresh():
         # Re-read memory
         m_tot, m_used, m_pct, s_tot, s_used, s_pct = get_memory()
-        ft.ft_text_set_text(lbl_ram, f"Memory (RAM): {m_used:.2f} GiB / {m_tot:.2f} GiB ({m_pct:.1f}%)".encode("utf-8"))
-        ft.ft_progressbar_set_value(pb_ram, ctypes.c_double(m_pct))
+        ft.ft_label_set_text(lbl_ram, f"Memory (RAM): {m_used:.2f} GiB / {m_tot:.2f} GiB ({m_pct:.1f}%)".encode("utf-8"))
+        ft.ft_progress_bar_set_value(pb_ram, ctypes.c_double(m_pct))
 
-        ft.ft_text_set_text(lbl_swap, f"Swap Space: {s_used:.2f} GiB / {s_tot:.2f} GiB ({s_pct:.1f}%)".encode("utf-8"))
-        ft.ft_progressbar_set_value(pb_swap, ctypes.c_double(s_pct))
+        ft.ft_label_set_text(lbl_swap, f"Swap Space: {s_used:.2f} GiB / {s_tot:.2f} GiB ({s_pct:.1f}%)".encode("utf-8"))
+        ft.ft_progress_bar_set_value(pb_swap, ctypes.c_double(s_pct))
 
         # Re-read disk
         d_tot, d_used, d_pct = get_disk()
-        ft.ft_text_set_text(lbl_disk, f"Root Storage (/): {d_used:.1f} GiB / {d_tot:.1f} GiB ({d_pct:.1f}%)".encode("utf-8"))
-        ft.ft_progressbar_set_value(pb_disk, ctypes.c_double(d_pct))
+        ft.ft_label_set_text(lbl_disk, f"Root Storage (/): {d_used:.1f} GiB / {d_tot:.1f} GiB ({d_pct:.1f}%)".encode("utf-8"))
+        ft.ft_progress_bar_set_value(pb_disk, ctypes.c_double(d_pct))
 
         # Re-read uptime
-        ft.ft_text_set_text(lbl_d_uptime, f"Uptime: {get_uptime_str()}".encode("utf-8"))
+        ft.ft_label_set_text(lbl_d_uptime, f"Uptime: {get_uptime_str()}".encode("utf-8"))
 
         # Update status bar
         try:
@@ -777,7 +777,7 @@ def main():
         except Exception:
             l_str = "Load: N/A"
         n_str = datetime.datetime.now().strftime("%H:%M:%S")
-        ft.ft_text_set_text(status_bar, f"Stats Updated • {l_str} • Refreshed at {n_str}".encode("utf-8"))
+        ft.ft_label_set_text(status_bar, f"Stats Updated • {l_str} • Refreshed at {n_str}".encode("utf-8"))
 
     def on_refresh_click(widget, user_data):
         do_refresh()
@@ -813,7 +813,7 @@ def main():
 
     cb_theme_fn = COMBO_CB(on_theme_change)
     g_callbacks.append(cb_theme_fn)
-    ft.ft_combobox_on_change(cb_theme, cb_theme_fn, None)
+    ft.ft_combo_box_on_change(cb_theme, cb_theme_fn, None)
 
     # Show window & enter main loop
     ft.ft_widget_show(win)

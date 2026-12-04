@@ -15,7 +15,7 @@ static void set_status(const char* msg) {
     if (g_status_label) {
         char buf[256];
         snprintf(buf, sizeof(buf), "Last Action: %s", msg);
-        ft_text_set_text(g_status_label, buf);
+        ft_label_set_text(g_status_label, buf);
     }
     printf("[MENU DEMO] %s\n", msg);
 }
@@ -25,7 +25,7 @@ static void on_menu_action(FtMenuItem item, void* user_data) {
     if (action_name) {
         set_status(action_name);
     } else {
-        const char* cap = ft_menu_item_get_caption(item);
+        const char* cap = ft_menu_item_get_text(item);
         set_status(cap ? cap : "Menu item clicked");
     }
 }
@@ -158,18 +158,18 @@ int main(int argc, char** argv) {
     /* 3. Build Window Body UI */
 
     /* Header Title */
-    FtWidget title = ft_text_create(g_window, 30, 45, 740, 30, "Floria Toolkit - Window Main Menu & Context Menus");
+    FtWidget title = ft_label_create(g_window, 30, 45, 740, 30, "Floria Toolkit - Window Main Menu & Context Menus");
     ft_widget_set_font(title, "Inter:size=15:bold");
 
     /* Subtitle / Instructions */
-    FtWidget desc = ft_text_create(g_window, 30, 80, 740, 24, 
+    FtWidget desc = ft_label_create(g_window, 30, 80, 740, 24, 
         "Click menu bar above ('File', 'Edit', 'View', 'Help') or Right-Click anywhere for context menus!");
     ft_widget_set_font(desc, "Inter:size=10");
 
     /* Status Label displaying last executed action */
-    g_status_label = ft_text_create(g_window, 30, 115, 740, 28, "Last Action: Ready (Select a menu item or right-click)");
+    g_status_label = ft_label_create(g_window, 30, 115, 740, 28, "Last Action: Ready (Select a menu item or right-click)");
     ft_widget_set_font(g_status_label, "Inter:size=11:bold");
-    ft_text_set_color(g_status_label, 0.15, 0.45, 0.90);
+    ft_label_set_color(g_status_label, 0.15, 0.45, 0.90);
 
     /* Interactive Container with Widget-Specific Context Menu */
     FtWidget container = ft_container_create(g_window, 30, 160, 460, 280);
@@ -177,13 +177,13 @@ int main(int argc, char** argv) {
     ft_container_set_draw_frame(container, 1);
     ft_container_set_padding(container, 16, 16);
 
-    FtWidget cont_title = ft_text_create(container, 10, 10, 420, 24, "Right-Click This Box for Custom Context Menu");
+    FtWidget cont_title = ft_label_create(container, 10, 10, 420, 24, "Right-Click This Box for Custom Context Menu");
     ft_widget_set_font(cont_title, "Inter:size=11:bold");
 
     FtWidget entry = ft_entry_create(container, 10, 45, 410, 34, "Editable Text Entry (Right click or type)");
     ft_widget_set_font(entry, "Inter:size=10");
 
-    FtWidget textarea = ft_textarea_create(container, 10, 95, 410, 120, 
+    FtWidget textarea = ft_text_area_create(container, 10, 95, 410, 120, 
         "Try the following interactions:\n"
         "1. Click 'File', 'Edit', 'View', or 'Help' in the top menu bar.\n"
         "2. Sweep mouse horizontally across items while open.\n"
@@ -221,7 +221,7 @@ int main(int argc, char** argv) {
     ft_container_set_draw_frame(info_box, 1);
     ft_container_set_padding(info_box, 12, 10);
 
-    FtWidget info_txt = ft_text_create(info_box, 10, 8, 700, 60,
+    FtWidget info_txt = ft_label_create(info_box, 10, 8, 700, 60,
         "Vector AGG Menu Capabilities:\n"
         " - Dropdown menus with drop shadow, theme rounded corners, and smooth hover pill highlights\n"
         " - Cascading submenus with auto-clamping to screen edges and smooth navigation\n"

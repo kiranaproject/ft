@@ -19,7 +19,7 @@ type
   { TFtMenuItem }
   TFtMenuItem = class
   private
-    FCaption: string;
+    FText: string;
     FShortcut: string;
     FEnabled: Boolean;
     FChecked: Boolean;
@@ -31,7 +31,7 @@ type
     FUserData: Pointer;
     FOnClickEvent: TNotifyEvent;
     FTag: Int64;
-    procedure SetCaption(const AValue: string);
+    procedure SetText(const AValue: string);
     procedure SetChecked(AValue: Boolean);
   public
     X, Y, Width, Height: Integer;
@@ -42,7 +42,7 @@ type
     procedure Click(); virtual;
     function HasSubMenu(): Boolean;
 
-    property Caption: string read FCaption write SetCaption;
+    property Text: string read FText write SetText;
     property Shortcut: string read FShortcut write FShortcut;
     property Enabled: Boolean read FEnabled write FEnabled;
     property Checked: Boolean read FChecked write SetChecked;
@@ -162,7 +162,7 @@ constructor TFtMenuItem.Create(AParentMenu: TFtWidget);
 begin
   inherited Create();
   FParentMenu := AParentMenu;
-  FCaption := '';
+  FText := '';
   FShortcut := '';
   FEnabled := True;
   FChecked := False;
@@ -189,10 +189,10 @@ begin
   inherited Destroy();
 end;
 
-procedure TFtMenuItem.SetCaption(const AValue: string);
+procedure TFtMenuItem.SetText(const AValue: string);
 begin
-  FCaption := AValue;
-  if FCaption = '-' then
+  FText := AValue;
+  if FText = '-' then
     FIsSeparator := True;
 end;
 
@@ -293,7 +293,7 @@ var
   item: TFtMenuItem;
 begin
   item := TFtMenuItem.Create(Self);
-  item.Caption := ACaption;
+  item.Text := ACaption;
   item.OnClick := AOnClick;
   item.UserData := AUserData;
   FItems.Add(item);
@@ -305,7 +305,7 @@ var
   item: TFtMenuItem;
 begin
   item := TFtMenuItem.Create(Self);
-  item.Caption := ACaption;
+  item.Text := ACaption;
   item.Checkable := True;
   item.Checked := AChecked;
   item.OnClick := AOnClick;
@@ -319,7 +319,7 @@ var
   item: TFtMenuItem;
 begin
   item := TFtMenuItem.Create(Self);
-  item.Caption := '-';
+  item.Text := '-';
   item.IsSeparator := True;
   FItems.Add(item);
   Result := item;
@@ -330,7 +330,7 @@ var
   item: TFtMenuItem;
 begin
   item := TFtMenuItem.Create(Self);
-  item.Caption := ACaption;
+  item.Text := ACaption;
   item.SubMenu := ASubMenu;
   if Assigned(ASubMenu) then
   begin
@@ -390,7 +390,7 @@ begin
 
     if Assigned(fnt) then
     begin
-      curCapW := fnt.GetTextWidth(item.Caption);
+      curCapW := fnt.GetTextWidth(item.Text);
       if curCapW > maxCapW then maxCapW := curCapW;
 
       if item.Shortcut <> '' then
@@ -547,7 +547,7 @@ begin
       FtGetTheme().DrawMenuSeparator(Canvas, item.X, item.Y, item.Width)
     else
       FtGetTheme().DrawPopupMenuItem(Canvas, item.X, item.Y, item.Width, item.Height,
-                                     item.Caption, item.Shortcut, fnt,
+                                     item.Text, item.Shortcut, fnt,
                                      (FHoverIndex = I), item.Enabled, item.Checked, item.HasSubMenu());
   end;
 end;
@@ -810,7 +810,7 @@ begin
   pop := TFtPopupMenu.Create(Self);
   pop.ParentMainMenu := Self;
   item := TFtMenuItem.Create(Self);
-  item.Caption := ACaption;
+  item.Text := ACaption;
   item.SubMenu := pop;
   pop.FParentMenuItem := item;
   FItems.Add(item);
@@ -823,7 +823,7 @@ var
   item: TFtMenuItem;
 begin
   item := TFtMenuItem.Create(Self);
-  item.Caption := ACaption;
+  item.Text := ACaption;
   item.SubMenu := ASubMenu;
   if Assigned(ASubMenu) then
   begin
@@ -873,9 +873,9 @@ begin
   begin
     item := TFtMenuItem(FItems[I]);
     if Assigned(fnt) then
-      tw := fnt.GetTextWidth(item.Caption)
+      tw := fnt.GetTextWidth(item.Text)
     else
-      tw := Length(item.Caption) * 8.0;
+      tw := Length(item.Text) * 8.0;
 
     item.X := curX;
     item.Y := 0;
@@ -938,7 +938,7 @@ begin
   begin
     item := TFtMenuItem(FItems[I]);
     FtGetTheme().DrawMenuBarItem(Canvas, X + item.X, Y + item.Y, item.Width, item.Height,
-                                 item.Caption, fnt,
+                                 item.Text, fnt,
                                  (FHoverIndex = I), (FActiveIndex = I));
   end;
 end;

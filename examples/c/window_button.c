@@ -12,7 +12,7 @@ static void on_btn_click(void* sender, void* user_data) {
     if (s_status_lbl && name) {
         char buf[128];
         snprintf(buf, sizeof(buf), "Status: Clicked %s", name);
-        ft_text_set_text(s_status_lbl, buf);
+        ft_label_set_text(s_status_lbl, buf);
     }
 }
 
@@ -26,7 +26,7 @@ static void on_new_tab_click(void* sender, void* user_data) {
         if (s_status_lbl) {
             char buf[128];
             snprintf(buf, sizeof(buf), "Status: Added new tab '%s' with close button", title);
-            ft_text_set_text(s_status_lbl, buf);
+            ft_label_set_text(s_status_lbl, buf);
         }
     }
 }
@@ -37,7 +37,7 @@ static void on_toggle_theme(FtWidget widget, void* user_data) {
     int dark = ft_theme_get_dark_mode();
     ft_theme_set_dark_mode(!dark);
     if (s_status_lbl) {
-        ft_text_set_text(s_status_lbl, dark ? "Status: Theme changed to Light" : "Status: Theme changed to Dark");
+        ft_label_set_text(s_status_lbl, dark ? "Status: Theme changed to Light" : "Status: Theme changed to Dark");
     }
 }
 
@@ -48,8 +48,8 @@ int main(void) {
     FtWidget win = ft_window_create(840, 680, "Floria Toolkit - TFtWindowButton Showcase");
 
     // Title and Subtitle
-    ft_text_create(win, 30, 18, 620, 24, "TFtWindowButton Showcase (Tabs, Titlebars, Top Panels)");
-    ft_text_create(win, 30, 44, 620, 20, "Reusable vector buttons with smooth 180ms ease-out hover transition animation & halo bloom.");
+    ft_label_create(win, 30, 18, 620, 24, "TFtWindowButton Showcase (Tabs, Titlebars, Top Panels)");
+    ft_label_create(win, 30, 44, 620, 20, "Reusable vector buttons with smooth 180ms ease-out hover transition animation & halo bloom.");
 
     FtWidget theme_btn = ft_button_create(win, 670, 20, 140, 32, "Toggle Dark Mode");
     ft_button_on_click(theme_btn, on_toggle_theme, NULL);
@@ -60,13 +60,13 @@ int main(void) {
     FtWidget card1 = ft_container_create(win, 30, 75, 780, 115);
     ft_container_set_draw_frame(card1, 1);
     ft_container_set_scrollbar_mode(card1, 0);
-    ft_text_create(card1, 15, 10, 500, 20, "1. macOS Style (wbsCircle) - Traffic Light Halo Controls:");
+    ft_label_create(card1, 15, 10, 500, 20, "1. macOS Style (wbsCircle) - Traffic Light Halo Controls:");
 
     // Titlebar mock header
     FtWidget title1 = ft_container_create(card1, 15, 36, 750, 48);
     ft_container_set_draw_frame(title1, 1);
     ft_container_set_scrollbar_mode(title1, 0);
-    ft_text_create(title1, 280, 14, 250, 20, "Window 1 - Document Editor");
+    ft_label_create(title1, 280, 14, 250, 20, "Window 1 - Document Editor");
 
     // Window buttons: Close, Minimize, Maximize (Chevron), Restore (Chevron), Pin, Add
     FtWidget c_close = ft_window_button_create(title1, 14, 14, 20, 20, FT_WINDOW_BUTTON_CLOSE, FT_WINDOW_BUTTON_CIRCLE);
@@ -93,12 +93,12 @@ int main(void) {
     FtWidget card2 = ft_container_create(win, 30, 205, 780, 115);
     ft_container_set_draw_frame(card2, 1);
     ft_container_set_scrollbar_mode(card2, 0);
-    ft_text_create(card2, 15, 10, 500, 20, "2. GTK / GNOME Style (wbsSquircle) - Client-Side HeaderBar Controls:");
+    ft_label_create(card2, 15, 10, 500, 20, "2. GTK / GNOME Style (wbsSquircle) - Client-Side HeaderBar Controls:");
 
     FtWidget title2 = ft_container_create(card2, 15, 36, 750, 48);
     ft_container_set_draw_frame(title2, 1);
     ft_container_set_scrollbar_mode(title2, 0);
-    ft_text_create(title2, 280, 14, 250, 20, "Window 2 - File Browser");
+    ft_label_create(title2, 280, 14, 250, 20, "Window 2 - File Browser");
 
     FtWidget sq_menu = ft_window_button_create(title2, 14, 13, 22, 22, FT_WINDOW_BUTTON_MENU, FT_WINDOW_BUTTON_SQUIRCLE);
     ft_window_button_on_click(sq_menu, on_btn_click, "Menu [wbkMenu (Squircle)]");
@@ -121,12 +121,12 @@ int main(void) {
     FtWidget card3 = ft_container_create(win, 30, 335, 780, 115);
     ft_container_set_draw_frame(card3, 1);
     ft_container_set_scrollbar_mode(card3, 0);
-    ft_text_create(card3, 15, 10, 500, 20, "3. Traditional Windows Style (wbsSquare) - Flat Caption Controls:");
+    ft_label_create(card3, 15, 10, 500, 20, "3. Traditional Windows Style (wbsSquare) - Flat Caption Controls:");
 
     FtWidget title3 = ft_container_create(card3, 15, 36, 750, 48);
     ft_container_set_draw_frame(title3, 1);
     ft_container_set_scrollbar_mode(title3, 0);
-    ft_text_create(title3, 18, 14, 300, 20, "Window 3 - System Settings");
+    ft_label_create(title3, 18, 14, 300, 20, "Window 3 - System Settings");
 
     FtWidget w_min = ft_window_button_create(title3, 638, 9, 34, 30, FT_WINDOW_BUTTON_MINIMIZE, FT_WINDOW_BUTTON_SQUARE);
     ft_window_button_on_click(w_min, on_btn_click, "Minimize [wbkMinimize (Square)]");
@@ -143,17 +143,17 @@ int main(void) {
     FtWidget card4 = ft_container_create(win, 30, 465, 780, 160);
     ft_container_set_draw_frame(card4, 1);
     ft_container_set_scrollbar_mode(card4, 0);
-    ft_text_create(card4, 15, 10, 500, 20, "4. Tab Strip Integration (TFtNotebook tab close buttons using TFtWindowButton):");
+    ft_label_create(card4, 15, 10, 500, 20, "4. Tab Strip Integration (TFtNotebook tab close buttons using TFtWindowButton):");
 
     s_notebook = ft_notebook_create(card4, 15, 34, 710, 110);
     FtTabPage t1 = ft_notebook_add_tab(s_notebook, "Project Code (Closeable)", 1);
-    ft_text_create(t1, 15, 15, 450, 20, "Tab 1 content: Close button uses TFtWindowButton.DrawWindowButton");
+    ft_label_create(t1, 15, 15, 450, 20, "Tab 1 content: Close button uses TFtWindowButton.DrawWindowButton");
 
     FtTabPage t2 = ft_notebook_add_tab(s_notebook, "Terminal Output (Closeable)", 1);
-    ft_text_create(t2, 15, 15, 450, 20, "Tab 2 content: Click 'x' close button to test interactive tab closing");
+    ft_label_create(t2, 15, 15, 450, 20, "Tab 2 content: Click 'x' close button to test interactive tab closing");
 
     FtTabPage t3 = ft_notebook_add_tab(s_notebook, "Overview (Pinned)", 0);
-    ft_text_create(t3, 15, 15, 450, 20, "Tab 3 content: Non-closeable pinned tab");
+    ft_label_create(t3, 15, 15, 450, 20, "Tab 3 content: Non-closeable pinned tab");
 
     // '+' New Tab Button next to notebook
     FtWidget add_tab_btn = ft_window_button_create(card4, 735, 38, 26, 26, FT_WINDOW_BUTTON_ADD, FT_WINDOW_BUTTON_CIRCLE);
@@ -162,7 +162,7 @@ int main(void) {
     // =========================================================================
     // STATUS BAR
     // =========================================================================
-    s_status_lbl = ft_text_create(win, 30, 642, 780, 20, "Status: Ready - interact with any window button or tab close button!");
+    s_status_lbl = ft_label_create(win, 30, 642, 780, 20, "Status: Ready - interact with any window button or tab close button!");
 
     ft_widget_show(win);
     printf("[WINDOW BUTTON DEMO] Entering main loop...\n");

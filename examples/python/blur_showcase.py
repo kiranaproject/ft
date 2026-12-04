@@ -71,10 +71,10 @@ ft.ft_widget_set_opacity.restype = None
 ft.ft_widget_set_style.argtypes = [ctypes.c_void_p, ctypes.c_char_p]
 ft.ft_widget_set_style.restype = None
 
-ft.ft_text_create.argtypes = [ctypes.c_void_p, ctypes.c_int32, ctypes.c_int32, ctypes.c_int32, ctypes.c_int32, ctypes.c_char_p]
-ft.ft_text_create.restype = ctypes.c_void_p
-ft.ft_text_set_text.argtypes = [ctypes.c_void_p, ctypes.c_char_p]
-ft.ft_text_set_text.restype = None
+ft.ft_label_create.argtypes = [ctypes.c_void_p, ctypes.c_int32, ctypes.c_int32, ctypes.c_int32, ctypes.c_int32, ctypes.c_char_p]
+ft.ft_label_create.restype = ctypes.c_void_p
+ft.ft_label_set_text.argtypes = [ctypes.c_void_p, ctypes.c_char_p]
+ft.ft_label_set_text.restype = None
 
 ft.ft_button_create.argtypes = [ctypes.c_void_p, ctypes.c_int32, ctypes.c_int32, ctypes.c_int32, ctypes.c_int32, ctypes.c_char_p]
 ft.ft_button_create.restype = ctypes.c_void_p
@@ -96,8 +96,8 @@ ft.ft_switch_create.argtypes = [ctypes.c_void_p, ctypes.c_int32, ctypes.c_int32,
 ft.ft_switch_create.restype = ctypes.c_void_p
 ft.ft_switch_set_checked.argtypes = [ctypes.c_void_p, ctypes.c_int32]
 ft.ft_switch_set_checked.restype = None
-ft.ft_switch_on_toggle.argtypes = [ctypes.c_void_p, TOGGLE_CB, ctypes.c_void_p]
-ft.ft_switch_on_toggle.restype = None
+ft.ft_switch_on_change.argtypes = [ctypes.c_void_p, TOGGLE_CB, ctypes.c_void_p]
+ft.ft_switch_on_change.restype = None
 
 ft.ft_container_create.argtypes = [ctypes.c_void_p, ctypes.c_int32, ctypes.c_int32, ctypes.c_int32, ctypes.c_int32]
 ft.ft_container_create.restype = ctypes.c_void_p
@@ -135,10 +135,10 @@ def main():
     # 1. Rich Background Content Underneath Frosted Cards
     # -------------------------------------------------------------
     # Header Title
-    title = ft.ft_text_create(win, 28, 20, 600, 32, to_bytes("Floria Toolkit: Background Blur & Acrylic Glass"))
+    title = ft.ft_label_create(win, 28, 20, 600, 32, to_bytes("Floria Toolkit: Background Blur & Acrylic Glass"))
     ft.ft_widget_set_style(title, to_bytes("font-size: 20px; font-weight: bold; color: #ffffff;"))
 
-    sub = ft.ft_text_create(win, 28, 54, 850, 20, to_bytes(
+    sub = ft.ft_label_create(win, 28, 54, 850, 20, to_bytes(
         "Demonstrating Compositor Blur (_NET_WM_BLUR_BEHIND_REGION) + In-Window Frosted Glass Backdrop Blur"
     ))
     ft.ft_widget_set_style(sub, to_bytes("font-size: 12px; color: #a1a1aa;"))
@@ -163,7 +163,7 @@ def main():
 
     tag_y = 12
     for col_hex, tag_text in colors:
-        tag = ft.ft_text_create(bg_banner, 16, tag_y, win_w - 90, 22, to_bytes(f"*  {tag_text}"))
+        tag = ft.ft_label_create(bg_banner, 16, tag_y, win_w - 90, 22, to_bytes(f"*  {tag_text}"))
         ft.ft_widget_set_style(tag, to_bytes(f"color: {col_hex}; font-size: 12px; font-weight: bold;"))
         tag_y += 26
 
@@ -184,10 +184,10 @@ def main():
         "background: rgba(255, 255, 255, 0.20); border: 1px solid rgba(255, 255, 255, 0.45); border-radius: 14px;"
     ))
 
-    c1_title = ft.ft_text_create(card1, 0, 0, card_w - 28, 24, to_bytes("Light Acrylic Glass (16px Blur)"))
+    c1_title = ft.ft_label_create(card1, 0, 0, card_w - 28, 24, to_bytes("Light Acrylic Glass (16px Blur)"))
     ft.ft_widget_set_style(c1_title, to_bytes("color: #ffffff; font-size: 14px; font-weight: bold;"))
 
-    c1_desc = ft.ft_text_create(card1, 0, 28, card_w - 28, 48, to_bytes(
+    c1_desc = ft.ft_label_create(card1, 0, 28, card_w - 28, 48, to_bytes(
         "Notice how the colorful text and graphics underneath this card are smoothly blurred into frosted glass, while child text stays crisp!"
     ))
     ft.ft_widget_set_style(c1_desc, to_bytes("color: #f1f5f9; font-size: 11px;"))
@@ -217,10 +217,10 @@ def main():
         "background: rgba(18, 18, 22, 0.65); border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 14px;"
     ))
 
-    c2_title = ft.ft_text_create(card2, 0, 0, card_w - 28, 24, to_bytes("Obsidian Glass (16px Blur)"))
+    c2_title = ft.ft_label_create(card2, 0, 0, card_w - 28, 24, to_bytes("Obsidian Glass (16px Blur)"))
     ft.ft_widget_set_style(c2_title, to_bytes("color: #ffffff; font-size: 14px; font-weight: bold;"))
 
-    c2_desc = ft.ft_text_create(card2, 0, 28, card_w - 28, 48, to_bytes(
+    c2_desc = ft.ft_label_create(card2, 0, 28, card_w - 28, 48, to_bytes(
         "Dark frosted glass container with deep tint and high contrast. Anti-aliased subpixel rendering keeps edges razor-sharp."
     ))
     ft.ft_widget_set_style(c2_desc, to_bytes("color: #cbd5e1; font-size: 11px;"))
@@ -249,19 +249,19 @@ def main():
         "background: rgba(24, 24, 27, 0.82); border: 1px solid #3f3f46; border-radius: 12px;"
     ))
 
-    p_title = ft.ft_text_create(panel, 18, 14, 500, 22, to_bytes("Blur Configuration & Real-Time Controls"))
+    p_title = ft.ft_label_create(panel, 18, 14, 500, 22, to_bytes("Blur Configuration & Real-Time Controls"))
     ft.ft_widget_set_style(p_title, to_bytes("color: #ffffff; font-size: 14px; font-weight: bold;"))
 
-    p_desc = ft.ft_text_create(panel, 18, 36, panel_w - 36, 18, to_bytes(
+    p_desc = ft.ft_label_create(panel, 18, 36, panel_w - 36, 18, to_bytes(
         "Adjust in-window backdrop blur radius or toggle window-level compositor blur for transparent see-through."
     ))
     ft.ft_widget_set_style(p_desc, to_bytes("color: #a1a1aa; font-size: 11px;"))
 
     # Slider row
-    lbl_blur = ft.ft_text_create(panel, 18, 68, 160, 22, to_bytes("Backdrop Blur Radius:"))
+    lbl_blur = ft.ft_label_create(panel, 18, 68, 160, 22, to_bytes("Backdrop Blur Radius:"))
     ft.ft_widget_set_style(lbl_blur, to_bytes("color: #e4e4e7; font-size: 12px; font-weight: bold;"))
 
-    lbl_blur_val = ft.ft_text_create(panel, 185, 68, 55, 22, to_bytes("16 px"))
+    lbl_blur_val = ft.ft_label_create(panel, 185, 68, 55, 22, to_bytes("16 px"))
     ft.ft_widget_set_style(lbl_blur_val, to_bytes("color: #38bdf8; font-size: 13px; font-weight: bold;"))
 
     slider = ft.ft_slider_create(panel, 248, 70, 205, 18, 0)
@@ -274,9 +274,9 @@ def main():
         ft.ft_container_set_backdrop_blur(panel, val)
         ft.ft_slider_set_value(slider, val)
         pct = int(round(val))
-        ft.ft_text_set_text(lbl_blur_val, to_bytes(f"{pct} px"))
-        ft.ft_text_set_text(c1_title, to_bytes(f"Light Acrylic Glass ({pct}px Blur)"))
-        ft.ft_text_set_text(c2_title, to_bytes(f"Obsidian Glass ({pct}px Blur)"))
+        ft.ft_label_set_text(lbl_blur_val, to_bytes(f"{pct} px"))
+        ft.ft_label_set_text(c1_title, to_bytes(f"Light Acrylic Glass ({pct}px Blur)"))
+        ft.ft_label_set_text(c2_title, to_bytes(f"Obsidian Glass ({pct}px Blur)"))
 
     def on_slider_change(sld, val, ud):
         set_blur_radius(val)
@@ -317,10 +317,10 @@ def main():
         ft.ft_window_set_background_blur(win, 1 if checked else 0)
     cb_comp = TOGGLE_CB(on_comp_blur_toggle)
     g_callbacks.append(cb_comp)
-    ft.ft_switch_on_toggle(sw_comp, cb_comp, None)
+    ft.ft_switch_on_change(sw_comp, cb_comp, None)
 
     # Status Note
-    status_lbl = ft.ft_text_create(panel, 18, 155, panel_w - 36, 20, to_bytes(
+    status_lbl = ft.ft_label_create(panel, 18, 155, panel_w - 36, 20, to_bytes(
         "Pure native Free Pascal + AggPas implementation | Zero external dependencies | 60 FPS subpixel rendering"
     ))
     ft.ft_widget_set_style(status_lbl, to_bytes("color: #10b981; font-size: 11px; font-weight: bold;"))

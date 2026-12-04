@@ -11,7 +11,7 @@ static void set_status(const char* msg) {
     if (g_status_label) {
         char buf[256];
         snprintf(buf, sizeof(buf), "Status: %s", msg);
-        ft_text_set_text(g_status_label, buf);
+        ft_label_set_text(g_status_label, buf);
     }
     printf("[OUTSIDE DEMO] %s\n", msg);
 }
@@ -21,7 +21,7 @@ static void on_menu_action(FtMenuItem item, void* user_data) {
     if (action_name) {
         set_status(action_name);
     } else {
-        const char* cap = ft_menu_item_get_caption(item);
+        const char* cap = ft_menu_item_get_text(item);
         set_status(cap ? cap : "Action triggered");
     }
 }
@@ -98,19 +98,19 @@ int main(int argc, char** argv) {
     ft_window_set_context_menu(g_window, g_context_menu);
 
     /* Window Body UI */
-    FtWidget title = ft_text_create(g_window, 20, 36, 440, 24, "Menus Extend Outside Window Demo");
+    FtWidget title = ft_label_create(g_window, 20, 36, 440, 24, "Menus Extend Outside Window Demo");
     ft_widget_set_font(title, "Inter:size=11:bold");
 
-    FtWidget desc = ft_text_create(g_window, 20, 64, 440, 36,
+    FtWidget desc = ft_label_create(g_window, 20, 64, 440, 36,
         "Notice this window is only 180px tall. Opening 'File' or right-clicking\n"
         "near the bottom edge extends seamlessly outside onto the desktop!");
     ft_widget_set_font(desc, "Inter:size=9.5");
 
-    g_status_label = ft_text_create(g_window, 20, 108, 440, 24, "Status: Ready (Open File menu or right-click near edges)");
+    g_status_label = ft_label_create(g_window, 20, 108, 440, 24, "Status: Ready (Open File menu or right-click near edges)");
     ft_widget_set_font(g_status_label, "Inter:size=10:bold");
-    ft_text_set_color(g_status_label, 0.15, 0.45, 0.90);
+    ft_label_set_color(g_status_label, 0.15, 0.45, 0.90);
 
-    FtWidget hint = ft_text_create(g_window, 20, 140, 440, 20, "Right-click anywhere near bottom or right edge ->");
+    FtWidget hint = ft_label_create(g_window, 20, 140, 440, 20, "Right-click anywhere near bottom or right edge ->");
     ft_widget_set_font(hint, "Inter:size=9");
 
     /* Show window */

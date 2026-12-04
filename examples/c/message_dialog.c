@@ -8,7 +8,7 @@ static int s_suppress_delete_prompt = 0;
 
 static void update_status(const char* text) {
     if (s_status_label) {
-        ft_text_set_text(s_status_label, text);
+        ft_label_set_text(s_status_label, text);
     }
     printf("[STATUS] %s\n", text);
 }
@@ -159,15 +159,15 @@ int main(int argc, char** argv) {
 
     FtWidget root = ft_vbox_create(win, 0, 0, 640, 520);
     ft_container_set_padding(root, 24.0, 24.0);
-    ft_flexbox_set_gap(root, 16.0);
+    ft_flex_box_set_gap(root, 16.0);
     ft_window_set_layout(win, root);
 
     /* Title & Description */
-    FtWidget title_label = ft_text_create(root, 0, 0, 592, 28, "Message Dialog & Alert Demonstration");
+    FtWidget title_label = ft_label_create(root, 0, 0, 592, 28, "Message Dialog & Alert Demonstration");
     ft_widget_set_font(title_label, "sans-serif,14,bold");
     ft_widget_set_bounds(title_label, 0, 0, 592, 28);
 
-    FtWidget desc_label = ft_text_create(root, 0, 0, 592, 40,
+    FtWidget desc_label = ft_label_create(root, 0, 0, 592, 40,
         "Modern modal alerts, confirmation prompts, technical error reporting with expandable details,\n"
         "and 'Don't show this message again' suppression preference handling.");
     ft_widget_set_style(desc_label, "color: #64748b;");
@@ -175,7 +175,7 @@ int main(int argc, char** argv) {
 
     /* Row 1: Info, Warning, Error */
     FtWidget row1 = ft_hbox_create(root, 0, 0, 592, 36);
-    ft_flexbox_set_gap(row1, 12.0);
+    ft_flex_box_set_gap(row1, 12.0);
     ft_widget_set_bounds(row1, 0, 0, 592, 36);
 
     FtWidget btn_info = ft_button_create(row1, 0, 0, 185, 36, "Information Dialog");
@@ -189,7 +189,7 @@ int main(int argc, char** argv) {
 
     /* Row 2: Confirm, Custom */
     FtWidget row2 = ft_hbox_create(root, 0, 0, 592, 36);
-    ft_flexbox_set_gap(row2, 12.0);
+    ft_flex_box_set_gap(row2, 12.0);
     ft_widget_set_bounds(row2, 0, 0, 592, 36);
 
     FtWidget btn_confirm = ft_button_create(row2, 0, 0, 285, 36, "Standard Confirmation (Yes/No)");
@@ -200,7 +200,7 @@ int main(int argc, char** argv) {
 
     /* Row 3: Suppression Checkbox */
     FtWidget row3 = ft_hbox_create(root, 0, 0, 592, 36);
-    ft_flexbox_set_gap(row3, 12.0);
+    ft_flex_box_set_gap(row3, 12.0);
     ft_widget_set_bounds(row3, 0, 0, 592, 36);
 
     FtWidget btn_suppress = ft_button_create(row3, 0, 0, 360, 36, "Confirm with 'Don't Ask Again' Checkbox");
@@ -219,13 +219,13 @@ int main(int argc, char** argv) {
     ft_widget_set_bounds(status_box, 0, 0, 592, 64);
     ft_widget_set_style(status_box, "background-color: rgba(100, 116, 139, 0.08); border-radius: 8px; border: 1px solid rgba(100, 116, 139, 0.2);");
 
-    FtWidget status_header = ft_text_create(status_box, 0, 0, 568, 18, "Action Log / Status:");
+    FtWidget status_header = ft_label_create(status_box, 0, 0, 568, 18, "Action Log / Status:");
     ft_widget_set_style(status_header, "font-size: 11px; font-weight: bold; color: #64748b;");
 
-    s_status_label = ft_text_create(status_box, 0, 0, 568, 22, "Ready. Click any button above to test dialog behaviors.");
+    s_status_label = ft_label_create(status_box, 0, 0, 568, 22, "Ready. Click any button above to test dialog behaviors.");
     ft_widget_set_style(s_status_label, "font-size: 13px; color: #0284c7;");
 
-    ft_flexbox_update_layout(root);
+    ft_flex_box_update_layout(root);
 
     ft_widget_show(win);
     printf("[Message Dialog Demo] Window opened, running event loop...\n");

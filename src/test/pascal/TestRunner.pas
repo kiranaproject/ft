@@ -38,6 +38,9 @@ type
     procedure TestMessageDialogDetails();
     procedure TestCheckBoxPreferredSizes();
     procedure TestWidgetTag();
+    procedure TestFileDialogLayoutAndSidebar();
+    procedure TestFileDialogSortingAndFiltering();
+    procedure TestFileDialogShortcutsAndViewSwitch();
   end;
 
   TFtLayoutsTest = class(TTestCase)
@@ -66,6 +69,7 @@ type
     procedure TestCustomIconRegistration();
     procedure TestIconBitmapRendering();
     procedure TestFileTypeIconsExistAndRender();
+    procedure TestStaticResourceVariantsAndEmbedding();
   end;
 
   TFtDesktopWidgetsTest = class(TTestCase)
@@ -77,6 +81,7 @@ type
     procedure TestTable();
     procedure TestTableMultiSelect();
     procedure TestTableColumnResizeAndHints();
+    procedure TestTableScrollToBottomReachesLastRow();
     procedure TestDynamicContainerRenderArea();
     procedure TestCanvasRoundedRectClipping();
     procedure TestWindowButton();
@@ -93,6 +98,7 @@ type
     procedure TestContainerVsPanelDefaults();
     procedure TestWidgetVisibilityAndShowing();
     procedure TestIconViewLayoutAndItems();
+    procedure TestIconViewScrollToBottomReachesLastRow();
     procedure TestIconViewSelectionAndMarquee();
     procedure TestIconViewJapaneseCJKWrap();
     procedure TestSegmentedControl();
@@ -476,6 +482,43 @@ begin
   AssertTrue('Has executable alias', FtIconManager().HasIcon('executable'));
   AssertTrue('Has font alias', FtIconManager().HasIcon('font'));
   AssertTrue('Has iso alias', FtIconManager().HasIcon('iso'));
+end;
+
+procedure TFtIconsTest.TestStaticResourceVariantsAndEmbedding();
+const
+  WhiteIcons: array[0..2] of string = ('wlan-white', 'display-white', 'rotate-90-white');
+var
+  i: Integer;
+  svg, svgLight, svgDark: string;
+begin
+  AssertTrue('RT_RCDATA FT_ICON_WLAN_WHITE embedded',
+    System.FindResource(HInstance, 'FT_ICON_WLAN_WHITE', RT_RCDATA) <> 0);
+  AssertTrue('RT_RCDATA FT_ICON_DISTRO_LOGO_DARK embedded',
+    System.FindResource(HInstance, 'FT_ICON_DISTRO_LOGO_DARK', RT_RCDATA) <> 0);
+  AssertTrue('RT_RCDATA FT_ICON_INFO_ACCENT_DARK embedded',
+    System.FindResource(HInstance, 'FT_ICON_INFO_ACCENT_DARK', RT_RCDATA) <> 0);
+
+  FtIconManager().SetMonochromeColors('#123456', '#abcdef');
+  try
+    for i := 0 to High(WhiteIcons) do
+    begin
+      svg := FtGetIconSvg(WhiteIcons[i], False);
+      AssertTrue(WhiteIcons[i] + ' contains #ffffff', Pos('#ffffff', svg) > 0);
+      AssertFalse(WhiteIcons[i] + ' excludes #64748b', Pos('#64748b', svg) > 0);
+      AssertFalse(WhiteIcons[i] + ' is unaffected by monochrome override',
+        Pos('#abcdef', FtGetIconSvg(WhiteIcons[i], True)) > 0);
+    end;
+  finally
+    FtIconManager().SetMonochromeColors('#64748b', '#cbd5e1');
+  end;
+
+  svgLight := FtGetIconSvg('info-accent', False);
+  svgDark := FtGetIconSvg('info-accent', True);
+  AssertTrue('info-accent light/dark variants differ', svgLight <> svgDark);
+
+  svgLight := FtGetIconSvg('distro-logo', False);
+  svgDark := FtGetIconSvg('distro-logo', True);
+  AssertTrue('distro-logo light/dark variants differ', svgLight <> svgDark);
 end;
 
 procedure TFtCssTest.TestColorParsing();
@@ -878,7 +921,7 @@ begin
     stWinDark := sheet.ResolveStyle('window', '', 'dark', '');
     AssertTrue('Window dark bg ~ #18181b', Abs(stWinDark.BgColor.R - (24.0 / 255.0)) < 0.02);
 
-    // 6. Label (TFtText) must NOT have border in light or dark mode
+    // 6. Label (TFtLabel) must NOT have border in light or dark mode
     stLabelLight := sheet.ResolveStyle('label', '', '', '');
     AssertFalse('Label light has no border color', stLabelLight.HasBorderColor);
     AssertFalse('Label light has no border width', stLabelLight.HasBorderWidth);
@@ -1473,7 +1516,7 @@ begin
     AssertEquals('Tab 0 is still General', 'General', nb.Pages[0].Title);
     AssertEquals('Tab 1 is now About', 'About', nb.Pages[1].Title);
 
-    nb.ClearTabs();
+    nb.Clear();
     AssertEquals('Page count after clear is 0', 0, nb.PageCount);
     AssertEquals('Active index after clear is -1', -1, nb.ActiveIndex);
   finally
@@ -1518,7 +1561,7 @@ begin
     tabW := nb.CalculateTabWidth(1);
     AssertEquals('Tab width clamped to MinTabWidth 70.0', 70.0, tabW);
 
-    nb.ClearTabs();
+    nb.Clear();
     nb.MaxTabWidth := 200.0;
 
     // 3. Overflow and scroll buttons visibility
@@ -1603,21 +1646,21 @@ begin
   pane2 := TFtContainer.Create(spl);
   try
     spl.X := 0; spl.Y := 0; spl.Width := 600; spl.Height := 400;
-    spl.Orientation := soHorizontal;
+    spl.Orientation := ftoHorizontal;
     spl.SetPanes(pane1, pane2);
 
-    AssertEquals('Splitter orientation is horizontal', Ord(soHorizontal), Ord(spl.Orientation));
+    AssertEquals('Splitter orientation is horizontal', Ord(ftoHorizontal), Ord(spl.Orientation));
     AssertNotNull('Pane1 assigned', spl.Pane1);
     AssertNotNull('Pane2 assigned', spl.Pane2);
 
     spl.SetSplitterRatio(0.4);
     AssertTrue('SplitterPos is ~240 (40% of 600)', Abs(spl.SplitterPos - 237.6) < 5.0);
 
-    spl.Orientation := soVertical;
-    AssertEquals('Splitter orientation changed to vertical', Ord(soVertical), Ord(spl.Orientation));
+    spl.Orientation := ftoVertical;
+    AssertEquals('Splitter orientation changed to vertical', Ord(ftoVertical), Ord(spl.Orientation));
 
     // Test standalone splitter HitTest
-    spl.Orientation := soHorizontal;
+    spl.Orientation := ftoHorizontal;
     spl.SetPanes(nil, nil);
     spl.SplitterPos := 180;
     spl.SplitterSize := 4.0;
@@ -1698,14 +1741,14 @@ begin
   testBmp := TFloriaImage.Create(16, 16);
   try
     tbl.X := 0; tbl.Y := 0; tbl.Width := 500; tbl.Height := 300;
-    tbl.AddColumn('ID', 60.0, taCenter);
-    tbl.AddColumn('Name', 180.0, taLeft);
-    tbl.AddColumn('Price', 100.0, taRight);
+    tbl.AddColumn('ID', 60.0, fttaCenter);
+    tbl.AddColumn('Name', 180.0, fttaLeft);
+    tbl.AddColumn('Price', 100.0, fttaRight);
 
     AssertEquals('Column count is 3', 3, tbl.ColumnCount);
     AssertEquals('Column 0 title', 'ID', tbl.Columns[0].Title);
     AssertEquals('Column 1 width', 180.0, tbl.Columns[1].Width);
-    AssertEquals('Column 2 align is taRight', Ord(taRight), Ord(tbl.Columns[2].Alignment));
+    AssertEquals('Column 2 align is fttaRight', Ord(fttaRight), Ord(tbl.Columns[2].Alignment));
 
     // Test Column Icon
     tbl.SetColumnIcon(0, testBmp);
@@ -1733,11 +1776,76 @@ begin
     AssertEquals('Row count after delete is 1', 1, tbl.RowCount);
     AssertEquals('Remaining row item', 'Wireless Mouse', tbl.GetCell(0, 1));
 
-    tbl.ClearRows();
+    tbl.Clear();
     AssertEquals('Row count after clear is 0', 0, tbl.RowCount);
   finally
     testBmp.Free();
     tbl.Free();
+  end;
+end;
+
+procedure TFtDesktopWidgetsTest.TestTableScrollToBottomReachesLastRow();
+var
+  tbl: TFtTable;
+  i: Integer;
+  expectedMax: Double;
+begin
+  tbl := TFtTable.Create(nil);
+  try
+    tbl.SetBounds(0, 0, 400, 228);
+    tbl.HeaderHeight := 28.0;
+    tbl.RowHeight := 26.0;
+    tbl.AddColumn('Name', 250.0, fttaLeft);
+
+    for i := 0 to 39 do
+      tbl.AddRow(['item_' + IntToStr(i)]);
+
+    { Body viewport = 228 - 28 = 200; ContentHeight = 40 * 26 = 1040 -> max = 840 }
+    AssertTrue('Table vertical scrollbar visible', tbl.VScrollBar.Visible);
+    expectedMax := (40 * 26.0) - 200.0;
+    AssertEquals('Table VScrollBar Max accounts for header height', expectedMax, tbl.VScrollBar.Max, 0.01);
+
+    tbl.ScrollY := tbl.VScrollBar.Max;
+    AssertEquals('Table ScrollY reaches full max without header cutoff', expectedMax, tbl.ScrollY, 0.01);
+    AssertEquals('Table VScrollBar Value matches ScrollY at bottom', expectedMax, tbl.VScrollBar.Value, 0.01);
+
+    { Scroll back to top and use ScrollIntoView on last row }
+    tbl.ScrollY := 0.0;
+    tbl.ScrollIntoView(39);
+    AssertEquals('ScrollIntoView(lastRow) reaches full bottom', expectedMax, tbl.ScrollY, 0.01);
+
+    { Add wide column to trigger horizontal scrollbar -> viewport height shrinks by hBar }
+    tbl.AddColumn('Extra', 500.0, fttaLeft);
+    AssertTrue('Table horizontal scrollbar visible', tbl.HScrollBar.Visible);
+    expectedMax := (40 * 26.0) - tbl.GetScrollViewportHeight();
+    tbl.ScrollY := tbl.VScrollBar.Max;
+    AssertEquals('Table ScrollY reaches full bottom with HScrollBar visible', expectedMax, tbl.ScrollY, 0.01);
+  finally
+    tbl.Free();
+  end;
+end;
+
+procedure TFtDesktopWidgetsTest.TestIconViewScrollToBottomReachesLastRow();
+var
+  iv: TFtIconView;
+  i: Integer;
+begin
+  iv := TFtIconView.Create(nil);
+  try
+    { At Width=320, PaddingX=8, ItemWidth=96, SpacingX=8: 3 cols before VScrollBar, 2 cols once VScrollBar appears }
+    iv.SetBounds(0, 0, 320, 360);
+    for i := 0 to 19 do
+      iv.AddItem('file_' + IntToStr(i));
+
+    AssertTrue('IconView vertical scrollbar visible', iv.VScrollBar.Visible);
+    iv.ScrollY := iv.VScrollBar.Max;
+    AssertEquals('IconView ScrollY reaches VScrollBar.Max cleanly', iv.VScrollBar.Max, iv.ScrollY, 0.01);
+
+    iv.ScrollY := 0.0;
+    iv.ScrollIntoView(19);
+    AssertEquals('IconView ScrollIntoView(lastItem) reaches bottom', iv.VScrollBar.Max, iv.ScrollY, 0.01);
+  finally
+    iv.Free();
   end;
 end;
 
@@ -1749,8 +1857,8 @@ begin
   tbl := TFtTable.Create(nil);
   try
     tbl.X := 0; tbl.Y := 0; tbl.Width := 500; tbl.Height := 300;
-    tbl.AddColumn('ID', 60.0, taCenter);
-    tbl.AddColumn('Name', 180.0, taLeft);
+    tbl.AddColumn('ID', 60.0, fttaCenter);
+    tbl.AddColumn('Name', 180.0, fttaLeft);
 
     tbl.AddRow(['1', 'Item 1']);
     tbl.AddRow(['2', 'Item 2']);
@@ -1914,9 +2022,9 @@ begin
   tbl := TFtTable.Create(nil);
   try
     tbl.X := 0; tbl.Y := 0; tbl.Width := 500; tbl.Height := 300;
-    tbl.AddColumn('ID', 60.0, taCenter);
-    tbl.AddColumn('Name', 120.0, taLeft);
-    tbl.AddColumn('Price', 100.0, taRight);
+    tbl.AddColumn('ID', 60.0, fttaCenter);
+    tbl.AddColumn('Name', 120.0, fttaLeft);
+    tbl.AddColumn('Price', 100.0, fttaRight);
 
     // 1. Initial Defaults
     AssertTrue('AllowColumnResize is True by default', tbl.AllowColumnResize);
@@ -1973,7 +2081,7 @@ begin
     AssertEquals('Width preserved after MouseUp', 100.0, tbl.Columns[0].Width);
 
     // 5. AutoFitColumn
-    tbl.ClearRows();
+    tbl.Clear();
     tbl.AddRow(['1', 'Very Long Mechanical Ergonomic Custom Keyboard', '$199.99']);
     tbl.Columns[1].Width := 40.0;
     tbl.AutoFitColumn(1);
@@ -2119,8 +2227,8 @@ begin
   btn := TFtWindowButton.Create(nil);
   try
     AssertEquals('Element type', 'windowbutton', btn.GetElementType());
-    AssertEquals('Default kind is close', Ord(wbkClose), Ord(btn.Kind));
-    AssertEquals('Default style is circle', Ord(wbsCircle), Ord(btn.Style));
+    AssertEquals('Default kind is close', Ord(ftwbClose), Ord(btn.Kind));
+    AssertEquals('Default style is circle', Ord(ftwsCircle), Ord(btn.Style));
     AssertEquals('Default width 16', 16, btn.Width);
     AssertEquals('Default height 16', 16, btn.Height);
     AssertEquals('Normal pseudo-class', '', btn.GetStatePseudoClass());
@@ -2132,21 +2240,21 @@ begin
     AssertEquals('Initial hover progress is 0.0', 0, Round(btn.HoverProgress * 100));
 
     // Kinds
-    btn.Kind := wbkMinimize;
-    AssertEquals('Kind minimize', Ord(wbkMinimize), Ord(btn.Kind));
-    btn.Kind := wbkMaximize;
-    AssertEquals('Kind maximize (Mac chevron)', Ord(wbkMaximize), Ord(btn.Kind));
-    btn.Kind := wbkRestore;
-    AssertEquals('Kind restore (Mac chevron)', Ord(wbkRestore), Ord(btn.Kind));
-    btn.Kind := wbkAdd;
-    AssertEquals('Kind add', Ord(wbkAdd), Ord(btn.Kind));
+    btn.Kind := ftwbMinimize;
+    AssertEquals('Kind minimize', Ord(ftwbMinimize), Ord(btn.Kind));
+    btn.Kind := ftwbMaximize;
+    AssertEquals('Kind maximize (Mac chevron)', Ord(ftwbMaximize), Ord(btn.Kind));
+    btn.Kind := ftwbRestore;
+    AssertEquals('Kind restore (Mac chevron)', Ord(ftwbRestore), Ord(btn.Kind));
+    btn.Kind := ftwbAdd;
+    AssertEquals('Kind add', Ord(ftwbAdd), Ord(btn.Kind));
 
     // Styles
-    btn.Style := wbsSquircle;
-    AssertEquals('Style squircle', Ord(wbsSquircle), Ord(btn.Style));
-    btn.Style := wbsSquare;
-    AssertEquals('Style square', Ord(wbsSquare), Ord(btn.Style));
-    btn.Style := wbsCircle;
+    btn.Style := ftwsSquircle;
+    AssertEquals('Style squircle', Ord(ftwsSquircle), Ord(btn.Style));
+    btn.Style := ftwsSquare;
+    AssertEquals('Style square', Ord(ftwsSquare), Ord(btn.Style));
+    btn.Style := ftwsCircle;
 
     // Mouse events
     gWindowButtonClicked := False;
@@ -2157,19 +2265,19 @@ begin
     btn.Height := 20;
 
     btn.MouseEnter();
-    AssertEquals('State hover', Ord(bsHovered), Ord(btn.State));
+    AssertEquals('State hover', Ord(ftbsHovered), Ord(btn.State));
     AssertEquals('Hover pseudo-class', ':hover', btn.GetStatePseudoClass());
 
     btn.MouseDown(15, 15, 1);
-    AssertEquals('State pressed', Ord(bsPressed), Ord(btn.State));
+    AssertEquals('State pressed', Ord(ftbsPressed), Ord(btn.State));
     AssertEquals('Active pseudo-class', ':active', btn.GetStatePseudoClass());
 
     btn.MouseUp(15, 15, 1);
     AssertTrue('Click callback invoked', gWindowButtonClicked);
-    AssertEquals('State back to hover', Ord(bsHovered), Ord(btn.State));
+    AssertEquals('State back to hover', Ord(ftbsHovered), Ord(btn.State));
 
     btn.MouseLeave();
-    AssertEquals('State normal after leave', Ord(bsNormal), Ord(btn.State));
+    AssertEquals('State normal after leave', Ord(ftbsNormal), Ord(btn.State));
 
     // Disabled state
     btn.Enabled := False;
@@ -2185,14 +2293,14 @@ begin
         for k := Low(TFtWindowButtonKind) to High(TFtWindowButtonKind) do
         begin
           // Normal, mid-transition, full hover, and pressed states in Light and Dark
-          TFtWindowButton.DrawWindowButton(canvas, 4, 4, 24, 24, k, s, bsNormal, False, 0.0, 0.0);
-          TFtWindowButton.DrawWindowButton(canvas, 4, 4, 24, 24, k, s, bsNormal, False, 0.0, 0.5);
-          TFtWindowButton.DrawWindowButton(canvas, 4, 4, 24, 24, k, s, bsHovered, False, 0.0, 1.0);
-          TFtWindowButton.DrawWindowButton(canvas, 4, 4, 24, 24, k, s, bsPressed, False);
-          TFtWindowButton.DrawWindowButton(canvas, 4, 4, 24, 24, k, s, bsNormal, True, 0.0, 0.0);
-          TFtWindowButton.DrawWindowButton(canvas, 4, 4, 24, 24, k, s, bsNormal, True, 0.0, 0.5);
-          TFtWindowButton.DrawWindowButton(canvas, 4, 4, 24, 24, k, s, bsHovered, True, 0.0, 1.0);
-          TFtWindowButton.DrawWindowButton(canvas, 4, 4, 24, 24, k, s, bsPressed, True);
+          TFtWindowButton.DrawWindowButton(canvas, 4, 4, 24, 24, k, s, ftbsNormal, False, 0.0, 0.0);
+          TFtWindowButton.DrawWindowButton(canvas, 4, 4, 24, 24, k, s, ftbsNormal, False, 0.0, 0.5);
+          TFtWindowButton.DrawWindowButton(canvas, 4, 4, 24, 24, k, s, ftbsHovered, False, 0.0, 1.0);
+          TFtWindowButton.DrawWindowButton(canvas, 4, 4, 24, 24, k, s, ftbsPressed, False);
+          TFtWindowButton.DrawWindowButton(canvas, 4, 4, 24, 24, k, s, ftbsNormal, True, 0.0, 0.0);
+          TFtWindowButton.DrawWindowButton(canvas, 4, 4, 24, 24, k, s, ftbsNormal, True, 0.0, 0.5);
+          TFtWindowButton.DrawWindowButton(canvas, 4, 4, 24, 24, k, s, ftbsHovered, True, 0.0, 1.0);
+          TFtWindowButton.DrawWindowButton(canvas, 4, 4, 24, 24, k, s, ftbsPressed, True);
         end;
     finally
       canvas.Free();
@@ -2256,7 +2364,7 @@ var
   w: TFtWidget;
   btn: TFtButton;
   wb: TFtWindowButton;
-  txt: TFtText;
+  txt: TFtLabel;
   cb: TFtCheckBox;
   rb: TFtRadioButton;
   sw: TFtSwitch;
@@ -2285,11 +2393,11 @@ begin
   btn := TFtButton.Create(nil);
   try
     btn.Width := 200;
-    btn.Caption := 'OK';
+    btn.Text := 'OK';
     AssertEquals('Non-truncated button caption yields empty hint', '', btn.GetEffectiveHint());
 
     btn.Width := 30;
-    btn.Caption := 'A very long button caption that exceeds width';
+    btn.Text := 'A very long button caption that exceeds width';
     AssertEquals('Truncated button caption yields full caption as hint',
                  'A very long button caption that exceeds width', btn.GetEffectiveHint());
 
@@ -2303,17 +2411,17 @@ begin
   // 3. TFtWindowButton kind hints & custom override
   wb := TFtWindowButton.Create(nil);
   try
-    wb.Kind := wbkClose;
-    AssertEquals('wbkClose hint', 'Close', wb.GetEffectiveHint());
+    wb.Kind := ftwbClose;
+    AssertEquals('ftwbClose hint', 'Close', wb.GetEffectiveHint());
 
-    wb.Kind := wbkMinimize;
-    AssertEquals('wbkMinimize hint', 'Minimize', wb.GetEffectiveHint());
+    wb.Kind := ftwbMinimize;
+    AssertEquals('ftwbMinimize hint', 'Minimize', wb.GetEffectiveHint());
 
-    wb.Kind := wbkMaximize;
-    AssertEquals('wbkMaximize hint', 'Maximize', wb.GetEffectiveHint());
+    wb.Kind := ftwbMaximize;
+    AssertEquals('ftwbMaximize hint', 'Maximize', wb.GetEffectiveHint());
 
-    wb.Kind := wbkRestore;
-    AssertEquals('wbkRestore hint', 'Restore', wb.GetEffectiveHint());
+    wb.Kind := ftwbRestore;
+    AssertEquals('ftwbRestore hint', 'Restore', wb.GetEffectiveHint());
 
     wb.Hint := 'Close Window';
     AssertEquals('Custom window button hint overrides default kind hint',
@@ -2322,8 +2430,8 @@ begin
     wb.Free();
   end;
 
-  // 4. TFtText truncation & custom override
-  txt := TFtText.Create(nil, 'Short');
+  // 4. TFtLabel truncation & custom override
+  txt := TFtLabel.Create(nil, 'Short');
   try
     txt.Width := 200;
     AssertEquals('Non-truncated text yields empty hint', '', txt.GetEffectiveHint());
@@ -2344,11 +2452,11 @@ begin
   cb := TFtCheckBox.Create(nil);
   try
     cb.Width := 250;
-    cb.Caption := 'Enable Feature';
+    cb.Text := 'Enable Feature';
     AssertEquals('Non-truncated checkbox yields empty hint', '', cb.GetEffectiveHint());
 
     cb.Width := 35;
-    cb.Caption := 'Very long checkbox caption overflowing boundary';
+    cb.Text := 'Very long checkbox caption overflowing boundary';
     AssertEquals('Truncated checkbox yields full caption',
                  'Very long checkbox caption overflowing boundary', cb.GetEffectiveHint());
 
@@ -2361,11 +2469,11 @@ begin
   rb := TFtRadioButton.Create(nil);
   try
     rb.Width := 250;
-    rb.Caption := 'Option A';
+    rb.Text := 'Option A';
     AssertEquals('Non-truncated radio yields empty hint', '', rb.GetEffectiveHint());
 
     rb.Width := 35;
-    rb.Caption := 'Option with long descriptive title that overflows';
+    rb.Text := 'Option with long descriptive title that overflows';
     AssertEquals('Truncated radio yields full caption',
                  'Option with long descriptive title that overflows', rb.GetEffectiveHint());
 
@@ -2379,11 +2487,11 @@ begin
   sw := TFtSwitch.Create(nil);
   try
     sw.Width := 250;
-    sw.Caption := 'Bluetooth';
+    sw.Text := 'Bluetooth';
     AssertEquals('Non-truncated switch caption yields empty hint', '', sw.GetEffectiveHint());
 
     sw.Width := 50;
-    sw.Caption := 'Bluetooth Power State Active';
+    sw.Text := 'Bluetooth Power State Active';
     AssertEquals('Truncated switch caption yields full caption',
                  'Bluetooth Power State Active', sw.GetEffectiveHint());
 
@@ -2410,7 +2518,7 @@ end;
 
 procedure TFtDesktopWidgetsTest.TestTextWordWrapAndClipping();
 var
-  txt: TFtText;
+  txt: TFtLabel;
   f: TFtFont;
   lines: TFtTextLineArray;
   sumChars: Integer;
@@ -2420,7 +2528,7 @@ var
   pBuf: PBgraPixel;
   x, y: Integer;
 begin
-  txt := TFtText.Create(nil, 'The quick brown fox jumps over the lazy dog');
+  txt := TFtLabel.Create(nil, 'The quick brown fox jumps over the lazy dog');
   try
     // 1. Default properties
     AssertFalse('Default WordWrap is False', txt.WordWrap);
@@ -2562,7 +2670,7 @@ begin
     btn.Y := 10;
     btn.Width := 120;
     btn.Height := 40;
-    btn.Caption := 'Save';
+    btn.Text := 'Save';
 
     // 1. Icon default state
     AssertNull('Initial icon is nil', btn.Icon);
@@ -2635,7 +2743,7 @@ begin
     btn.IconGap := 8;
 
     btn.IconPosition := ftbipLeft;
-    btn.Caption := 'Backups';
+    btn.Text := 'Backups';
     canvas := TFtCanvasAgg.Create(@buf[0, 0], 100, 100);
     try
       g_TestIconX := -1.0;
@@ -2647,7 +2755,7 @@ begin
       canvas.Free();
     end;
 
-    btn.Caption := 'Celluloid';
+    btn.Text := 'Celluloid';
     canvas := TFtCanvasAgg.Create(@buf[0, 0], 100, 100);
     try
       g_TestIconX := -1.0;
@@ -2756,7 +2864,7 @@ begin
       btn.Y := 20;
       btn.Width := 50;
       btn.Height := 30;
-      btn.Caption := orig;
+      btn.Text := orig;
       btn.Draw(canvas);
 
       // Button ends at X = 70. Pixels at X >= 75 along text baseline (Y = 30..40) must be 0
@@ -2793,23 +2901,23 @@ begin
   btn := TFtButton.Create(nil);
   try
     btn.X := 0; btn.Y := 0; btn.Width := 200; btn.Height := 36;
-    btn.Caption := 'Panel Task';
+    btn.Text := 'Panel Task';
 
-    // 1. Default alignment is taCenter
-    AssertEquals('Default button alignment is taCenter', Ord(taCenter), Ord(btn.Alignment));
-    AssertEquals('Default effective alignment is taCenter', Ord(taCenter), Ord(btn.GetEffectiveAlignment()));
+    // 1. Default alignment is fttaCenter
+    AssertEquals('Default button alignment is fttaCenter', Ord(fttaCenter), Ord(btn.Alignment));
+    AssertEquals('Default effective alignment is fttaCenter', Ord(fttaCenter), Ord(btn.GetEffectiveAlignment()));
 
     // 2. Explicit alignment setting
-    btn.Alignment := taLeft;
-    AssertEquals('Explicit alignment taLeft', Ord(taLeft), Ord(btn.Alignment));
-    AssertEquals('Effective alignment taLeft', Ord(taLeft), Ord(btn.GetEffectiveAlignment()));
+    btn.Alignment := fttaLeft;
+    AssertEquals('Explicit alignment fttaLeft', Ord(fttaLeft), Ord(btn.Alignment));
+    AssertEquals('Effective alignment fttaLeft', Ord(fttaLeft), Ord(btn.GetEffectiveAlignment()));
 
-    btn.Alignment := taRight;
-    AssertEquals('Explicit alignment taRight', Ord(taRight), Ord(btn.Alignment));
-    AssertEquals('Effective alignment taRight', Ord(taRight), Ord(btn.GetEffectiveAlignment()));
+    btn.Alignment := fttaRight;
+    AssertEquals('Explicit alignment fttaRight', Ord(fttaRight), Ord(btn.Alignment));
+    AssertEquals('Effective alignment fttaRight', Ord(fttaRight), Ord(btn.GetEffectiveAlignment()));
 
-    btn.Alignment := taCenter;
-    AssertEquals('Explicit alignment taCenter', Ord(taCenter), Ord(btn.Alignment));
+    btn.Alignment := fttaCenter;
+    AssertEquals('Explicit alignment fttaCenter', Ord(fttaCenter), Ord(btn.Alignment));
 
     // 3. CSS text-align support
     sheet := TFtStyleSheet.Create();
@@ -2874,7 +2982,7 @@ begin
     pb.OnModeChange := @TestPathBarModeChangeCallback;
 
     // 1. Initial State & Defaults
-    AssertEquals('Initial mode is pbmBreadcrumbs', Ord(pbmBreadcrumbs), Ord(pb.Mode));
+    AssertEquals('Initial mode is ftpbmBreadcrumbs', Ord(ftpbmBreadcrumbs), Ord(pb.Mode));
     AssertEquals('Initial path', '/home/afumi/Documents/projects', pb.Path);
     AssertNotNull('Internal entry exists', pb.Entry);
     AssertFalse('Entry hidden in breadcrumbs mode', pb.Entry.Visible);
@@ -2895,11 +3003,11 @@ begin
     AssertEquals('Empty area cursor is I-Beam', FT_CURSOR_IBEAM, cursorType);
 
     // 4. Mode Switching to Edit Mode
-    pb.Mode := pbmEdit;
-    AssertEquals('Mode is pbmEdit', Ord(pbmEdit), Ord(pb.Mode));
+    pb.Mode := ftpbmEdit;
+    AssertEquals('Mode is ftpbmEdit', Ord(ftpbmEdit), Ord(pb.Mode));
     AssertTrue('Entry visible in edit mode', pb.Entry.Visible);
     AssertTrue('Mode change callback triggered', g_TestPathBarModeChanged);
-    AssertEquals('New mode in callback', Ord(pbmEdit), g_TestPathBarNewMode);
+    AssertEquals('New mode in callback', Ord(ftpbmEdit), g_TestPathBarNewMode);
     AssertEquals('Edit mode PathBar pseudo-class is :focus', ':focus', pb.GetStatePseudoClass());
     AssertTrue('Edit mode IsFocusedForDrawing is true', pb.IsFocusedForDrawing());
 
@@ -2914,17 +3022,17 @@ begin
     // 6. Inline editing and CommitEdit
     pb.Entry.Text := '/var/log/syslog';
     pb.CommitEdit();
-    AssertEquals('Mode returned to pbmBreadcrumbs', Ord(pbmBreadcrumbs), Ord(pb.Mode));
+    AssertEquals('Mode returned to ftpbmBreadcrumbs', Ord(ftpbmBreadcrumbs), Ord(pb.Mode));
     AssertFalse('Entry hidden again', pb.Entry.Visible);
     AssertEquals('Path updated to committed text', '/var/log/syslog', pb.Path);
     AssertTrue('OnNavigate called on commit', g_TestPathBarNavigated);
     AssertEquals('Navigated path', '/var/log/syslog', g_TestPathBarNavPath);
 
     // 7. CancelEdit
-    pb.Mode := pbmEdit;
+    pb.Mode := ftpbmEdit;
     pb.Entry.Text := '/tmp/unsaved';
     pb.CancelEdit();
-    AssertEquals('Mode returned to pbmBreadcrumbs after cancel', Ord(pbmBreadcrumbs), Ord(pb.Mode));
+    AssertEquals('Mode returned to ftpbmBreadcrumbs after cancel', Ord(ftpbmBreadcrumbs), Ord(pb.Mode));
     AssertEquals('Path preserved unchanged on cancel', '/var/log/syslog', pb.Path);
     AssertEquals('Entry text reverted to path', '/var/log/syslog', pb.Entry.Text);
 
@@ -2940,10 +3048,10 @@ begin
     AssertEquals('RootDisplayName updated', 'Filesystem', pb.RootDisplayName);
 
     // 10. Mouse click on empty space switches to edit mode
-    pb.Mode := pbmBreadcrumbs;
+    pb.Mode := ftpbmBreadcrumbs;
     // MouseDown at empty space (e.g. x = 380, y = 20 is past segments)
     pb.MouseDown(350, 20, 1);
-    AssertEquals('Clicking empty area switches to edit mode', Ord(pbmEdit), Ord(pb.Mode));
+    AssertEquals('Clicking empty area switches to edit mode', Ord(ftpbmEdit), Ord(pb.Mode));
     AssertTrue('Entry visible after empty space click', pb.Entry.Visible);
 
     // 11. Tab Auto-Completion
@@ -3013,7 +3121,7 @@ begin
 
     // 1. Initial State & Defaults
     AssertEquals('Initial URL', 'https://github.com/floria/floria-toolkit', ue.Url);
-    AssertEquals('Security state is ussSecure', Ord(ussSecure), Ord(ue.SecurityState));
+    AssertEquals('Security state is ftussSecure', Ord(ftussSecure), Ord(ue.SecurityState));
     AssertFalse('Default not bookmarked', ue.Bookmarked);
     AssertTrue('ShowSecurityChip default True', ue.ShowSecurityChip);
     AssertTrue('ShowBookmarkButton default True', ue.ShowBookmarkButton);
@@ -3077,13 +3185,13 @@ begin
 
     // 8. Protocol parsing and security states
     ue.Url := 'http://insecure.site';
-    AssertEquals('Insecure protocol detected', Ord(ussInsecure), Ord(ue.SecurityState));
+    AssertEquals('Insecure protocol detected', Ord(ftussInsecure), Ord(ue.SecurityState));
 
     ue.Url := 'file:///home/afumi/test.txt';
-    AssertEquals('File protocol detected', Ord(ussFile), Ord(ue.SecurityState));
+    AssertEquals('File protocol detected', Ord(ftussFile), Ord(ue.SecurityState));
 
     ue.Url := 'floria://settings';
-    AssertEquals('Internal protocol detected', Ord(ussInternal), Ord(ue.SecurityState));
+    AssertEquals('Internal protocol detected', Ord(ftussInternal), Ord(ue.SecurityState));
 
     // 9. Bookmark toggling
     ue.Bookmarked := True;
@@ -3394,7 +3502,7 @@ var
 begin
   iv := TFtIconView.Create(nil);
   try
-    AssertEquals('ScrollBarMode defaults to vertical only', Ord(ftSbModeVerticalOnly), Ord(iv.ScrollBarMode));
+    AssertEquals('ScrollBarMode defaults to vertical only', Ord(ftsbmVerticalOnly), Ord(iv.ScrollBarMode));
     iv.SetBounds(0, 0, 400, 300);
     AssertFalse('Horizontal scrollbar not visible initially', Assigned(iv.HScrollBar) and iv.HScrollBar.Visible);
 
@@ -3406,10 +3514,10 @@ begin
 
     AssertEquals('Item count is 5', 5, iv.ItemCount);
     AssertFalse('Horizontal scrollbar not visible with items', Assigned(iv.HScrollBar) and iv.HScrollBar.Visible);
-    AssertEquals('Item 0 caption', 'File1.txt', iv.Items[0].Caption);
-    AssertEquals('Item 3 caption', 'Folder1', iv.Items[3].Caption);
+    AssertEquals('Item 0 caption', 'File1.txt', iv.Items[0].Text);
+    AssertEquals('Item 3 caption', 'Folder1', iv.Items[3].Text);
 
-    // Default zoom is izlNormal: ItemWidth=96, SpacingX=8, PaddingX=8
+    // Default zoom is ftizNormal: ItemWidth=96, SpacingX=8, PaddingX=8
     // Width=400, availW = 400 - 16 = 384
     // Columns = (384 + 8) / (96 + 8) = 392 / 104 = 3
     AssertEquals('Columns computed as 3', 3, iv.Columns);
@@ -3442,14 +3550,14 @@ begin
     AssertEquals('Item 0 subtext is set', '1.2 MB', iv.Items[0].SubText);
 
     // Zoom level change
-    iv.ZoomLevel := izlSmall;
+    iv.ZoomLevel := ftizSmall;
     AssertEquals('Icon size for small is 32', 32, iv.IconSize);
     AssertEquals('Item width for small is 80', 80.0, iv.ItemWidth);
 
     // Delete item
     iv.DeleteItem(0);
     AssertEquals('Item count after delete is 4', 4, iv.ItemCount);
-    AssertEquals('New item 0 is File2.png', 'File2.png', iv.Items[0].Caption);
+    AssertEquals('New item 0 is File2.png', 'File2.png', iv.Items[0].Text);
 
     // Clear
     iv.Clear();
@@ -3802,7 +3910,7 @@ begin
     btn.Y := 20;
     btn.Width := 120;
     btn.Height := 36;
-    btn.Caption := 'GPU Button';
+    btn.Text := 'GPU Button';
     btn.Visible := True;
 
     // Full Repaint test
@@ -4019,7 +4127,7 @@ var
   buf: Pointer;
   canvas: TFtCanvas;
   btn: TFtButton;
-  txt: TFtText;
+  txt: TFtLabel;
   sw: TFtSwitch;
 begin
   GetMem(buf, 200 * 200 * 4);
@@ -4040,13 +4148,13 @@ begin
         btn.Y := 100;
         btn.Width := 80;
         btn.Height := 30;
-        btn.Caption := 'PolyButton';
+        btn.Text := 'PolyButton';
         btn.Draw(canvas);
       finally
         btn.Free();
       end;
 
-      txt := TFtText.Create(nil, 'PolyText');
+      txt := TFtLabel.Create(nil, 'PolyText');
       try
         txt.X := 10;
         txt.Y := 140;
@@ -4105,7 +4213,7 @@ end;
 procedure TFtCanvasAndShapingTest.TestTextWidgetBiDiCaretAndSelection();
 var
   entry: TFtEntry;
-  txt: TFtText;
+  txt: TFtLabel;
 begin
   entry := TFtEntry.Create(nil);
   try
@@ -4130,14 +4238,14 @@ begin
     entry.Free();
   end;
 
-  txt := TFtText.Create(nil, 'مرحبا بالعالم');
+  txt := TFtLabel.Create(nil, 'مرحبا بالعالم');
   try
     txt.X := 10;
     txt.Y := 10;
     txt.Width := 200;
     txt.Height := 30;
     txt.Selectable := True;
-    AssertTrue('TFtText CharCount > 0', txt.CharCount() > 0);
+    AssertTrue('TFtLabel CharCount > 0', txt.CharCount() > 0);
     txt.SelectAll();
     AssertEquals('Selected text matches', 'مرحبا بالعالم', txt.SelectedText);
   finally
@@ -4755,15 +4863,15 @@ begin
 
     b1 := TFtButton.Create(vbox);
     b1.SetBounds(0, 0, 180, 30);
-    b1.Caption := 'Button 1';
+    b1.Text := 'Button 1';
 
     b2 := TFtButton.Create(vbox);
     b2.SetBounds(0, 0, 180, 30);
-    b2.Caption := 'Button 2';
+    b2.Text := 'Button 2';
 
     b3 := TFtButton.Create(vbox);
     b3.SetBounds(0, 0, 180, 30);
-    b3.Caption := 'Button 3';
+    b3.Text := 'Button 3';
 
     sp := TFtSpacer.Create(vbox);
 
@@ -4872,13 +4980,13 @@ var
 begin
   dlg := TFtMessageDialog.Create('Security Notice', 'Enable 2FA?',
     'Two-factor authentication adds an extra layer of protection.',
-    fmdQuestion, fmbYesNo);
+    ftmdQuestion, ftmbYesNo);
   try
     AssertEquals('Title', 'Security Notice', dlg.Title);
     AssertEquals('Instruction', 'Enable 2FA?', dlg.Instruction);
     AssertEquals('Message', 'Two-factor authentication adds an extra layer of protection.', dlg.Message);
-    AssertEquals('DialogType', Ord(fmdQuestion), Ord(dlg.DialogType));
-    AssertEquals('ButtonsType', Ord(fmbYesNo), Ord(dlg.ButtonsType));
+    AssertEquals('DialogType', Ord(ftmdQuestion), Ord(dlg.DialogType));
+    AssertEquals('ButtonsType', Ord(ftmbYesNo), Ord(dlg.ButtonsType));
     AssertEquals('DefaultResult', mrYes, dlg.DefaultResult);
     AssertEquals('CancelResult', mrNo, dlg.CancelResult);
     AssertEquals('VerificationText initially empty', '', dlg.VerificationText);
@@ -4894,7 +5002,7 @@ var
   dlg: TFtMessageDialog;
 begin
   dlg := TFtMessageDialog.Create('Confirm Delete', 'Delete project?',
-    'This will remove all associated files.', fmdWarning, fmbOkCancel);
+    'This will remove all associated files.', ftmdWarning, ftmbOkCancel);
   try
     dlg.VerificationText := 'Do not ask me again';
     AssertEquals('VerificationText set', 'Do not ask me again', dlg.VerificationText);
@@ -4914,7 +5022,7 @@ var
   dlg: TFtMessageDialog;
 begin
   dlg := TFtMessageDialog.Create('Save Changes', 'Save modifications?',
-    'You have unsaved changes in your document.', fmdQuestion, fmbCustom);
+    'You have unsaved changes in your document.', ftmdQuestion, ftmbCustom);
   try
     dlg.ClearButtons();
     dlg.AddButton('Discard', mrNo, False, True);
@@ -4932,11 +5040,11 @@ var
   dlg: TFtMessageDialog;
 begin
   dlg := TFtMessageDialog.Create('Crash Report', 'An unhandled exception occurred.',
-    'Click details for error diagnostic information.', fmdError, fmbOk);
+    'Click details for error diagnostic information.', ftmdError, ftmbOk);
   try
     dlg.Details := 'EAccessViolation at $00451299 in libft.so' + LineEnding + 'Stack trace: frame 0 -> frame 1';
     AssertTrue('Details not empty', dlg.Details <> '');
-    AssertEquals('DialogType', Ord(fmdError), Ord(dlg.DialogType));
+    AssertEquals('DialogType', Ord(ftmdError), Ord(dlg.DialogType));
   finally
     dlg.Free();
   end;
@@ -4951,7 +5059,7 @@ begin
     AssertEquals('Empty caption preferred width', 26, cb.GetPreferredWidth());
     AssertEquals('Preferred height', 24, cb.GetPreferredHeight());
 
-    cb.Caption := 'Do not show again';
+    cb.Text := 'Do not show again';
     AssertTrue('Caption preferred width > 26', cb.GetPreferredWidth() > 26);
   finally
     cb.Free();
@@ -4970,6 +5078,212 @@ begin
     AssertEquals('Widget Tag mrOk', mrOk, b.Tag);
   finally
     b.Free();
+  end;
+end;
+
+procedure CreateTempFileWithContent(const APath, AContent: string);
+var
+  fs: TFileStream;
+begin
+  fs := TFileStream.Create(APath, fmCreate);
+  try
+    if Length(AContent) > 0 then
+      fs.WriteBuffer(AContent[1], Length(AContent));
+  finally
+    fs.Free();
+  end;
+end;
+
+procedure TFtDialogsTest.TestFileDialogLayoutAndSidebar();
+var
+  tmpDir: string;
+  dlg: TFtOpenFileDialog;
+  compNode, devNode: TFtTreeNode;
+  i: Integer;
+  foundPdf, foundPas, foundPng, foundDir: Boolean;
+begin
+  tmpDir := IncludeTrailingPathDelimiter(GetTempDir()) + 'ft_dlg_test_layout';
+  ForceDirectories(tmpDir);
+  ForceDirectories(tmpDir + '/sub_folder');
+  CreateTempFileWithContent(tmpDir + '/doc.pdf', '%PDF-1.4 test');
+  CreateTempFileWithContent(tmpDir + '/main.pas', 'unit Main; end.');
+  CreateTempFileWithContent(tmpDir + '/photo.png', 'PNGDATA');
+  try
+    dlg := TFtOpenFileDialog.Create();
+    try
+      dlg.Directory := tmpDir;
+      dlg.BuildUI();
+
+      AssertFalse('Sidebar places tree is borderless', dlg.PlacesTree.DrawFrame);
+      AssertFalse('File table is borderless', dlg.FileTable.DrawFrame);
+      AssertFalse('Icon view is borderless', dlg.IconView.DrawFrame);
+      AssertEquals('PathBar root display name matches filesama', 'Filesystem', dlg.PathBar.RootDisplayName);
+
+      AssertEquals('Four table columns', 4, dlg.FileTable.ColumnCount);
+      AssertEquals('Col 0 Name', 'Name', dlg.FileTable.Columns[0].Title);
+      AssertEquals('Col 1 Size', 'Size', dlg.FileTable.Columns[1].Title);
+      AssertEquals('Col 2 Modified', 'Modified', dlg.FileTable.Columns[2].Title);
+      AssertEquals('Col 3 Type', 'Type', dlg.FileTable.Columns[3].Title);
+
+      AssertTrue('Sidebar has Computer and Devices sections', dlg.PlacesTree.Root.ChildCount >= 2);
+      compNode := dlg.PlacesTree.Root.Children[0];
+      devNode := dlg.PlacesTree.Root.Children[dlg.PlacesTree.Root.ChildCount - 1];
+      AssertEquals('First section Computer', 'Computer', compNode.Text);
+      AssertTrue('Computer is header', compNode.IsHeader);
+      AssertEquals('Last section Devices', 'Devices', devNode.Text);
+      AssertTrue('Devices is header', devNode.IsHeader);
+
+      AssertEquals('Four entries listed (1 dir + 3 files)', 4, dlg.FileTable.RowCount);
+      foundDir := False;
+      foundPdf := False;
+      foundPas := False;
+      foundPng := False;
+      for i := 0 to dlg.FileTable.RowCount - 1 do
+      begin
+        if dlg.FileTable.GetCell(i, 0) = 'sub_folder' then
+        begin
+          foundDir := True;
+          AssertEquals('Dir type desc', 'Folder', dlg.FileTable.GetCell(i, 3));
+        end
+        else if dlg.FileTable.GetCell(i, 0) = 'doc.pdf' then
+        begin
+          foundPdf := True;
+          AssertEquals('PDF type desc', 'PDF Document', dlg.FileTable.GetCell(i, 3));
+        end
+        else if dlg.FileTable.GetCell(i, 0) = 'main.pas' then
+        begin
+          foundPas := True;
+          AssertEquals('Pascal type desc', 'Pascal Source', dlg.FileTable.GetCell(i, 3));
+        end
+        else if dlg.FileTable.GetCell(i, 0) = 'photo.png' then
+        begin
+          foundPng := True;
+          AssertEquals('PNG type desc', 'PNG Image', dlg.FileTable.GetCell(i, 3));
+        end;
+        AssertNotNull('Row icon assigned for ' + dlg.FileTable.GetCell(i, 0),
+          TFtTableRow(dlg.FileTable.Rows[i]).GetCellIcon(0));
+      end;
+      AssertTrue('Found directory', foundDir);
+      AssertTrue('Found PDF', foundPdf);
+      AssertTrue('Found Pascal source', foundPas);
+      AssertTrue('Found PNG image', foundPng);
+    finally
+      dlg.Free();
+    end;
+  finally
+    DeleteFile(tmpDir + '/doc.pdf');
+    DeleteFile(tmpDir + '/main.pas');
+    DeleteFile(tmpDir + '/photo.png');
+    RemoveDir(tmpDir + '/sub_folder');
+    RemoveDir(tmpDir);
+  end;
+end;
+
+procedure TFtDialogsTest.TestFileDialogSortingAndFiltering();
+var
+  tmpDir: string;
+  dlg: TFtOpenFileDialog;
+begin
+  tmpDir := IncludeTrailingPathDelimiter(GetTempDir()) + 'ft_dlg_test_sort';
+  ForceDirectories(tmpDir);
+  ForceDirectories(tmpDir + '/z_folder');
+  CreateTempFileWithContent(tmpDir + '/small.pas', 'a');
+  CreateTempFileWithContent(tmpDir + '/medium.pdf', '1234567890');
+  CreateTempFileWithContent(tmpDir + '/large.txt', StringOfChar('X', 200));
+  try
+    dlg := TFtOpenFileDialog.Create();
+    try
+      dlg.Directory := tmpDir;
+      dlg.Filter := 'PDF Documents (*.pdf)|Pascal Sources (*.pas)';
+      dlg.BuildUI();
+
+      AssertTrue('Filter combo visible when filter set', dlg.FilterCombo.Visible);
+      AssertEquals('All Files appended automatically', 3, dlg.FilterCombo.GetItemCount());
+
+      { Active filter 0: *.pdf + directory }
+      AssertEquals('PDF filter shows dir + 1 pdf', 2, dlg.FileTable.RowCount);
+      AssertEquals('First row stays directory', 'z_folder', dlg.FileTable.GetCell(0, 0));
+      AssertEquals('Second row is pdf', 'medium.pdf', dlg.FileTable.GetCell(1, 0));
+
+      { Switch to filter 1: *.pas }
+      dlg.FilterCombo.SelectedIndex := 1;
+      AssertEquals('PAS filter shows dir + 1 pas', 2, dlg.FileTable.RowCount);
+      AssertEquals('Second row is pas', 'small.pas', dlg.FileTable.GetCell(1, 0));
+
+      { Switch to All Files (*.*) }
+      dlg.FilterCombo.SelectedIndex := 2;
+      AssertEquals('All files shows dir + 3 files', 4, dlg.FileTable.RowCount);
+
+      { Sort by Size column ascending (folders remain first) }
+      dlg.FileTable.OnColumnClick(dlg.FileTable, 1);
+      AssertEquals('Folder remains first', 'z_folder', dlg.FileTable.GetCell(0, 0));
+      AssertEquals('Smallest file first', 'small.pas', dlg.FileTable.GetCell(1, 0));
+      AssertEquals('Medium file second', 'medium.pdf', dlg.FileTable.GetCell(2, 0));
+      AssertEquals('Largest file third', 'large.txt', dlg.FileTable.GetCell(3, 0));
+
+      { Toggle Size column descending }
+      dlg.FileTable.OnColumnClick(dlg.FileTable, 1);
+      AssertEquals('Folder still first on descending', 'z_folder', dlg.FileTable.GetCell(0, 0));
+      AssertEquals('Largest file first descending', 'large.txt', dlg.FileTable.GetCell(1, 0));
+
+      { Search entry filters filenames }
+      dlg.SearchEntry.Text := 'medium';
+      AssertEquals('Search narrows to matching file', 1, dlg.FileTable.RowCount);
+      AssertEquals('Matching file shown', 'medium.pdf', dlg.FileTable.GetCell(0, 0));
+    finally
+      dlg.Free();
+    end;
+  finally
+    DeleteFile(tmpDir + '/small.pas');
+    DeleteFile(tmpDir + '/medium.pdf');
+    DeleteFile(tmpDir + '/large.txt');
+    RemoveDir(tmpDir + '/z_folder');
+    RemoveDir(tmpDir);
+  end;
+end;
+
+procedure TFtDialogsTest.TestFileDialogShortcutsAndViewSwitch();
+var
+  tmpDir, subDir: string;
+  dlg: TFtOpenFileDialog;
+begin
+  tmpDir := IncludeTrailingPathDelimiter(GetTempDir()) + 'ft_dlg_test_nav';
+  subDir := tmpDir + '/nested';
+  ForceDirectories(subDir);
+  try
+    dlg := TFtOpenFileDialog.Create();
+    try
+      dlg.Directory := tmpDir;
+      dlg.BuildUI();
+
+      { View switching }
+      dlg.ViewMode := ftdvmGrid;
+      AssertTrue('Grid view visible', dlg.IconView.Visible);
+      AssertFalse('Table hidden in grid view', dlg.FileTable.Visible);
+
+      dlg.ViewMode := ftdvmList;
+      AssertTrue('Table visible in list view', dlg.FileTable.Visible);
+      AssertFalse('IconView hidden in list view', dlg.IconView.Visible);
+
+      { Navigate to nested folder }
+      dlg.NavigateTo(subDir);
+      AssertEquals('Navigated to subDir', subDir, dlg.Directory);
+
+      { When typing inside EntryName, Backspace must NOT navigate back }
+      dlg.EntryName.SetFocus();
+      dlg.Window.OnWindowKey(Pointer(dlg.Window), $FF08, 1, Pointer(dlg));
+      AssertEquals('Backspace in EntryName stays in subDir', subDir, dlg.Directory);
+
+      { When focus is on FileTable (not an entry), Backspace goes back }
+      dlg.FileTable.SetFocus();
+      dlg.Window.OnWindowKey(Pointer(dlg.Window), $FF08, 1, Pointer(dlg));
+      AssertEquals('Backspace in FileTable returns to tmpDir', tmpDir, dlg.Directory);
+    finally
+      dlg.Free();
+    end;
+  finally
+    RemoveDir(subDir);
+    RemoveDir(tmpDir);
   end;
 end;
 
@@ -5118,11 +5432,11 @@ procedure TFtCreativeFoundationsTest.TestRulerTickingAndUnits();
 var
   rH, rV: TFtRuler;
 begin
-  rH := TFtRuler.Create(nil, ftroHorizontal);
-  rV := TFtRuler.Create(nil, ftroVertical);
+  rH := TFtRuler.Create(nil, ftoHorizontal);
+  rV := TFtRuler.Create(nil, ftoVertical);
   try
-    AssertEquals('Horizontal ruler orientation', Ord(ftroHorizontal), Ord(rH.Orientation));
-    AssertEquals('Vertical ruler orientation', Ord(ftroVertical), Ord(rV.Orientation));
+    AssertEquals('Horizontal ruler orientation', Ord(ftoHorizontal), Ord(rH.Orientation));
+    AssertEquals('Vertical ruler orientation', Ord(ftoVertical), Ord(rV.Orientation));
 
     rH.SetOriginAndScale(150.0, 2.0);
     AssertEquals('Ruler Origin', Round(150.0 * 100), Round(rH.Origin * 100));
@@ -5131,8 +5445,8 @@ begin
     rH.PointerPos := 240.0;
     AssertEquals('Ruler PointerPos', Round(240.0 * 100), Round(rH.PointerPos * 100));
 
-    rH.UnitKind := fruInches;
-    AssertEquals('Ruler UnitInches', Ord(fruInches), Ord(rH.UnitKind));
+    rH.UnitKind := ftruInches;
+    AssertEquals('Ruler UnitInches', Ord(ftruInches), Ord(rH.UnitKind));
   finally
     rH.Free();
     rV.Free();
@@ -5174,7 +5488,7 @@ var
   x, y: Integer;
   pix: PBgraPixel;
 begin
-  rV := TFtRuler.Create(nil, ftroVertical);
+  rV := TFtRuler.Create(nil, ftoVertical);
   img := TFloriaImage.Create(20, 200, fpfBGRA32);
   cv := TFtCanvasAgg.Create(img);
   try

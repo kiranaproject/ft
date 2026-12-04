@@ -15,26 +15,26 @@ uses
   Ft.Window, Ft.Theme, Ft.Icons;
 
 type
-  TFtMessageDialogType = (
-    fmdCustom = 0,
-    fmdInformation = 1,
-    fmdWarning = 2,
-    fmdError = 3,
-    fmdQuestion = 4,
-    fmdSuccess = 5
+  TFtMessageDialogSeverity = (
+    ftmdCustom = 0,
+    ftmdInfo = 1,
+    ftmdWarning = 2,
+    ftmdError = 3,
+    ftmdQuestion = 4,
+    ftmdSuccess = 5
   );
 
   TFtMessageDialogButtons = (
-    fmbOk = 0,
-    fmbOkCancel = 1,
-    fmbYesNo = 2,
-    fmbYesNoCancel = 3,
-    fmbRetryCancel = 4,
-    fmbCustom = 5
+    ftmbOk = 0,
+    ftmbOkCancel = 1,
+    ftmbYesNo = 2,
+    ftmbYesNoCancel = 3,
+    ftmbRetryCancel = 4,
+    ftmbCustom = 5
   );
 
   TFtCustomDialogButton = record
-    Caption: string;
+    Text: string;
     ModalResult: Integer;
     IsDefault: Boolean;
     IsDestructive: Boolean;
@@ -44,7 +44,7 @@ type
   TFtMessageDialog = class
   private
     FWindow:               TFtWindow;
-    FDialogType:           TFtMessageDialogType;
+    FDialogType:           TFtMessageDialogSeverity;
     FButtonsType:          TFtMessageDialogButtons;
     FTitle:                string;
     FInstruction:          string;
@@ -81,8 +81,8 @@ type
     class procedure CbWindowKey(AWindow: Pointer; AKeySym: Cardinal; AIsDown: Integer; AUserData: Pointer); cdecl; static;
   public
     constructor Create(const ATitle, AInstruction, AMessage: string;
-      ADialogType: TFtMessageDialogType = fmdInformation;
-      AButtons: TFtMessageDialogButtons = fmbOk);
+      ADialogType: TFtMessageDialogSeverity = ftmdInfo;
+      AButtons: TFtMessageDialogButtons = ftmbOk);
     destructor Destroy(); override;
 
     procedure AddButton(const ACaption: string; AModalResult: Integer;
@@ -98,7 +98,7 @@ type
     property VerificationText: string read FVerificationText write FVerificationText;
     property VerificationChecked: Boolean read FVerificationChecked write FVerificationChecked;
     property CustomIconSvg: string read FCustomIconSvg write FCustomIconSvg;
-    property DialogType: TFtMessageDialogType read FDialogType write FDialogType;
+    property DialogType: TFtMessageDialogSeverity read FDialogType write FDialogType;
     property ButtonsType: TFtMessageDialogButtons read FButtonsType write FButtonsType;
     property DefaultResult: Integer read FDefaultResult write FDefaultResult;
     property CancelResult: Integer read FCancelResult write FCancelResult;
@@ -112,8 +112,8 @@ type
   );
 
   TFtDialogViewMode = (
-    dvmList = 0,
-    dvmGrid = 1
+    ftdvmList = 0,
+    ftdvmGrid = 1
   );
 
   { TFtFileDialog — main file picker window }
@@ -138,28 +138,32 @@ type
     FBtnBack:      TFtButton;
     FBtnForward:   TFtButton;
     FBtnUp:        TFtButton;
+    FBtnHome:      TFtButton;
     FPathBar:      TFtPathBar;
-    FBtnSearch:    TFtButton;
-    FSearchEntry:  TFtEntry;
-    FSearchFilter: string;
     FBtnNewFolder: TFtButton;
     FBtnHidden:    TFtButton;
-    FBtnViewList:  TFtButton;
-    FBtnViewGrid:  TFtButton;
+    FBtnViewMode:  TFtButton;
+    FSearchEntry:  TFtEntry;
+    FSearchFilter: string;
 
     { Content area }
     FSplitter:    TFtSplitter;
     FPlacesTree:  TFtTreeView;
     FFileTable:   TFtTable;
     FIconView:    TFtIconView;
+    FSortCol:     Integer;
+    FSortDesc:    Boolean;
 
     { Bottom bar }
-    FLabelName:   TFtLabel;
-    FEntryName:   TFtEntry;
-    FLabelType:   TFtLabel;
-    FCmbFilter:   TFtComboBox;
-    FBtnAction:   TFtButton;
-    FBtnCancel:   TFtButton;
+    FLabelName:      TFtLabel;
+    FEntryName:      TFtEntry;
+    FLabelType:      TFtLabel;
+    FCmbFilter:      TFtComboBox;
+    FFilterPatterns: TStringList;
+    FActiveFilterIdx: Integer;
+    FStatusLabel:    TFtLabel;
+    FBtnAction:      TFtButton;
+    FBtnCancel:      TFtButton;
 
     { History }
     FHistory:   TStringList;
@@ -169,16 +173,7 @@ type
     FPendingNavigate: string;
 
     { Cached icon bitmaps }
-    FIconFolder:      TFloriaImage;
-    FIconFile:        TFloriaImage;
-    FIconImage:       TFloriaImage;
-    FIconCode:        TFloriaImage;
-    FIconArchive:     TFloriaImage;
-    FIconFolderGrid:  TFloriaImage;
-    FIconFileGrid:    TFloriaImage;
-    FIconImageGrid:   TFloriaImage;
-    FIconCodeGrid:    TFloriaImage;
-    FIconArchiveGrid: TFloriaImage;
+    FIconCache:       TStringList;
     FIconHome:        TFloriaImage;
     FIconDesktop:     TFloriaImage;
     FIconDocuments:   TFloriaImage;
@@ -192,18 +187,19 @@ type
 
     procedure InitIcons();
     procedure FreeIcons();
-    function GetFileIcon(const AExt: string; AGrid: Boolean = False): TFloriaImage;
-    function GetFileIconName(const AExt: string): string;
+    function GetCachedIcon(const AIconName: string; ASize: Integer): TFloriaImage;
+    procedure ParseFilters();
+    function MatchesActiveFilter(const AFileName: string): Boolean;
+    procedure UpdateSortIndicators();
 
-    procedure BuildUI();
     procedure PopulatePlaces();
     procedure RefreshList();
-    procedure NavigateTo(const APath: string);
-    procedure GoBack();
     procedure GoForward();
     procedure GoUp();
+    procedure CreateNewFolder();
     procedure CommitSelection();
     procedure SetViewMode(AMode: TFtDialogViewMode);
+    procedure UpdateViewModeButton();
     procedure ToggleSearch();
     procedure UpdateNavButtons();
     procedure UpdateToolbarIcons();
@@ -215,12 +211,12 @@ type
     class procedure CbBtnBack(Sender: Pointer; UserData: Pointer); cdecl; static;
     class procedure CbBtnForward(Sender: Pointer; UserData: Pointer); cdecl; static;
     class procedure CbBtnUp(Sender: Pointer; UserData: Pointer); cdecl; static;
-    class procedure CbBtnSearch(Sender: Pointer; UserData: Pointer); cdecl; static;
+    class procedure CbBtnHome(Sender: Pointer; UserData: Pointer); cdecl; static;
     class procedure CbSearchChange(Sender: Pointer; Text: PChar; UserData: Pointer); cdecl; static;
     class procedure CbBtnNewFolder(Sender: Pointer; UserData: Pointer); cdecl; static;
     class procedure CbBtnHidden(Sender: Pointer; Toggled: cint32; UserData: Pointer); cdecl; static;
-    class procedure CbBtnViewList(Sender: Pointer; UserData: Pointer); cdecl; static;
-    class procedure CbBtnViewGrid(Sender: Pointer; UserData: Pointer); cdecl; static;
+    class procedure CbBtnViewMode(Sender: Pointer; UserData: Pointer); cdecl; static;
+    class procedure CbFilterChange(Sender: Pointer; SelectedIndex: cint32; Text: PChar; UserData: Pointer); cdecl; static;
     class procedure CbPathBarNavigate(Sender: Pointer; const APath: PChar; UserData: Pointer); cdecl; static;
     class procedure CbPlaceSelect(Sender: Pointer; Node: Pointer; UserData: Pointer); cdecl; static;
     class procedure CbFileSelect(Sender: Pointer; RowIndex: Integer; UserData: Pointer); cdecl; static;
@@ -236,6 +232,10 @@ type
     constructor Create(ADialogType: TFtDialogType);
     destructor Destroy(); override;
 
+    procedure BuildUI();
+    procedure NavigateTo(const APath: string);
+    procedure GoBack();
+    procedure GoHome();
     function Execute(): Boolean;
 
     property DialogType:      TFtDialogType read FDialogType write FDialogType;
@@ -245,6 +245,14 @@ type
     property ShowHiddenFiles: Boolean read FShowHiddenFiles write FShowHiddenFiles;
     property ViewMode:        TFtDialogViewMode read FViewMode write SetViewMode;
     property SelectedPath:    string read FSelectedPath;
+    property Window:          TFtWindow read FWindow;
+    property PlacesTree:      TFtTreeView read FPlacesTree;
+    property FileTable:       TFtTable read FFileTable;
+    property IconView:        TFtIconView read FIconView;
+    property PathBar:         TFtPathBar read FPathBar;
+    property EntryName:       TFtEntry read FEntryName;
+    property SearchEntry:     TFtEntry read FSearchEntry;
+    property FilterCombo:     TFtComboBox read FCmbFilter;
   end;
 
   { Convenience subclasses }
@@ -284,36 +292,170 @@ implementation
 { ───────────────────────────── Helpers ───────────────────────────────────── }
 
 const
-  DIALOG_W = 860;
-  DIALOG_H = 560;
-  HEADER_H = 52;
-  BOTTOM_H = 52;
-  MARGIN_X = 14;
-  PADDING  = 8;
+  DIALOG_W = 920;
+  DIALOG_H = 580;
+  MARGIN_X = 12;
 
 type
   TFileEntry = record
-    Name:    string;
-    IsDir:   Boolean;
-    Size:    Int64;
-    ModTime: TDateTime;
+    Name:     string;
+    IsDir:    Boolean;
+    Size:     Int64;
+    ModTime:  TDateTime;
+    TypeDesc: string;
+    IconName: string;
   end;
 
 function FormatFileSize(ABytes: Int64): string;
+const
+  KB = 1024;
+  MB = 1024 * KB;
+  GB = 1024 * MB;
 begin
-  if ABytes < 1024 then
-    Result := IntToStr(ABytes) + ' B'
-  else if ABytes < 1024 * 1024 then
-    Result := FormatFloat('0.#', ABytes / 1024.0) + ' KB'
-  else if ABytes < 1024 * 1024 * 1024 then
-    Result := FormatFloat('0.#', ABytes / (1024.0 * 1024.0)) + ' MB'
+  if ABytes < 0 then
+    Result := '--'
+  else if ABytes < KB then
+    Result := Format('%d B', [ABytes])
+  else if ABytes < MB then
+    Result := Format('%.1f KB', [ABytes / KB])
+  else if ABytes < GB then
+    Result := Format('%.1f MB', [ABytes / MB])
   else
-    Result := FormatFloat('0.##', ABytes / (1024.0 * 1024.0 * 1024.0)) + ' GB';
+    Result := Format('%.2f GB', [ABytes / GB]);
 end;
 
 function FormatFileTime(ADate: TDateTime): string;
 begin
   Result := FormatDateTime('yyyy-mm-dd hh:nn', ADate);
+end;
+
+procedure ResolveFileTypeMeta(const AFileName: string; AIsDir: Boolean;
+  out AIconName, ATypeDesc: string);
+var
+  ext: string;
+begin
+  if AIsDir then
+  begin
+    AIconName := 'folder';
+    ATypeDesc := 'Folder';
+    Exit;
+  end;
+
+  ext := LowerCase(ExtractFileExt(AFileName));
+  if (ext <> '') and (ext[1] = '.') then
+    Delete(ext, 1, 1);
+
+  if (ext = 'png') or (ext = 'jpg') or (ext = 'jpeg') or (ext = 'bmp') or
+     (ext = 'svg') or (ext = 'gif') or (ext = 'webp') or (ext = 'ico') or
+     (ext = 'tiff') or (ext = 'tif') or (ext = 'avif') or (ext = 'heic') then
+  begin
+    AIconName := 'file-image';
+    if ext = 'png' then ATypeDesc := 'PNG Image'
+    else if (ext = 'jpg') or (ext = 'jpeg') then ATypeDesc := 'JPEG Image'
+    else if ext = 'svg' then ATypeDesc := 'SVG Vector Image'
+    else if ext = 'webp' then ATypeDesc := 'WebP Image'
+    else if ext = 'gif' then ATypeDesc := 'GIF Image'
+    else ATypeDesc := 'Image File';
+  end
+  else if ext = 'pdf' then
+  begin
+    AIconName := 'file-pdf';
+    ATypeDesc := 'PDF Document';
+  end
+  else if (ext = 'txt') or (ext = 'md') or (ext = 'markdown') or (ext = 'rst') or
+          (ext = 'log') or (ext = 'nfo') or (ext = 'tex') then
+  begin
+    AIconName := 'file-text';
+    if (ext = 'md') or (ext = 'markdown') then ATypeDesc := 'Markdown Document'
+    else ATypeDesc := 'Plain Text';
+  end
+  else if (ext = 'doc') or (ext = 'docx') or (ext = 'odt') or (ext = 'rtf') or (ext = 'pages') then
+  begin
+    AIconName := 'file-document';
+    ATypeDesc := 'Word Document';
+  end
+  else if (ext = 'xls') or (ext = 'xlsx') or (ext = 'ods') or (ext = 'csv') or (ext = 'tsv') then
+  begin
+    AIconName := 'file-spreadsheet';
+    ATypeDesc := 'Spreadsheet';
+  end
+  else if (ext = 'ppt') or (ext = 'pptx') or (ext = 'odp') or (ext = 'key') then
+  begin
+    AIconName := 'file-presentation';
+    ATypeDesc := 'Presentation';
+  end
+  else if (ext = 'pas') or (ext = 'pp') or (ext = 'inc') or (ext = 'lpr') or
+          (ext = 'c') or (ext = 'h') or (ext = 'cpp') or (ext = 'hpp') or
+          (ext = 'rs') or (ext = 'go') or (ext = 'py') or (ext = 'java') or
+          (ext = 'js') or (ext = 'ts') or (ext = 'tsx') or (ext = 'jsx') or
+          (ext = 'html') or (ext = 'htm') or (ext = 'css') or (ext = 'xml') or
+          (ext = 'json') or (ext = 'yaml') or (ext = 'yml') or (ext = 'toml') or
+          (ext = 'sql') or (ext = 'ftml') or (ext = 'lua') or (ext = 'rb') then
+  begin
+    AIconName := 'file-code';
+    if (ext = 'pas') or (ext = 'pp') or (ext = 'inc') then ATypeDesc := 'Pascal Source'
+    else if (ext = 'c') or (ext = 'h') then ATypeDesc := 'C Source'
+    else if (ext = 'cpp') or (ext = 'hpp') then ATypeDesc := 'C++ Source'
+    else if ext = 'py' then ATypeDesc := 'Python Script'
+    else if ext = 'ftml' then ATypeDesc := 'Floria Markup'
+    else if ext = 'json' then ATypeDesc := 'JSON Document'
+    else if (ext = 'html') or (ext = 'htm') then ATypeDesc := 'HTML Document'
+    else if ext = 'css' then ATypeDesc := 'CSS Stylesheet'
+    else if ext = 'xml' then ATypeDesc := 'XML Document'
+    else ATypeDesc := 'Source Code';
+  end
+  else if (ext = 'mp3') or (ext = 'wav') or (ext = 'flac') or (ext = 'ogg') or
+          (ext = 'm4a') or (ext = 'aac') or (ext = 'opus') then
+  begin
+    AIconName := 'file-audio';
+    ATypeDesc := 'Audio Track';
+  end
+  else if (ext = 'mp4') or (ext = 'mkv') or (ext = 'avi') or (ext = 'mov') or
+          (ext = 'wmv') or (ext = 'flv') or (ext = 'webm') or (ext = 'm4v') then
+  begin
+    AIconName := 'file-video';
+    ATypeDesc := 'Video Clip';
+  end
+  else if (ext = 'zip') or (ext = 'tar') or (ext = 'gz') or (ext = 'bz2') or
+          (ext = 'xz') or (ext = '7z') or (ext = 'rar') or (ext = 'zst') or (ext = 'tgz') then
+  begin
+    AIconName := 'file-archive';
+    ATypeDesc := 'Archive';
+  end
+  else if (ext = 'deb') or (ext = 'rpm') or (ext = 'apk') or (ext = 'flatpak') or
+          (ext = 'snap') or (ext = 'pkg') or (ext = 'msi') then
+  begin
+    AIconName := 'file-package';
+    ATypeDesc := 'Software Package';
+  end
+  else if (ext = 'sh') or (ext = 'bash') or (ext = 'zsh') then
+  begin
+    AIconName := 'file-executable';
+    ATypeDesc := 'Shell Script';
+  end
+  else if (ext = 'exe') or (ext = 'bin') or (ext = 'elf') or (ext = 'appimage') then
+  begin
+    AIconName := 'file-executable';
+    ATypeDesc := 'Executable Program';
+  end
+  else if (ext = 'ttf') or (ext = 'otf') or (ext = 'woff') or (ext = 'woff2') then
+  begin
+    AIconName := 'file-font';
+    ATypeDesc := 'Font File';
+  end
+  else if (ext = 'iso') or (ext = 'img') or (ext = 'dmg') or (ext = 'qcow2') or (ext = 'vdi') then
+  begin
+    AIconName := 'file-disk-image';
+    ATypeDesc := 'Disk Image';
+  end
+  else
+  begin
+    AIconName := 'file';
+    if ext = 'so' then
+      ATypeDesc := 'Shared Library'
+    else
+      ATypeDesc := 'File';
+  end;
 end;
 
 { ───────────────────────────── SVG Icons ────────────────────────────────── }
@@ -343,27 +485,6 @@ begin
   Result := FtGetIconSvg('hidden', ADark);
 end;
 
-const
-  SVG_NAV_BACK        = FT_ICON_NAV_BACK;
-  SVG_NAV_FORWARD     = FT_ICON_NAV_FORWARD;
-  SVG_NAV_UP          = FT_ICON_NAV_UP;
-  SVG_NEW_FOLDER      = FT_ICON_NEW_FOLDER;
-  SVG_HIDDEN          = FT_ICON_HIDDEN;
-
-  SVG_FOLDER          = FT_ICON_FOLDER;
-  SVG_FILE            = FT_ICON_FILE;
-  SVG_FILE_IMAGE      = FT_ICON_FILE_IMAGE;
-  SVG_FILE_CODE       = FT_ICON_FILE_CODE;
-  SVG_FILE_ARCHIVE    = FT_ICON_FILE_ARCHIVE;
-
-  SVG_PLACE_HOME      = FT_ICON_OUTLINE_HOME;
-  SVG_PLACE_DESKTOP   = FT_ICON_OUTLINE_DESKTOP;
-  SVG_PLACE_DOCS      = FT_ICON_OUTLINE_DOCUMENTS;
-  SVG_PLACE_DOWNLOADS = FT_ICON_OUTLINE_DOWNLOADS;
-  SVG_PLACE_PICTURES  = FT_ICON_OUTLINE_PICTURES;
-  SVG_PLACE_MUSIC     = FT_ICON_OUTLINE_MUSIC;
-  SVG_PLACE_DRIVE     = FT_ICON_OUTLINE_DRIVE;
-
 function SvgToImage(const ASvg: string; AW, AH: Integer): TFloriaImage;
 var
   doc: TSVGDocument;
@@ -385,11 +506,6 @@ begin
   end;
 end;
 
-{ Sort comparison helpers for the file table }
-var
-  GTableSortCol: Integer = 0;
-  GTableSortDesc: Boolean = False;
-
 { ─────────────────────── TFtFileDialog ─────────────────────────────────── }
 
 procedure TFtFileDialog.InitIcons();
@@ -397,16 +513,12 @@ var
   isDark: Boolean;
 begin
   isDark := FtGetDarkMode();
-  FIconFolder      := FtGetIconBitmap('folder', 16, 16);
-  FIconFile        := FtGetIconBitmap('file', 16, 16);
-  FIconImage       := FtGetIconBitmap('file-image', 16, 16);
-  FIconCode        := FtGetIconBitmap('file-code', 16, 16);
-  FIconArchive     := FtGetIconBitmap('file-archive', 16, 16);
-  FIconFolderGrid  := FtGetIconBitmap('folder', 48, 48);
-  FIconFileGrid    := FtGetIconBitmap('file', 48, 48);
-  FIconImageGrid   := FtGetIconBitmap('file-image', 48, 48);
-  FIconCodeGrid    := FtGetIconBitmap('file-code', 48, 48);
-  FIconArchiveGrid := FtGetIconBitmap('file-archive', 48, 48);
+  if FIconCache = nil then
+  begin
+    FIconCache := TStringList.Create();
+    FIconCache.Sorted := True;
+    FIconCache.Duplicates := dupIgnore;
+  end;
   FIconHome        := FtGetIconBitmap('outline-home', 16, 16, isDark);
   FIconDesktop     := FtGetIconBitmap('outline-desktop', 16, 16, isDark);
   FIconDocuments   := FtGetIconBitmap('outline-documents', 16, 16, isDark);
@@ -420,17 +532,16 @@ begin
 end;
 
 procedure TFtFileDialog.FreeIcons();
+var
+  i: Integer;
 begin
-  if Assigned(FIconFolder) then FreeAndNil(FIconFolder);
-  if Assigned(FIconFile) then FreeAndNil(FIconFile);
-  if Assigned(FIconImage) then FreeAndNil(FIconImage);
-  if Assigned(FIconCode) then FreeAndNil(FIconCode);
-  if Assigned(FIconArchive) then FreeAndNil(FIconArchive);
-  if Assigned(FIconFolderGrid) then FreeAndNil(FIconFolderGrid);
-  if Assigned(FIconFileGrid) then FreeAndNil(FIconFileGrid);
-  if Assigned(FIconImageGrid) then FreeAndNil(FIconImageGrid);
-  if Assigned(FIconCodeGrid) then FreeAndNil(FIconCodeGrid);
-  if Assigned(FIconArchiveGrid) then FreeAndNil(FIconArchiveGrid);
+  if Assigned(FIconCache) then
+  begin
+    for i := 0 to FIconCache.Count - 1 do
+      if Assigned(FIconCache.Objects[i]) then
+        TFloriaImage(FIconCache.Objects[i]).Free();
+    FreeAndNil(FIconCache);
+  end;
   if Assigned(FIconHome) then FreeAndNil(FIconHome);
   if Assigned(FIconDesktop) then FreeAndNil(FIconDesktop);
   if Assigned(FIconDocuments) then FreeAndNil(FIconDocuments);
@@ -443,45 +554,185 @@ begin
   if Assigned(FIconBookmark) then FreeAndNil(FIconBookmark);
 end;
 
-function TFtFileDialog.GetFileIconName(const AExt: string): string;
+function TFtFileDialog.GetCachedIcon(const AIconName: string; ASize: Integer): TFloriaImage;
+var
+  key: string;
+  idx: Integer;
+  bmp: TFloriaImage;
 begin
-  if (AExt = 'png') or (AExt = 'jpg') or (AExt = 'jpeg') or (AExt = 'bmp') or
-     (AExt = 'svg') or (AExt = 'gif') or (AExt = 'webp') or (AExt = 'ico') then
-    Result := 'file-image'
-  else if (AExt = 'pas') or (AExt = 'pp') or (AExt = 'c') or (AExt = 'h') or
-          (AExt = 'cpp') or (AExt = 'py') or (AExt = 'sh') or (AExt = 'bash') or
-          (AExt = 'json') or (AExt = 'xml') or (AExt = 'html') or (AExt = 'css') or
-          (AExt = 'md') or (AExt = 'js') or (AExt = 'ts') or (AExt = 'sql') then
-    Result := 'file-code'
-  else if (AExt = 'zip') or (AExt = 'tar') or (AExt = 'gz') or (AExt = 'xz') or
-          (AExt = '7z') or (AExt = 'bz2') or (AExt = 'rar') then
-    Result := 'file-archive'
-  else
-    Result := 'file';
+  if FIconCache = nil then
+  begin
+    FIconCache := TStringList.Create();
+    FIconCache.Sorted := True;
+    FIconCache.Duplicates := dupIgnore;
+  end;
+
+  key := Format('%s@%d', [AIconName, ASize]);
+  idx := FIconCache.IndexOf(key);
+  if idx >= 0 then
+    Exit(TFloriaImage(FIconCache.Objects[idx]));
+
+  bmp := FtGetIconBitmap(AIconName, ASize, ASize, FtGetDarkMode());
+  if bmp = nil then
+    bmp := FtGetIconBitmap('file', ASize, ASize, FtGetDarkMode());
+
+  FIconCache.AddObject(key, bmp);
+  Result := bmp;
 end;
 
-function TFtFileDialog.GetFileIcon(const AExt: string; AGrid: Boolean = False): TFloriaImage;
+procedure TFtFileDialog.ParseFilters();
+var
+  raw, seg, pat, labelPart: string;
+  parts: TStringList;
+  i, openP, closeP: Integer;
+  hasAllFiles: Boolean;
 begin
-  if (AExt = 'png') or (AExt = 'jpg') or (AExt = 'jpeg') or (AExt = 'bmp') or
-     (AExt = 'svg') or (AExt = 'gif') or (AExt = 'webp') or (AExt = 'ico') then
-  begin
-    if AGrid then Result := FIconImageGrid else Result := FIconImage;
-  end
-  else if (AExt = 'pas') or (AExt = 'pp') or (AExt = 'c') or (AExt = 'h') or
-          (AExt = 'cpp') or (AExt = 'py') or (AExt = 'sh') or (AExt = 'bash') or
-          (AExt = 'json') or (AExt = 'xml') or (AExt = 'html') or (AExt = 'css') or
-          (AExt = 'md') or (AExt = 'js') or (AExt = 'ts') or (AExt = 'sql') then
-  begin
-    if AGrid then Result := FIconCodeGrid else Result := FIconCode;
-  end
-  else if (AExt = 'zip') or (AExt = 'tar') or (AExt = 'gz') or (AExt = 'xz') or
-          (AExt = '7z') or (AExt = 'bz2') or (AExt = 'rar') then
-  begin
-    if AGrid then Result := FIconArchiveGrid else Result := FIconArchive;
-  end
+  if not Assigned(FFilterPatterns) then
+    FFilterPatterns := TStringList.Create()
   else
+    FFilterPatterns.Clear();
+
+  if Assigned(FCmbFilter) then
+    FCmbFilter.Clear();
+
+  raw := Trim(FFilter);
+  if raw = '' then
   begin
-    if AGrid then Result := FIconFileGrid else Result := FIconFile;
+    FActiveFilterIdx := 0;
+    if Assigned(FCmbFilter) then
+    begin
+      FCmbFilter.AddItem('All Files (*.*)');
+      FFilterPatterns.Add('*.*');
+    end;
+    Exit;
+  end;
+
+  hasAllFiles := False;
+  parts := TStringList.Create();
+  try
+    parts.Delimiter := '|';
+    parts.StrictDelimiter := True;
+    parts.DelimitedText := raw;
+
+    for i := 0 to parts.Count - 1 do
+    begin
+      seg := Trim(parts[i]);
+      if seg = '' then Continue;
+      openP := LastDelimiter('(', seg);
+      closeP := LastDelimiter(')', seg);
+      if (openP > 0) and (closeP > openP) then
+        pat := Trim(Copy(seg, openP + 1, closeP - openP - 1))
+      else if Pos('*', seg) > 0 then
+        pat := seg
+      else
+        pat := '*.*';
+
+      labelPart := seg;
+      if (pat = '*.*') or (pat = '*') then
+        hasAllFiles := True;
+      if Assigned(FCmbFilter) then
+        FCmbFilter.AddItem(labelPart);
+      FFilterPatterns.Add(pat);
+    end;
+  finally
+    parts.Free();
+  end;
+
+  if FFilterPatterns.Count = 0 then
+  begin
+    if Assigned(FCmbFilter) then
+      FCmbFilter.AddItem('All Files (*.*)');
+    FFilterPatterns.Add('*.*');
+  end
+  else if not hasAllFiles then
+  begin
+    if Assigned(FCmbFilter) then
+      FCmbFilter.AddItem('All Files (*.*)');
+    FFilterPatterns.Add('*.*');
+  end;
+
+  FActiveFilterIdx := 0;
+  if Assigned(FCmbFilter) and (FCmbFilter.GetItemCount() > 0) then
+    FCmbFilter.SelectedIndex := 0;
+end;
+
+function TFtFileDialog.MatchesActiveFilter(const AFileName: string): Boolean;
+var
+  patStr, tok, lowerName, extPattern: string;
+  i, sepPos: Integer;
+begin
+  Result := True;
+  if not Assigned(FFilterPatterns) or (FActiveFilterIdx < 0) or
+     (FActiveFilterIdx >= FFilterPatterns.Count) then
+    Exit;
+
+  patStr := Trim(FFilterPatterns[FActiveFilterIdx]);
+  if (patStr = '') or (patStr = '*.*') or (patStr = '*') then
+    Exit;
+
+  lowerName := LowerCase(AFileName);
+  Result := False;
+
+  { Patterns can be separated by ';' or spaces, e.g. '*.png;*.jpg' or '*.png *.jpg' }
+  patStr := StringReplace(patStr, ';', ' ', [rfReplaceAll]);
+  patStr := StringReplace(patStr, ',', ' ', [rfReplaceAll]);
+  while patStr <> '' do
+  begin
+    sepPos := Pos(' ', patStr);
+    if sepPos > 0 then
+    begin
+      tok := Trim(Copy(patStr, 1, sepPos - 1));
+      patStr := Trim(Copy(patStr, sepPos + 1, MaxInt));
+    end
+    else
+    begin
+      tok := Trim(patStr);
+      patStr := '';
+    end;
+
+    if (tok = '') then Continue;
+    if (tok = '*.*') or (tok = '*') then
+      Exit(True);
+
+    tok := LowerCase(tok);
+    if Pos('*.', tok) = 1 then
+    begin
+      extPattern := Copy(tok, 2, MaxInt); { '.ext' }
+      if (Length(lowerName) >= Length(extPattern)) and
+         (Copy(lowerName, Length(lowerName) - Length(extPattern) + 1, Length(extPattern)) = extPattern) then
+        Exit(True);
+    end
+    else if Copy(tok, 1, 1) = '*' then
+    begin
+      extPattern := Copy(tok, 2, MaxInt);
+      if Pos(extPattern, lowerName) > 0 then
+        Exit(True);
+    end
+    else if lowerName = tok then
+      Exit(True);
+  end;
+
+  { Suppress unused warning if needed }
+  i := 0;
+  if i <> 0 then Result := False;
+end;
+
+procedure TFtFileDialog.UpdateSortIndicators();
+var
+  i: Integer;
+begin
+  if not Assigned(FFileTable) then Exit;
+  for i := 0 to FFileTable.ColumnCount - 1 do
+  begin
+    if i = FSortCol then
+    begin
+      if FSortDesc then
+        FFileTable.Columns[i].SortOrder := ftsoDescending
+      else
+        FFileTable.Columns[i].SortOrder := ftsoAscending;
+    end
+    else
+      FFileTable.Columns[i].SortOrder := ftsoNone;
   end;
 end;
 
@@ -496,16 +747,23 @@ begin
   FFilter := '';
   FDefaultName := '';
   FShowHiddenFiles := False;
-  FViewMode := dvmList;
+  FViewMode := ftdvmList;
+  FSortCol := 0;
+  FSortDesc := False;
   FHistory := TStringList.Create();
   FHistoryPos := -1;
   FPendingNavigate := '';
+  FFilterPatterns := nil;
+  FActiveFilterIdx := 0;
+  FIconCache := nil;
   InitIcons();
 end;
 
 destructor TFtFileDialog.Destroy();
 begin
   FreeIcons();
+  if Assigned(FFilterPatterns) then
+    FreeAndNil(FFilterPatterns);
   FHistory.Free();
   if Assigned(FWindow) then
     FreeAndNil(FWindow);
@@ -517,31 +775,34 @@ var
   title: string;
   actionCaption: string;
   splitterX: Integer;
+  isDark: Boolean;
 begin
+  if Assigned(FWindow) then Exit;
   case FDialogType of
     fdtOpenFile:     begin title := 'Open File';     actionCaption := 'Open';   end;
     fdtSaveFile:     begin title := 'Save File';     actionCaption := 'Save';   end;
     fdtSelectFolder: begin title := 'Select Folder'; actionCaption := 'Select'; end;
   end;
 
+  isDark := FtGetDarkMode();
   FWindow := FtCreateWindow(DIALOG_W, DIALOG_H, title, ftwtDialog);
   FWindow.SetWindowType(ftwtDialog);
   FWindow.OnResize := @OnWindowResize;
   FWindow.OnWindowKey := @CbWindowKey;
   FWindow.WindowUserData := Self;
 
-  { ── Splitter between Sidebar and Right Content ── }
-  splitterX := 180;
+  { ── Splitter between Sidebar and Right Content (matching filesama proportions) ── }
+  splitterX := 190;
   FSplitter := TFtSplitter.Create(FWindow);
-  FSplitter.Orientation := soHorizontal;
+  FSplitter.Orientation := ftoHorizontal;
   FSplitter.SplitterPos := splitterX;
   FSplitter.SplitterSize := 4.0;
-  FSplitter.MinPane1Size := 130;
-  FSplitter.MinPane2Size := 380;
+  FSplitter.MinPane1Size := 140;
+  FSplitter.MinPane2Size := 420;
   FSplitter.OnPositionChange := @HandleSplitterChange;
   FSplitter.UserData := Self;
 
-  { ── Places Sidebar (Borderless, smooth left, full height like macOS) ── }
+  { ── Places Sidebar (borderless full height with Computer / Devices headers) ── }
   FPlacesTree := TFtTreeView.Create(FWindow);
   FPlacesTree.DrawFrame := False;
   FPlacesTree.PaddingX := 12;
@@ -555,125 +816,163 @@ begin
   FRightVBox := TFtVBox.Create(FWindow);
   FRightVBox.Gap := 8.0;
 
-  { ── Row 1: Navigation & Actions toolbar ── }
+  { ── Row 1: Navigation & Actions toolbar (matching filesama toolbar) ── }
   FNavHBox := TFtHBox.Create(FRightVBox);
-  FNavHBox.Height := 30;
+  FNavHBox.Height := 34;
   FNavHBox.FlexGrow := 0.0;
   FNavHBox.Gap := 4.0;
   FNavHBox.AlignItems := ftaiCenter;
 
   FBtnBack := TFtButton.Create(FNavHBox);
   FBtnBack.SetBounds(0, 0, 30, 30);
-  FBtnBack.Caption := '';
-  FBtnBack.Hint := 'Go Back';
+  FBtnBack.PreferredWidth := 30;
+  FBtnBack.PreferredHeight := 30;
+  FBtnBack.Text := '';
+  FBtnBack.Hint := 'Back (Alt+Left, Backspace)';
   FBtnBack.IconPosition := ftbipOnly;
   FBtnBack.IconWidth := 16;
   FBtnBack.IconHeight := 16;
-  FBtnBack.LoadIconFromSVG(GetNavBackSvg(FtGetDarkMode()));
+  FBtnBack.LoadIconFromSVG(GetNavBackSvg(isDark));
   FBtnBack.OnClick := @CbBtnBack;
   FBtnBack.UserData := Self;
 
   FBtnForward := TFtButton.Create(FNavHBox);
   FBtnForward.SetBounds(0, 0, 30, 30);
-  FBtnForward.Caption := '';
-  FBtnForward.Hint := 'Go Forward';
+  FBtnForward.PreferredWidth := 30;
+  FBtnForward.PreferredHeight := 30;
+  FBtnForward.Text := '';
+  FBtnForward.Hint := 'Forward (Alt+Right)';
   FBtnForward.IconPosition := ftbipOnly;
   FBtnForward.IconWidth := 16;
   FBtnForward.IconHeight := 16;
-  FBtnForward.LoadIconFromSVG(GetNavForwardSvg(FtGetDarkMode()));
+  FBtnForward.LoadIconFromSVG(GetNavForwardSvg(isDark));
   FBtnForward.OnClick := @CbBtnForward;
   FBtnForward.UserData := Self;
 
   FBtnUp := TFtButton.Create(FNavHBox);
   FBtnUp.SetBounds(0, 0, 30, 30);
-  FBtnUp.Caption := '';
-  FBtnUp.Hint := 'Go Up';
+  FBtnUp.PreferredWidth := 30;
+  FBtnUp.PreferredHeight := 30;
+  FBtnUp.Text := '';
+  FBtnUp.Hint := 'Parent Directory (Alt+Up)';
   FBtnUp.IconPosition := ftbipOnly;
   FBtnUp.IconWidth := 16;
   FBtnUp.IconHeight := 16;
-  FBtnUp.LoadIconFromSVG(GetNavUpSvg(FtGetDarkMode()));
+  FBtnUp.LoadIconFromSVG(GetNavUpSvg(isDark));
   FBtnUp.OnClick := @CbBtnUp;
   FBtnUp.UserData := Self;
 
+  FBtnHome := TFtButton.Create(FNavHBox);
+  FBtnHome.SetBounds(0, 0, 30, 30);
+  FBtnHome.PreferredWidth := 30;
+  FBtnHome.PreferredHeight := 30;
+  FBtnHome.Text := '';
+  FBtnHome.Hint := 'Home (Alt+Home)';
+  FBtnHome.IconPosition := ftbipOnly;
+  FBtnHome.IconWidth := 16;
+  FBtnHome.IconHeight := 16;
+  FBtnHome.LoadIconFromSVG(FtGetIconSvg('outline-home', isDark));
+  FBtnHome.OnClick := @CbBtnHome;
+  FBtnHome.UserData := Self;
+
   FPathBar := TFtPathBar.Create(FNavHBox, FCurrentDir);
   FPathBar.Height := 30;
+  FPathBar.PreferredHeight := 30;
   FPathBar.FlexGrow := 1.0;
+  FPathBar.RootDisplayName := 'Filesystem';
   FPathBar.OnNavigate := @CbPathBarNavigate;
   FPathBar.UserData := Self;
 
   FBtnNewFolder := TFtButton.Create(FNavHBox);
   FBtnNewFolder.SetBounds(0, 0, 30, 30);
-  FBtnNewFolder.Caption := '';
-  FBtnNewFolder.Hint := 'New Folder';
+  FBtnNewFolder.PreferredWidth := 30;
+  FBtnNewFolder.PreferredHeight := 30;
+  FBtnNewFolder.Text := '';
+  FBtnNewFolder.Hint := 'New Folder (Ctrl+Shift+N)';
   FBtnNewFolder.IconPosition := ftbipOnly;
   FBtnNewFolder.IconWidth := 16;
   FBtnNewFolder.IconHeight := 16;
-  FBtnNewFolder.LoadIconFromSVG(GetNewFolderSvg(FtGetDarkMode()));
+  FBtnNewFolder.LoadIconFromSVG(GetNewFolderSvg(isDark));
   FBtnNewFolder.OnClick := @CbBtnNewFolder;
   FBtnNewFolder.UserData := Self;
 
   FBtnHidden := TFtButton.Create(FNavHBox);
   FBtnHidden.SetBounds(0, 0, 30, 30);
-  FBtnHidden.Caption := '';
-  FBtnHidden.Hint := 'Show Hidden Files';
+  FBtnHidden.PreferredWidth := 30;
+  FBtnHidden.PreferredHeight := 30;
+  FBtnHidden.Text := '';
+  FBtnHidden.Hint := 'Show Hidden Files (Ctrl+H)';
   FBtnHidden.CanToggle := True;
   FBtnHidden.Toggled := FShowHiddenFiles;
   FBtnHidden.IconPosition := ftbipOnly;
   FBtnHidden.IconWidth := 16;
   FBtnHidden.IconHeight := 16;
-  FBtnHidden.LoadIconFromSVG(GetHiddenSvg(FtGetDarkMode()));
+  FBtnHidden.LoadIconFromSVG(GetHiddenSvg(isDark));
   FBtnHidden.OnToggle := @CbBtnHidden;
   FBtnHidden.UserData := Self;
 
-  { View mode switcher: [ List | Grid ] }
-  FBtnViewList := TFtButton.Create(FNavHBox);
-  FBtnViewList.SetBounds(0, 0, 30, 30);
-  FBtnViewList.Caption := '';
-  FBtnViewList.Hint := 'List View';
-  FBtnViewList.CanToggle := True;
-  FBtnViewList.Toggled := (FViewMode = dvmList);
-  FBtnViewList.IconPosition := ftbipOnly;
-  FBtnViewList.IconWidth := 16;
-  FBtnViewList.IconHeight := 16;
-  FBtnViewList.LoadIconFromSVG(FtGetIconSvg('view-list', FtGetDarkMode()));
-  FBtnViewList.OnClick := @CbBtnViewList;
-  FBtnViewList.UserData := Self;
-
-  FBtnViewGrid := TFtButton.Create(FNavHBox);
-  FBtnViewGrid.SetBounds(0, 0, 30, 30);
-  FBtnViewGrid.Caption := '';
-  FBtnViewGrid.Hint := 'Grid View';
-  FBtnViewGrid.CanToggle := True;
-  FBtnViewGrid.Toggled := (FViewMode = dvmGrid);
-  FBtnViewGrid.IconPosition := ftbipOnly;
-  FBtnViewGrid.IconWidth := 16;
-  FBtnViewGrid.IconHeight := 16;
-  FBtnViewGrid.LoadIconFromSVG(FtGetIconSvg('view-grid', FtGetDarkMode()));
-  FBtnViewGrid.OnClick := @CbBtnViewGrid;
-  FBtnViewGrid.UserData := Self;
-
-  { Search / Filter button & expandable search entry }
-  FBtnSearch := TFtButton.Create(FNavHBox);
-  FBtnSearch.SetBounds(0, 0, 30, 30);
-  FBtnSearch.Caption := '';
-  FBtnSearch.Hint := 'Search / Filter (Ctrl+F)';
-  FBtnSearch.CanToggle := True;
-  FBtnSearch.IconPosition := ftbipOnly;
-  FBtnSearch.IconWidth := 16;
-  FBtnSearch.IconHeight := 16;
-  FBtnSearch.LoadIconFromSVG(FtGetIconSvg('search', FtGetDarkMode()));
-  FBtnSearch.OnClick := @CbBtnSearch;
-  FBtnSearch.UserData := Self;
+  { Single view mode toggle button matching filesama }
+  FBtnViewMode := TFtButton.Create(FNavHBox);
+  FBtnViewMode.SetBounds(0, 0, 30, 30);
+  FBtnViewMode.PreferredWidth := 30;
+  FBtnViewMode.PreferredHeight := 30;
+  FBtnViewMode.Text := '';
+  FBtnViewMode.IconPosition := ftbipOnly;
+  FBtnViewMode.IconWidth := 16;
+  FBtnViewMode.IconHeight := 16;
+  FBtnViewMode.OnClick := @CbBtnViewMode;
+  FBtnViewMode.UserData := Self;
+  UpdateViewModeButton();
 
   FSearchEntry := TFtEntry.Create(FNavHBox);
-  FSearchEntry.Height := 28;
-  FSearchEntry.PreferredWidth := 140;
-  FSearchEntry.Visible := False;
+  FSearchEntry.SetBounds(0, 0, 150, 30);
+  FSearchEntry.Height := 30;
+  FSearchEntry.PreferredWidth := 150;
+  FSearchEntry.PreferredHeight := 30;
+  FSearchEntry.FlexGrow := 0.0;
   FSearchEntry.Placeholder := 'Filter...';
+  FSearchEntry.Hint := 'Filter files (Ctrl+F)';
   FSearchEntry.OnChange := @CbSearchChange;
   FSearchEntry.UserData := Self;
 
-  { ── Row 2: File Name input on top of file list ── }
+  { ── Row 2: Borderless File Table (List View) ── }
+  FFileTable := TFtTable.Create(FRightVBox);
+  FFileTable.FlexGrow := 1.0;
+  FFileTable.Visible := (FViewMode = ftdvmList);
+  FFileTable.DrawFrame := False;
+  FFileTable.HeaderHeight := 28;
+  FFileTable.RowHeight := 26;
+  FFileTable.AllowColumnResize := True;
+  FFileTable.ZebraStriping := True;
+  FFileTable.ShowGridLines := False;
+  FFileTable.OnSelectCb := @CbFileSelect;
+  FFileTable.UserData := Self;
+  FFileTable.OnColumnClick := @HandleColumnClick;
+  FFileTable.OnActivate := @HandleFileDoubleClick;
+
+  { Columns matching filesama: Name, Size, Modified, Type }
+  FFileTable.AddColumn('Name', 310, fttaLeft);
+  FFileTable.AddColumn('Size', 85, fttaRight);
+  FFileTable.AddColumn('Modified', 152, fttaLeft);
+  FFileTable.AddColumn('Type', 135, fttaLeft);
+  FFileTable.Columns[0].MinWidth := 140;
+  FFileTable.Columns[1].MinWidth := 70;
+  FFileTable.Columns[2].MinWidth := 120;
+  FFileTable.Columns[3].MinWidth := 80;
+  UpdateSortIndicators();
+
+  { ── Row 2b: Borderless Icon / Grid View ── }
+  FIconView := TFtIconView.Create(FRightVBox);
+  FIconView.FlexGrow := 1.0;
+  FIconView.Visible := (FViewMode = ftdvmGrid);
+  FIconView.DrawFrame := False;
+  FIconView.ZoomLevel := ftizNormal;
+  FIconView.OnSelectCb := @CbIconSelect;
+  FIconView.OnActivateCb := @CbIconActivate;
+  FIconView.UserData := Self;
+  FIconView.OnActivateUserData := Self;
+
+  { ── Row 3: File Name / Save As input bar beneath file view ── }
   FNameHBox := TFtHBox.Create(FRightVBox);
   FNameHBox.Height := 30;
   FNameHBox.FlexGrow := 0.0;
@@ -686,71 +985,63 @@ begin
     fdtSelectFolder: FLabelName.Text := 'Folder:';
     else             FLabelName.Text := 'File name:';
   end;
-  FLabelName.SetBounds(0, 0, 76, 24);
+  FLabelName.SetBounds(0, 0, 74, 24);
   FLabelName.FlexGrow := 0.0;
 
   FEntryName := TFtEntry.Create(FNameHBox, FDefaultName);
+  if (FDialogType = fdtSelectFolder) and (FDefaultName = '') then
+    FEntryName.Text := FCurrentDir;
   FEntryName.Height := 30;
   FEntryName.FlexGrow := 1.0;
   FEntryName.OnSubmit := @CbEntrySubmit;
   FEntryName.UserData := Self;
 
-  { ── Row 3: File Table ── }
-  FFileTable := TFtTable.Create(FRightVBox);
-  FFileTable.FlexGrow := 1.0;
-  FFileTable.Visible := (FViewMode = dvmList);
-  FFileTable.ZebraStriping := True;
-  FFileTable.ShowGridLines := False;
-  FFileTable.OnSelectRowCb := @CbFileSelect;
-  FFileTable.UserData := Self;
-  FFileTable.OnColumnClick := @HandleColumnClick;
-  FFileTable.OnRowDoubleClick := @HandleFileDoubleClick;
-
-  { Add columns: Name, Size, Modified, Type }
-  FFileTable.AddColumn('Name', 300, taLeft);
-  FFileTable.AddColumn('Size', 80, taRight);
-  FFileTable.AddColumn('Modified', 130, taLeft);
-  FFileTable.AddColumn('Type', 80, taLeft);
-
-  { ── Row 3b: Icon / Grid View ── }
-  FIconView := TFtIconView.Create(FRightVBox);
-  FIconView.FlexGrow := 1.0;
-  FIconView.Visible := (FViewMode = dvmGrid);
-  FIconView.ZoomLevel := izlNormal;
-  FIconView.OnSelectItemCb := @CbIconSelect;
-  FIconView.OnItemActivateCb := @CbIconActivate;
-  FIconView.UserData := Self;
-  FIconView.OnItemActivateUserData := Self;
-
-  { ── Row 4: Bottom bar ── }
+  { ── Row 4: Bottom bar (Filter / Item Summary + Cancel / Primary Action) ── }
   FBottomHBox := TFtHBox.Create(FRightVBox);
   FBottomHBox.Height := 32;
   FBottomHBox.FlexGrow := 0.0;
   FBottomHBox.Gap := 8.0;
   FBottomHBox.AlignItems := ftaiCenter;
 
-  { Filter row }
   FLabelType := TFtLabel.Create(FBottomHBox);
-  FLabelType.Text := 'Files of type:';
-  FLabelType.SetBounds(0, 0, 76, 24);
-  FLabelType.Visible := False;
+  FLabelType.Text := 'Filter:';
+  FLabelType.SetBounds(0, 0, 44, 24);
+  FLabelType.Visible := (Trim(FFilter) <> '');
 
   FCmbFilter := TFtComboBox.Create(FBottomHBox);
-  FCmbFilter.SetBounds(0, 0, 160, 30);
-  FCmbFilter.Visible := False;
-  FCmbFilter.AddItem('All Files (*.*)');
+  FCmbFilter.SetBounds(0, 0, 210, 30);
+  FCmbFilter.PreferredWidth := 210;
+  FCmbFilter.PreferredHeight := 30;
+  FCmbFilter.Visible := (Trim(FFilter) <> '');
+  FCmbFilter.OnChange := @CbFilterChange;
+  FCmbFilter.UserData := Self;
+  ParseFilters();
+
+  FStatusLabel := TFtLabel.Create(FBottomHBox);
+  FStatusLabel.Text := '';
+  FStatusLabel.SetBounds(0, 0, 240, 20);
+  FStatusLabel.Visible := (Trim(FFilter) = '');
+  if isDark then
+    FStatusLabel.InlineStyle := 'color: #94a3b8; font-size: 11px;'
+  else
+    FStatusLabel.InlineStyle := 'color: #64748b; font-size: 11px;';
 
   TFtSpacer.Create(FBottomHBox).FlexGrow := 1.0;
 
   FBtnCancel := TFtButton.Create(FBottomHBox);
-  FBtnCancel.Caption := 'Cancel';
-  FBtnCancel.SetBounds(0, 0, 80, 30);
+  FBtnCancel.Text := 'Cancel';
+  FBtnCancel.SetBounds(0, 0, 84, 30);
+  FBtnCancel.PreferredWidth := 84;
+  FBtnCancel.PreferredHeight := 30;
   FBtnCancel.OnClick := @CbBtnCancel;
   FBtnCancel.UserData := Self;
 
   FBtnAction := TFtButton.Create(FBottomHBox);
-  FBtnAction.Caption := actionCaption;
-  FBtnAction.SetBounds(0, 0, 84, 30);
+  FBtnAction.Text := actionCaption;
+  FBtnAction.SetBounds(0, 0, 90, 30);
+  FBtnAction.PreferredWidth := 90;
+  FBtnAction.PreferredHeight := 30;
+  FBtnAction.InlineStyle := 'background-color: #2563eb; color: #ffffff; border-color: #1d4ed8; font-weight: bold;';
   FBtnAction.OnClick := @CbBtnAction;
   FBtnAction.UserData := Self;
 
@@ -774,8 +1065,8 @@ end;
 procedure TFtFileDialog.PopulatePlaces();
 var
   homeDir, bkmkFile, line, uri, bLabel, bPath, sub, dev, mnt, hexStr: string;
-  node: TFtTreeNode;
-  i, spacePos, codeVal: Integer;
+  compNode, devNode, node: TFtTreeNode;
+  i, spacePos, codeVal, devCount: Integer;
   tf: TextFile;
   seenMounts: TStringList;
 
@@ -793,13 +1084,14 @@ var
       FreeAllNodeData(ANode.Children[j]);
   end;
 
-  procedure AddPlace(const ALabel, APath: string; AIcon: TFloriaImage);
+  procedure AddPlace(AParent: TFtTreeNode; const ALabel, APath: string; AIcon: TFloriaImage);
   var
     pathBuf: PChar;
   begin
     if (APath <> homeDir) and (APath <> '/') and not DirectoryExists(APath) then
       Exit;
-    node := FPlacesTree.AddNode(ALabel);
+    node := FPlacesTree.AddNode(ALabel, AParent);
+    node.Expanded := True;
     node.Icon := AIcon;
     GetMem(pathBuf, Length(APath) + 1);
     Move(Pointer(APath)^, pathBuf^, Length(APath));
@@ -861,15 +1153,20 @@ begin
   if homeDir = '' then
     homeDir := '/';
 
-  { Places }
-  AddPlace('Home',      homeDir, FIconHome);
-  AddPlace('Desktop',   homeDir + '/Desktop', FIconDesktop);
-  AddPlace('Documents', homeDir + '/Documents', FIconDocuments);
-  AddPlace('Downloads', homeDir + '/Downloads', FIconDownloads);
-  AddPlace('Pictures',  homeDir + '/Pictures', FIconPictures);
-  AddPlace('Music',     homeDir + '/Music', FIconMusic);
-  AddPlace('Videos',    homeDir + '/Videos', FIconVideos);
-  AddPlace('Trash',     homeDir + '/.local/share/Trash/files', FIconTrash);
+  { Section 1: Computer (matching filesama sidebar) }
+  compNode := FPlacesTree.AddNode('Computer');
+  compNode.IsHeader := True;
+  compNode.Expanded := True;
+
+  AddPlace(compNode, 'Home',      homeDir, FIconHome);
+  AddPlace(compNode, 'Desktop',   homeDir + '/Desktop', FIconDesktop);
+  AddPlace(compNode, 'Documents', homeDir + '/Documents', FIconDocuments);
+  AddPlace(compNode, 'Downloads', homeDir + '/Downloads', FIconDownloads);
+  AddPlace(compNode, 'Pictures',  homeDir + '/Pictures', FIconPictures);
+  AddPlace(compNode, 'Music',     homeDir + '/Music', FIconMusic);
+  AddPlace(compNode, 'Videos',    homeDir + '/Videos', FIconVideos);
+  AddPlace(compNode, 'Root',      '/', FIconDrive);
+  AddPlace(compNode, 'Trash',     homeDir + '/.local/share/Trash/files', FIconTrash);
 
   { Bookmarks from ~/.config/gtk-3.0/bookmarks }
   bkmkFile := homeDir + '/.config/gtk-3.0/bookmarks';
@@ -912,15 +1209,18 @@ begin
              (bPath <> homeDir + '/Music') and
              (bPath <> homeDir + '/Videos') and
              DirectoryExists(bPath) then
-            AddPlace(bLabel, bPath, FIconBookmark);
+            AddPlace(compNode, bLabel, bPath, FIconBookmark);
         end;
       end;
       CloseFile(tf);
     end;
   end;
 
-  { Devices / Mounts }
-  AddPlace('File System', '/', FIconDrive);
+  { Section 2: Devices / Mounts }
+  devNode := FPlacesTree.AddNode('Devices');
+  devNode.IsHeader := True;
+  devNode.Expanded := True;
+  devCount := 0;
 
   seenMounts := TStringList.Create();
   try
@@ -955,7 +1255,8 @@ begin
               seenMounts.Add(mnt);
               bLabel := ExtractFileName(mnt);
               if bLabel = '' then bLabel := mnt;
-              AddPlace(bLabel, mnt, FIconDrive);
+              AddPlace(devNode, bLabel, mnt, FIconDrive);
+              Inc(devCount);
             end;
           end;
         end;
@@ -966,6 +1267,9 @@ begin
     seenMounts.Free();
   end;
 
+  if devCount = 0 then
+    AddPlace(devNode, 'File System', '/', FIconDrive);
+
   FPlacesTree.RebuildVisibleNodes();
 end;
 
@@ -974,11 +1278,51 @@ var
   Sr: TSearchRec;
   Dirs, Files: array of TFileEntry;
   DirCount, FileCount, r, i: Integer;
-  ext: string;
   entry: TFileEntry;
   rowIdx: Integer;
+
+  function CompareEntries(const A, B: TFileEntry): Integer;
+  begin
+    case FSortCol of
+      1: begin
+           if A.Size < B.Size then Result := -1
+           else if A.Size > B.Size then Result := 1
+           else Result := CompareText(A.Name, B.Name);
+         end;
+      2: begin
+           if A.ModTime < B.ModTime then Result := -1
+           else if A.ModTime > B.ModTime then Result := 1
+           else Result := CompareText(A.Name, B.Name);
+         end;
+      3: begin
+           Result := CompareText(A.TypeDesc, B.TypeDesc);
+           if Result = 0 then
+             Result := CompareText(A.Name, B.Name);
+         end;
+      else
+        Result := CompareText(A.Name, B.Name);
+    end;
+    if FSortDesc then
+      Result := -Result;
+  end;
+
+  procedure SortEntries(var Arr: array of TFileEntry; Count: Integer);
+  var
+    ii, jj: Integer;
+    tmp: TFileEntry;
+  begin
+    for ii := 0 to Count - 2 do
+      for jj := 0 to Count - 2 - ii do
+        if CompareEntries(Arr[jj], Arr[jj + 1]) > 0 then
+        begin
+          tmp := Arr[jj];
+          Arr[jj] := Arr[jj + 1];
+          Arr[jj + 1] := tmp;
+        end;
+  end;
+
 begin
-  FFileTable.ClearRows();
+  FFileTable.Clear();
   if Assigned(FIconView) then
     FIconView.Clear();
   DirCount := 0;
@@ -987,7 +1331,11 @@ begin
   SetLength(Files, 0);
 
   if not DirectoryExists(FCurrentDir) then
+  begin
+    if Assigned(FStatusLabel) then
+      FStatusLabel.Text := '0 items';
     Exit;
+  end;
 
   if FindFirst(IncludeTrailingPathDelimiter(FCurrentDir) + '*', faAnyFile, Sr) = 0 then
   begin
@@ -1003,6 +1351,11 @@ begin
       entry.IsDir := (Sr.Attr and faDirectory) <> 0;
       entry.Size := Sr.Size;
       entry.ModTime := FileDateToDateTime(Sr.Time);
+
+      if (not entry.IsDir) and (not MatchesActiveFilter(entry.Name)) then
+        Continue;
+
+      ResolveFileTypeMeta(entry.Name, entry.IsDir, entry.IconName, entry.TypeDesc);
 
       if entry.IsDir then
       begin
@@ -1020,37 +1373,20 @@ begin
     FindClose(Sr);
   end;
 
-  { Sort directories alphabetically }
-  for i := 0 to DirCount - 2 do
-    for r := 0 to DirCount - 2 - i do
-      if CompareText(Dirs[r].Name, Dirs[r + 1].Name) > 0 then
-      begin
-        entry := Dirs[r];
-        Dirs[r] := Dirs[r + 1];
-        Dirs[r + 1] := entry;
-      end;
-
-  { Sort files alphabetically }
-  for i := 0 to FileCount - 2 do
-    for r := 0 to FileCount - 2 - i do
-      if CompareText(Files[r].Name, Files[r + 1].Name) > 0 then
-      begin
-        entry := Files[r];
-        Files[r] := Files[r + 1];
-        Files[r + 1] := entry;
-      end;
+  SortEntries(Dirs, DirCount);
+  SortEntries(Files, FileCount);
+  UpdateSortIndicators();
 
   { Insert directories first }
   for i := 0 to DirCount - 1 do
   begin
-    rowIdx := FFileTable.AddRow([Dirs[i].Name, '', FormatFileTime(Dirs[i].ModTime), 'Folder']);
-    { Tag = 1 means directory }
+    rowIdx := FFileTable.AddRow([Dirs[i].Name, '--', FormatFileTime(Dirs[i].ModTime), Dirs[i].TypeDesc]);
     TFtTableRow(FFileTable.Rows[rowIdx]).Tag := 1;
-    FFileTable.SetCellIcon(rowIdx, 0, FIconFolder);
+    FFileTable.SetCellIcon(rowIdx, 0, GetCachedIcon('folder', 16));
 
     if Assigned(FIconView) then
     begin
-      rowIdx := FIconView.AddItem(Dirs[i].Name, FIconFolderGrid, 'folder');
+      rowIdx := FIconView.AddItem(Dirs[i].Name, GetCachedIcon('folder', 48), 'folder');
       FIconView.Items[rowIdx].Tag := 1;
     end;
   end;
@@ -1058,23 +1394,24 @@ begin
   { Insert files }
   for i := 0 to FileCount - 1 do
   begin
-    ext := LowerCase(ExtractFileExt(Files[i].Name));
-    if ext <> '' then
-      Delete(ext, 1, 1); { strip the dot }
     rowIdx := FFileTable.AddRow([Files[i].Name,
       FormatFileSize(Files[i].Size),
       FormatFileTime(Files[i].ModTime),
-      ext]);
+      Files[i].TypeDesc]);
     TFtTableRow(FFileTable.Rows[rowIdx]).Tag := 0;
-    FFileTable.SetCellIcon(rowIdx, 0, GetFileIcon(ext, False));
+    FFileTable.SetCellIcon(rowIdx, 0, GetCachedIcon(Files[i].IconName, 16));
 
     if Assigned(FIconView) then
     begin
-      rowIdx := FIconView.AddItem(Files[i].Name, GetFileIcon(ext, True), GetFileIconName(ext));
+      rowIdx := FIconView.AddItem(Files[i].Name, GetCachedIcon(Files[i].IconName, 48), Files[i].IconName);
       FIconView.Items[rowIdx].Tag := 0;
       FIconView.Items[rowIdx].SubText := FormatFileSize(Files[i].Size);
     end;
   end;
+
+  if Assigned(FStatusLabel) then
+    FStatusLabel.Text := Format('%d items (%d folders, %d files)',
+      [DirCount + FileCount, DirCount, FileCount]);
 
   FFileTable.Invalidate();
   if Assigned(FIconView) then
@@ -1148,27 +1485,74 @@ begin
     NavigateTo(parent);
 end;
 
+procedure TFtFileDialog.GoHome();
+var
+  homeDir: string;
+begin
+  homeDir := GetEnvironmentVariable('HOME');
+  if homeDir = '' then
+    homeDir := '/';
+  NavigateTo(homeDir);
+end;
+
+procedure TFtFileDialog.CreateNewFolder();
+var
+  basePath, candidate: string;
+  suffix: Integer;
+begin
+  basePath := IncludeTrailingPathDelimiter(FCurrentDir) + 'New Folder';
+  candidate := basePath;
+  suffix := 2;
+  while DirectoryExists(candidate) or FileExists(candidate) do
+  begin
+    candidate := basePath + ' (' + IntToStr(suffix) + ')';
+    Inc(suffix);
+  end;
+  try
+    MkDir(candidate);
+    RefreshList();
+  except
+    { Ignore folder creation errors in protected directories }
+  end;
+end;
+
 procedure TFtFileDialog.CommitSelection();
 var
   selIdx: Integer;
-  selName: string;
+  selName, typedName: string;
   fullPath: string;
 begin
   if FDialogType = fdtSelectFolder then
   begin
-    FSelectedPath := FCurrentDir;
+    typedName := Trim(FEntryName.Text);
+    if (typedName <> '') and DirectoryExists(typedName) then
+      FSelectedPath := ExcludeTrailingPathDelimiter(typedName)
+    else
+      FSelectedPath := FCurrentDir;
+    if FSelectedPath = '' then
+      FSelectedPath := '/';
     FWindow.ModalResult := mrOk;
     FWindow.Hide();
     Exit;
   end;
 
-  if (FViewMode = dvmGrid) and Assigned(FIconView) then
+  typedName := Trim(FEntryName.Text);
+  if (FDialogType = fdtSaveFile) and (typedName <> '') then
+  begin
+    fullPath := IncludeTrailingPathDelimiter(FCurrentDir) + typedName;
+    FSelectedPath := fullPath;
+    FWindow.ModalResult := mrOk;
+    FWindow.Hide();
+    Exit;
+  end;
+
+  if (FViewMode = ftdvmGrid) and Assigned(FIconView) then
   begin
     selIdx := FIconView.SelectedIndex;
     if (selIdx >= 0) and (selIdx < FIconView.ItemCount) and
        (FIconView.Items[selIdx].Tag = 0) then
     begin
-      selName := FIconView.Items[selIdx].Caption;
+      selName := FIconView.Items[selIdx].Text;
       fullPath := IncludeTrailingPathDelimiter(FCurrentDir) + selName;
       FEntryName.Text := selName;
       FSelectedPath := fullPath;
@@ -1193,9 +1577,9 @@ begin
     end;
   end;
 
-  if Trim(FEntryName.Text) <> '' then
+  if typedName <> '' then
   begin
-    fullPath := IncludeTrailingPathDelimiter(FCurrentDir) + Trim(FEntryName.Text);
+    fullPath := IncludeTrailingPathDelimiter(FCurrentDir) + typedName;
     FSelectedPath := fullPath;
     FWindow.ModalResult := mrOk;
     FWindow.Hide();
@@ -1213,6 +1597,24 @@ begin
   FBtnUp.Invalidate();
 end;
 
+procedure TFtFileDialog.UpdateViewModeButton();
+var
+  isDark: Boolean;
+begin
+  if not Assigned(FBtnViewMode) then Exit;
+  isDark := FtGetDarkMode();
+  if FViewMode = ftdvmList then
+  begin
+    FBtnViewMode.LoadIconFromSVG(FtGetIconSvg('view-grid', isDark));
+    FBtnViewMode.Hint := 'Grid View (Ctrl+2)';
+  end
+  else
+  begin
+    FBtnViewMode.LoadIconFromSVG(FtGetIconSvg('view-list', isDark));
+    FBtnViewMode.Hint := 'List View (Ctrl+1)';
+  end;
+end;
+
 procedure TFtFileDialog.UpdateToolbarIcons();
 var
   isDark: Boolean;
@@ -1221,16 +1623,27 @@ begin
   if Assigned(FBtnBack) then FBtnBack.LoadIconFromSVG(GetNavBackSvg(isDark));
   if Assigned(FBtnForward) then FBtnForward.LoadIconFromSVG(GetNavForwardSvg(isDark));
   if Assigned(FBtnUp) then FBtnUp.LoadIconFromSVG(GetNavUpSvg(isDark));
+  if Assigned(FBtnHome) then FBtnHome.LoadIconFromSVG(FtGetIconSvg('outline-home', isDark));
   if Assigned(FBtnHidden) then FBtnHidden.LoadIconFromSVG(GetHiddenSvg(isDark));
   if Assigned(FBtnNewFolder) then FBtnNewFolder.LoadIconFromSVG(GetNewFolderSvg(isDark));
-  if Assigned(FBtnViewList) then FBtnViewList.LoadIconFromSVG(FtGetIconSvg('view-list', isDark));
-  if Assigned(FBtnViewGrid) then FBtnViewGrid.LoadIconFromSVG(FtGetIconSvg('view-grid', isDark));
+  UpdateViewModeButton();
 
-  { Refresh outline place icons with new dark mode palette }
+  if Assigned(FStatusLabel) then
+  begin
+    if isDark then
+      FStatusLabel.InlineStyle := 'color: #94a3b8; font-size: 11px;'
+    else
+      FStatusLabel.InlineStyle := 'color: #64748b; font-size: 11px;';
+  end;
+
+  { Refresh cached place and file icons for the active theme }
   FreeIcons();
   InitIcons();
   PopulatePlaces();
+  RefreshList();
   UpdateLayout();
+  if Assigned(FWindow) then
+    FWindow.InvalidateStyle();
 end;
 
 procedure TFtFileDialog.HandleSplitterChange(Sender: TObject; Position: Double);
@@ -1243,8 +1656,6 @@ var
   W, H: Integer;
   sidebarW: Integer;
   contentX, contentW: Integer;
-  tableY, tableH: Integer;
-  bottomBarH: Integer;
   isDark: Boolean;
 begin
   if not Assigned(FWindow) then Exit;
@@ -1253,10 +1664,11 @@ begin
   isDark := FtGetDarkMode();
 
   sidebarW := Round(FSplitter.SplitterPos);
-  if sidebarW < 130 then sidebarW := 130;
-  if sidebarW > W - 380 then sidebarW := W - 380;
+  if sidebarW < 140 then sidebarW := 140;
+  if sidebarW > W - 420 then sidebarW := W - 420;
+  if sidebarW < 140 then sidebarW := 140;
 
-  { 1. Left Sidebar: borderless, expands to top, smooth left }
+  { 1. Left Sidebar: full-height borderless places tree matching filesama }
   FPlacesTree.X := 0;
   FPlacesTree.Y := 0;
   FPlacesTree.Width := sidebarW;
@@ -1279,7 +1691,7 @@ begin
 
   if Assigned(FRightVBox) then
   begin
-    FRightVBox.SetBounds(contentX, 10, contentW, H - 20);
+    FRightVBox.SetBounds(contentX, 8, contentW, H - 18);
     FRightVBox.UpdateLayout();
   end;
 
@@ -1309,19 +1721,14 @@ begin
   TFtFileDialog(UserData).GoUp();
 end;
 
-class procedure TFtFileDialog.CbBtnNewFolder(Sender: Pointer; UserData: Pointer); cdecl;
-var
-  dlg: TFtFileDialog;
-  newDir: string;
+class procedure TFtFileDialog.CbBtnHome(Sender: Pointer; UserData: Pointer); cdecl;
 begin
-  dlg := TFtFileDialog(UserData);
-  newDir := IncludeTrailingPathDelimiter(dlg.FCurrentDir) + 'New Folder';
-  try
-    MkDir(newDir);
-    dlg.RefreshList();
-  except
-    { Silently ignore if creation failed }
-  end;
+  TFtFileDialog(UserData).GoHome();
+end;
+
+class procedure TFtFileDialog.CbBtnNewFolder(Sender: Pointer; UserData: Pointer); cdecl;
+begin
+  TFtFileDialog(UserData).CreateNewFolder();
 end;
 
 class procedure TFtFileDialog.CbBtnHidden(Sender: Pointer; Toggled: cint32;
@@ -1339,14 +1746,11 @@ var
   selIdx: Integer;
 begin
   FViewMode := AMode;
-  if Assigned(FBtnViewList) then
-    FBtnViewList.Toggled := (FViewMode = dvmList);
-  if Assigned(FBtnViewGrid) then
-    FBtnViewGrid.Toggled := (FViewMode = dvmGrid);
+  UpdateViewModeButton();
 
   if Assigned(FFileTable) and Assigned(FIconView) then
   begin
-    if FViewMode = dvmList then
+    if FViewMode = ftdvmList then
     begin
       selIdx := FIconView.SelectedIndex;
       FIconView.Visible := False;
@@ -1371,14 +1775,28 @@ begin
     FWindow.Invalidate();
 end;
 
-class procedure TFtFileDialog.CbBtnViewList(Sender: Pointer; UserData: Pointer); cdecl;
+class procedure TFtFileDialog.CbBtnViewMode(Sender: Pointer; UserData: Pointer); cdecl;
+var
+  dlg: TFtFileDialog;
 begin
-  TFtFileDialog(UserData).SetViewMode(dvmList);
+  dlg := TFtFileDialog(UserData);
+  if dlg.FViewMode = ftdvmList then
+    dlg.SetViewMode(ftdvmGrid)
+  else
+    dlg.SetViewMode(ftdvmList);
 end;
 
-class procedure TFtFileDialog.CbBtnViewGrid(Sender: Pointer; UserData: Pointer); cdecl;
+class procedure TFtFileDialog.CbFilterChange(Sender: Pointer; SelectedIndex: cint32;
+  Text: PChar; UserData: Pointer); cdecl;
+var
+  dlg: TFtFileDialog;
 begin
-  TFtFileDialog(UserData).SetViewMode(dvmGrid);
+  dlg := TFtFileDialog(UserData);
+  if Assigned(dlg) then
+  begin
+    dlg.FActiveFilterIdx := SelectedIndex;
+    dlg.RefreshList();
+  end;
 end;
 
 class procedure TFtFileDialog.CbIconSelect(Sender: Pointer; ItemIndex: Integer;
@@ -1396,12 +1814,12 @@ begin
   begin
     if dlg.FDialogType = fdtSelectFolder then
       dlg.FEntryName.Text :=
-        IncludeTrailingPathDelimiter(dlg.FCurrentDir) + item.Caption;
+        IncludeTrailingPathDelimiter(dlg.FCurrentDir) + item.Text;
   end
   else
   begin
     if dlg.FDialogType <> fdtSelectFolder then
-      dlg.FEntryName.Text := item.Caption;
+      dlg.FEntryName.Text := item.Text;
   end;
 
   dlg.FEntryName.Invalidate();
@@ -1419,7 +1837,7 @@ begin
     Exit;
 
   item := dlg.FIconView.Items[ItemIndex];
-  fullPath := IncludeTrailingPathDelimiter(dlg.FCurrentDir) + item.Caption;
+  fullPath := IncludeTrailingPathDelimiter(dlg.FCurrentDir) + item.Text;
 
   if item.Tag = 1 then
   begin
@@ -1429,7 +1847,7 @@ begin
   begin
     if dlg.FDialogType <> fdtSelectFolder then
     begin
-      dlg.FEntryName.Text := item.Caption;
+      dlg.FEntryName.Text := item.Text;
       dlg.FSelectedPath := fullPath;
       dlg.FWindow.ModalResult := mrOk;
       dlg.FWindow.Hide();
@@ -1450,7 +1868,7 @@ var
   path: string;
 begin
   tn := TFtTreeNode(Node);
-  if Assigned(tn) and Assigned(tn.Data) then
+  if Assigned(tn) and (not tn.IsHeader) and Assigned(tn.Data) then
   begin
     path := string(PChar(tn.Data));
     TFtFileDialog(UserData).FPendingNavigate := path;
@@ -1518,19 +1936,14 @@ end;
 procedure TFtFileDialog.HandleColumnClick(Sender: TObject;
   ColumnIndex: Integer);
 begin
-  if GTableSortCol = ColumnIndex then
-    GTableSortDesc := not GTableSortDesc
+  if FSortCol = ColumnIndex then
+    FSortDesc := not FSortDesc
   else
   begin
-    GTableSortCol := ColumnIndex;
-    GTableSortDesc := False;
+    FSortCol := ColumnIndex;
+    FSortDesc := False;
   end;
-  { Update sort indicator }
-  if FFileTable.Columns[ColumnIndex].SortOrder = soAscending then
-    FFileTable.Columns[ColumnIndex].SortOrder := soDescending
-  else
-    FFileTable.Columns[ColumnIndex].SortOrder := soAscending;
-  FFileTable.Invalidate();
+  RefreshList();
 end;
 
 class procedure TFtFileDialog.CbBtnAction(Sender: Pointer;
@@ -1559,33 +1972,17 @@ end;
 procedure TFtFileDialog.ToggleSearch();
 begin
   if not Assigned(FSearchEntry) then Exit;
-  if FSearchEntry.Visible then
+  if FSearchEntry.Focused and (FSearchEntry.Text <> '') then
   begin
-    FSearchEntry.Visible := False;
     FSearchEntry.Text := '';
     FSearchFilter := '';
-    if Assigned(FBtnSearch) then
-      FBtnSearch.Toggled := False;
     RefreshList();
   end
   else
   begin
-    FSearchEntry.Visible := True;
-    if Assigned(FBtnSearch) then
-      FBtnSearch.Toggled := True;
     FSearchEntry.SetFocus();
     FSearchEntry.SelectAll();
   end;
-  if Assigned(FNavHBox) then
-  begin
-    FNavHBox.UpdateLayout();
-    FNavHBox.Invalidate();
-  end;
-end;
-
-class procedure TFtFileDialog.CbBtnSearch(Sender: Pointer; UserData: Pointer); cdecl;
-begin
-  TFtFileDialog(UserData).ToggleSearch();
 end;
 
 class procedure TFtFileDialog.CbSearchChange(Sender: Pointer; Text: PChar; UserData: Pointer); cdecl;
@@ -1604,30 +2001,35 @@ class procedure TFtFileDialog.CbWindowKey(Sender: Pointer; KeySym: Cardinal; IsD
 var
   dlg: TFtFileDialog;
   mods: Cardinal;
-  hasCtrl, hasAlt: Boolean;
+  hasCtrl, hasAlt, hasShift, isEditingText: Boolean;
 begin
   if IsDown = 0 then Exit;
   dlg := TFtFileDialog(UserData);
   if dlg = nil then Exit;
 
   mods := FtGetKeyboardModifiers();
-  hasCtrl := (mods and 4) <> 0;
-  hasAlt := (mods and 8) <> 0;
+  hasShift := (mods and FT_KEY_MOD_SHIFT) <> 0;
+  hasCtrl := (mods and FT_KEY_MOD_CONTROL) <> 0;
+  hasAlt := (mods and FT_KEY_MOD_ALT) <> 0;
+  isEditingText := (Assigned(dlg.FWindow) and (dlg.FWindow.FocusedWidget is TFtEntry)) or
+                   (Assigned(dlg.FPathBar) and (dlg.FPathBar.Mode = ftpbmEdit));
 
   // Escape ($FF1B):
   // 1. If pathbar is in edit mode, revert to breadcrumbs
-  // 2. If search is active, clear search and hide search entry
+  // 2. If search filter is active, clear search filter
   // 3. Otherwise cancel dialog
   if KeySym = $FF1B then
   begin
-    if Assigned(dlg.FPathBar) and (dlg.FPathBar.Mode = pbmEdit) then
+    if Assigned(dlg.FPathBar) and (dlg.FPathBar.Mode = ftpbmEdit) then
     begin
       dlg.FPathBar.CancelEdit();
       Exit;
     end;
-    if Assigned(dlg.FSearchEntry) and dlg.FSearchEntry.Visible and (dlg.FSearchEntry.Text <> '') then
+    if Assigned(dlg.FSearchEntry) and (dlg.FSearchEntry.Text <> '') then
     begin
-      dlg.ToggleSearch();
+      dlg.FSearchEntry.Text := '';
+      dlg.FSearchFilter := '';
+      dlg.RefreshList();
       Exit;
     end;
     dlg.FSelectedPath := '';
@@ -1636,20 +2038,34 @@ begin
     Exit;
   end;
 
+  // Backspace ($FF08): Return to previous directory when not editing text
+  if (KeySym = $FF08) and (not hasCtrl) and (not hasAlt) and (not isEditingText) then
+  begin
+    dlg.GoBack();
+    Exit;
+  end;
+
+  // Ctrl+Shift+N ($6E / $4E): Create New Folder
+  if hasCtrl and hasShift and ((KeySym = $6E) or (KeySym = $4E)) then
+  begin
+    dlg.CreateNewFolder();
+    Exit;
+  end;
+
   // Ctrl+L ($6C / $4C): Toggle path bar location entry mode
   if hasCtrl and ((KeySym = $6C) or (KeySym = $4C)) then
   begin
     if Assigned(dlg.FPathBar) then
     begin
-      if dlg.FPathBar.Mode = pbmBreadcrumbs then
-        dlg.FPathBar.Mode := pbmEdit
+      if dlg.FPathBar.Mode = ftpbmBreadcrumbs then
+        dlg.FPathBar.Mode := ftpbmEdit
       else
-        dlg.FPathBar.Mode := pbmBreadcrumbs;
+        dlg.FPathBar.Mode := ftpbmBreadcrumbs;
     end;
     Exit;
   end;
 
-  // Ctrl+F ($66 / $46): Toggle / focus search entry
+  // Ctrl+F ($66 / $46): Focus filter entry
   if hasCtrl and ((KeySym = $66) or (KeySym = $46)) then
   begin
     dlg.ToggleSearch();
@@ -1666,10 +2082,24 @@ begin
     Exit;
   end;
 
+  // Ctrl+1 ($31): Switch to List View
+  if hasCtrl and (KeySym = $31) then
+  begin
+    dlg.SetViewMode(ftdvmList);
+    Exit;
+  end;
+
+  // Ctrl+2 ($32): Switch to Grid View
+  if hasCtrl and (KeySym = $32) then
+  begin
+    dlg.SetViewMode(ftdvmGrid);
+    Exit;
+  end;
+
   // Ctrl + Plus / Equal / KP_Add: Zoom In Grid View
   if hasCtrl and ((KeySym = $002B) or (KeySym = $003D) or (KeySym = $FFAB)) then
   begin
-    if (dlg.FViewMode = dvmGrid) and Assigned(dlg.FIconView) then
+    if (dlg.FViewMode = ftdvmGrid) and Assigned(dlg.FIconView) then
     begin
       dlg.FIconView.ZoomIn();
       Exit;
@@ -1679,7 +2109,7 @@ begin
   // Ctrl + Minus / KP_Subtract: Zoom Out Grid View
   if hasCtrl and ((KeySym = $002D) or (KeySym = $FFAD)) then
   begin
-    if (dlg.FViewMode = dvmGrid) and Assigned(dlg.FIconView) then
+    if (dlg.FViewMode = ftdvmGrid) and Assigned(dlg.FIconView) then
     begin
       dlg.FIconView.ZoomOut();
       Exit;
@@ -1689,11 +2119,18 @@ begin
   // Ctrl + 0: Reset Grid View Zoom
   if hasCtrl and ((KeySym = $0030) or (KeySym = $FFB0)) then
   begin
-    if (dlg.FViewMode = dvmGrid) and Assigned(dlg.FIconView) then
+    if (dlg.FViewMode = ftdvmGrid) and Assigned(dlg.FIconView) then
     begin
-      dlg.FIconView.ZoomLevel := izlNormal;
+      dlg.FIconView.ZoomLevel := ftizNormal;
       Exit;
     end;
+  end;
+
+  // Alt+Home ($FF50): Go Home
+  if hasAlt and (KeySym = $FF50) then
+  begin
+    dlg.GoHome();
+    Exit;
   end;
 
   // Alt+Up ($FF52): Go up
@@ -1853,8 +2290,8 @@ end;
 { ─────────────────────── TFtMessageDialog ────────────────────────────────── }
 
 constructor TFtMessageDialog.Create(const ATitle, AInstruction, AMessage: string;
-  ADialogType: TFtMessageDialogType = fmdInformation;
-  AButtons: TFtMessageDialogButtons = fmbOk);
+  ADialogType: TFtMessageDialogSeverity = ftmdInfo;
+  AButtons: TFtMessageDialogButtons = ftmbOk);
 begin
   inherited Create();
   FTitle := ATitle;
@@ -1888,7 +2325,7 @@ end;
 procedure TFtMessageDialog.ClearButtons();
 begin
   SetLength(FButtons, 0);
-  FButtonsType := fmbCustom;
+  FButtonsType := ftmbCustom;
 end;
 
 procedure TFtMessageDialog.AddButton(const ACaption: string; AModalResult: Integer;
@@ -1898,7 +2335,7 @@ var
 begin
   idx := Length(FButtons);
   SetLength(FButtons, idx + 1);
-  FButtons[idx].Caption := ACaption;
+  FButtons[idx].Text := ACaption;
   FButtons[idx].ModalResult := AModalResult;
   FButtons[idx].IsDefault := AIsDefault;
   FButtons[idx].IsDestructive := AIsDestructive;
@@ -1911,27 +2348,27 @@ begin
   if Length(FButtons) > 0 then Exit;
 
   case FButtonsType of
-    fmbOk:
+    ftmbOk:
       begin
         AddButton('OK', mrOk, True, False);
         FDefaultResult := mrOk;
         FCancelResult := mrOk;
       end;
-    fmbOkCancel:
+    ftmbOkCancel:
       begin
         AddButton('Cancel', mrCancel, False, False);
         AddButton('OK', mrOk, True, False);
         FDefaultResult := mrOk;
         FCancelResult := mrCancel;
       end;
-    fmbYesNo:
+    ftmbYesNo:
       begin
         AddButton('No', mrNo, False, False);
         AddButton('Yes', mrYes, True, False);
         FDefaultResult := mrYes;
         FCancelResult := mrNo;
       end;
-    fmbYesNoCancel:
+    ftmbYesNoCancel:
       begin
         AddButton('Cancel', mrCancel, False, False);
         AddButton('No', mrNo, False, False);
@@ -1939,7 +2376,7 @@ begin
         FDefaultResult := mrYes;
         FCancelResult := mrCancel;
       end;
-    fmbRetryCancel:
+    ftmbRetryCancel:
       begin
         AddButton('Cancel', mrCancel, False, False);
         AddButton('Retry', mrRetry, True, False);
@@ -1954,11 +2391,11 @@ begin
   if FTitle <> '' then
     Exit(FTitle);
   case FDialogType of
-    fmdInformation: Result := 'Information';
-    fmdWarning:     Result := 'Warning';
-    fmdError:       Result := 'Error';
-    fmdQuestion:    Result := 'Question';
-    fmdSuccess:     Result := 'Success';
+    ftmdInfo: Result := 'Information';
+    ftmdWarning:     Result := 'Warning';
+    ftmdError:       Result := 'Error';
+    ftmdQuestion:    Result := 'Question';
+    ftmdSuccess:     Result := 'Success';
     else            Result := 'Notice';
   end;
 end;
@@ -1968,11 +2405,11 @@ begin
   if FCustomIconSvg <> '' then
     Exit(FCustomIconSvg);
   case FDialogType of
-    fmdInformation: Result := FtGetIconSvg('dialog-info');
-    fmdWarning:     Result := FtGetIconSvg('dialog-warning');
-    fmdError:       Result := FtGetIconSvg('dialog-error');
-    fmdQuestion:    Result := FtGetIconSvg('dialog-question');
-    fmdSuccess:     Result := FtGetIconSvg('dialog-success');
+    ftmdInfo: Result := FtGetIconSvg('dialog-info');
+    ftmdWarning:     Result := FtGetIconSvg('dialog-warning');
+    ftmdError:       Result := FtGetIconSvg('dialog-error');
+    ftmdQuestion:    Result := FtGetIconSvg('dialog-question');
+    ftmdSuccess:     Result := FtGetIconSvg('dialog-success');
     else            Result := '';
   end;
 end;
@@ -2004,13 +2441,13 @@ begin
   if dlg.FDetailsExpanded then
   begin
     if Assigned(dlg.FBtnToggleDetails) then
-      dlg.FBtnToggleDetails.Caption := 'Details ▲';
+      dlg.FBtnToggleDetails.Text := 'Details ▲';
     newH := dlg.FWindow.Height + 140;
   end
   else
   begin
     if Assigned(dlg.FBtnToggleDetails) then
-      dlg.FBtnToggleDetails.Caption := 'Details ▼';
+      dlg.FBtnToggleDetails.Text := 'Details ▼';
     newH := dlg.FWindow.Height - 140;
   end;
   dlg.FWindow.Resize(dlg.FWindow.Width, newH);
@@ -2062,7 +2499,7 @@ var
   i: Integer;
   posX, posY: Integer;
   btnW: Integer;
-  measurer: TFtText;
+  measurer: TFtLabel;
   detailsHBox: TFtHBox;
 begin
   if Assigned(FWindow) then Exit;
@@ -2079,7 +2516,7 @@ begin
 
   instH := 0;
   msgH := 0;
-  measurer := TFtText.Create(nil);
+  measurer := TFtLabel.Create(nil);
   try
     measurer.WordWrap := True;
     if FInstruction <> '' then
@@ -2177,7 +2614,7 @@ begin
     detailsHBox.AlignItems := ftaiCenter;
 
     FBtnToggleDetails := TFtButton.Create(detailsHBox);
-    FBtnToggleDetails.Caption := 'Details ▼';
+    FBtnToggleDetails.Text := 'Details ▼';
     FBtnToggleDetails.SetBounds(0, 0, 96, 26);
     FBtnToggleDetails.PreferredWidth := 96;
     FBtnToggleDetails.PreferredHeight := 26;
@@ -2201,9 +2638,9 @@ begin
   if FVerificationText <> '' then
   begin
     FVerificationCheckBox := TFtCheckBox.Create(FFooterHBox);
-    FVerificationCheckBox.Caption := FVerificationText;
+    FVerificationCheckBox.Text := FVerificationText;
     FVerificationCheckBox.Checked := FVerificationChecked;
-    FVerificationCheckBox.OnToggle := @CbVerificationToggle;
+    FVerificationCheckBox.OnChange := @CbVerificationToggle;
     FVerificationCheckBox.UserData := Self;
   end;
 
@@ -2212,7 +2649,7 @@ begin
   for i := 0 to High(FButtons) do
   begin
     btn := TFtButton.Create(FFooterHBox);
-    btn.Caption := FButtons[i].Caption;
+    btn.Text := FButtons[i].Text;
     btn.Tag := FButtons[i].ModalResult;
     btn.OnClick := @CbButtonClick;
     btn.UserData := Self;
@@ -2257,7 +2694,7 @@ function FtShowMessage(const AMessage: string; const ATitle: string = ''): Integ
 var
   dlg: TFtMessageDialog;
 begin
-  dlg := TFtMessageDialog.Create(ATitle, '', AMessage, fmdInformation, fmbOk);
+  dlg := TFtMessageDialog.Create(ATitle, '', AMessage, ftmdInfo, ftmbOk);
   try
     Result := dlg.ShowModal();
   finally
@@ -2269,7 +2706,7 @@ function FtShowInfo(const ATitle, AInstruction, AMessage: string): Integer;
 var
   dlg: TFtMessageDialog;
 begin
-  dlg := TFtMessageDialog.Create(ATitle, AInstruction, AMessage, fmdInformation, fmbOk);
+  dlg := TFtMessageDialog.Create(ATitle, AInstruction, AMessage, ftmdInfo, ftmbOk);
   try
     Result := dlg.ShowModal();
   finally
@@ -2281,7 +2718,7 @@ function FtShowWarning(const ATitle, AInstruction, AMessage: string): Integer;
 var
   dlg: TFtMessageDialog;
 begin
-  dlg := TFtMessageDialog.Create(ATitle, AInstruction, AMessage, fmdWarning, fmbOk);
+  dlg := TFtMessageDialog.Create(ATitle, AInstruction, AMessage, ftmdWarning, ftmbOk);
   try
     Result := dlg.ShowModal();
   finally
@@ -2293,7 +2730,7 @@ function FtShowError(const ATitle, AInstruction, AMessage: string; const ADetail
 var
   dlg: TFtMessageDialog;
 begin
-  dlg := TFtMessageDialog.Create(ATitle, AInstruction, AMessage, fmdError, fmbOk);
+  dlg := TFtMessageDialog.Create(ATitle, AInstruction, AMessage, ftmdError, ftmbOk);
   try
     dlg.Details := ADetails;
     Result := dlg.ShowModal();
@@ -2306,7 +2743,7 @@ function FtConfirm(const ATitle, AInstruction, AMessage: string): Boolean;
 var
   dlg: TFtMessageDialog;
 begin
-  dlg := TFtMessageDialog.Create(ATitle, AInstruction, AMessage, fmdQuestion, fmbYesNo);
+  dlg := TFtMessageDialog.Create(ATitle, AInstruction, AMessage, ftmdQuestion, ftmbYesNo);
   try
     Result := (dlg.ShowModal() = mrYes);
   finally
@@ -2320,7 +2757,7 @@ var
   dlg: TFtMessageDialog;
   res: Integer;
 begin
-  dlg := TFtMessageDialog.Create(ATitle, AInstruction, AMessage, fmdQuestion, fmbYesNo);
+  dlg := TFtMessageDialog.Create(ATitle, AInstruction, AMessage, ftmdQuestion, ftmbYesNo);
   try
     dlg.VerificationText := AVerificationText;
     dlg.VerificationChecked := AVerificationChecked;

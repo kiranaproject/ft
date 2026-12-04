@@ -79,6 +79,8 @@ type
     function GetChildRenderArea(out AX, AY, AW, AH, ARadius: Double): Boolean; override;
 
     procedure GetClientRect(out AX, AY, AW, AH: Double); virtual;
+    function GetScrollViewportWidth(): Double; virtual;
+    function GetScrollViewportHeight(): Double; virtual;
     procedure SetContentSize(AWidth, AHeight: Double);
     procedure SetScrollPos(AX, AY: Double);
     procedure SetPadding(APaddingX, APaddingY: Double);
@@ -125,7 +127,7 @@ constructor TFtContainer.Create(AParent: TFtWidget);
 begin
   inherited Create(AParent);
   FFocusable := False;
-  FScrollBarMode := ftSbModeAutoBoth;
+  FScrollBarMode := ftsbmAutoBoth;
   FScrollX := 0.0;
   FScrollY := 0.0;
   FLastIntScrollX := 0;
@@ -150,9 +152,9 @@ begin
   Width := 200;
   Height := 150;
 
-  FVScrollBar := TFtScrollBar.Create(Self, ftSbVertical);
+  FVScrollBar := TFtScrollBar.Create(Self, ftoVertical);
   FVScrollBar.OnScrollEvent := @HandleVScroll;
-  FHScrollBar := TFtScrollBar.Create(Self, ftSbHorizontal);
+  FHScrollBar := TFtScrollBar.Create(Self, ftoHorizontal);
   FHScrollBar.OnScrollEvent := @HandleHScroll;
 end;
 
@@ -353,6 +355,20 @@ begin
   SetScrollY(AY);
 end;
 
+function TFtContainer.GetScrollViewportWidth(): Double;
+begin
+  Result := Math.Max(0.0, Width - (FPaddingX * 2.0));
+  if Assigned(FVScrollBar) and FVScrollBar.Visible then
+    Result := Math.Max(0.0, Result - FVScrollBar.Width - 2.0);
+end;
+
+function TFtContainer.GetScrollViewportHeight(): Double;
+begin
+  Result := Math.Max(0.0, Height - (FPaddingY * 2.0));
+  if Assigned(FHScrollBar) and FHScrollBar.Visible then
+    Result := Math.Max(0.0, Result - FHScrollBar.Height - 2.0);
+end;
+
 procedure TFtContainer.SetScrollX(AValue: Double);
 var
   clamped: Double;
@@ -361,9 +377,7 @@ var
 begin
   clamped := AValue;
   if clamped < 0.0 then clamped := 0.0;
-  viewW := Math.Max(0.0, Width - (FPaddingX * 2.0));
-  if Assigned(FVScrollBar) and FVScrollBar.Visible then
-    viewW := Math.Max(0.0, viewW - FVScrollBar.Width - 2.0);
+  viewW := GetScrollViewportWidth();
   if (FContentWidth > 0.0) and (FContentWidth > viewW) then
     maxScroll := FContentWidth - viewW
   else if FContentWidth > 0.0 then
@@ -398,9 +412,7 @@ var
 begin
   clamped := AValue;
   if clamped < 0.0 then clamped := 0.0;
-  viewH := Math.Max(0.0, Height - (FPaddingY * 2.0));
-  if Assigned(FHScrollBar) and FHScrollBar.Visible then
-    viewH := Math.Max(0.0, viewH - FHScrollBar.Height - 2.0);
+  viewH := GetScrollViewportHeight();
   if (FContentHeight > 0.0) and (FContentHeight > viewH) then
     maxScroll := FContentHeight - viewH
   else if FContentHeight > 0.0 then
@@ -693,20 +705,20 @@ begin
   hNeeded := False;
 
   case FScrollBarMode of
-    ftSbModeNone:
+    ftsbmNone:
     begin
       vNeeded := False;
       hNeeded := False;
     end;
-    ftSbModeHorizontalOnly:
+    ftsbmHorizontalOnly:
     begin
       hNeeded := FContentWidth > viewW;
     end;
-    ftSbModeVerticalOnly:
+    ftsbmVerticalOnly:
     begin
       vNeeded := FContentHeight > viewH;
     end;
-    ftSbModeAutoBoth:
+    ftsbmAutoBoth:
     begin
       vNeeded := FContentHeight > viewH;
       if vNeeded then
@@ -724,7 +736,38 @@ begin
   if hNeeded then
     viewH := Math.Max(0.0, viewH - barThickness - 2.0);
 
-  // Clamp scroll positions
+  if FVScrollBar.Visible <> vNeeded then
+    FVScrollBar.Visible := vNeeded;
+  if FHScrollBar.Visible <> hNeeded then
+    FHScrollBar.Visible := hNeeded;
+
+  if vNeeded then
+  begin
+    FVScrollBar.X := X + Width - Round(barThickness) - 3;
+    FVScrollBar.Y := Y + 3;
+    FVScrollBar.Width := Round(barThickness);
+    if hNeeded then
+      FVScrollBar.Height := Height - 6 - Round(barThickness) - 2
+    else
+      FVScrollBar.Height := Height - 6;
+    FVScrollBar.SetRange(0.0, Math.Max(0.0, FContentHeight - viewH), viewH);
+    FVScrollBar.Step := 25.0;
+  end;
+
+  if hNeeded then
+  begin
+    FHScrollBar.X := X + 3;
+    FHScrollBar.Y := Y + Height - Round(barThickness) - 3;
+    if vNeeded then
+      FHScrollBar.Width := Width - 6 - Round(barThickness) - 2
+    else
+      FHScrollBar.Width := Width - 6;
+    FHScrollBar.Height := Round(barThickness);
+    FHScrollBar.SetRange(0.0, Math.Max(0.0, FContentWidth - viewW), viewW);
+    FHScrollBar.Step := 25.0;
+  end;
+
+  // Clamp scroll positions after scrollbar visibility/geometry are up to date
   if FContentHeight > viewH then
   begin
     if FScrollY > FContentHeight - viewH then
@@ -741,41 +784,10 @@ begin
   else
     SetScrollX(0.0);
 
-  // Configure VScrollBar
-  if FVScrollBar.Visible <> vNeeded then
-    FVScrollBar.Visible := vNeeded;
-  if vNeeded then
-  begin
-    FVScrollBar.X := X + Width - Round(barThickness) - 3;
-    FVScrollBar.Y := Y + 3;
-    FVScrollBar.Width := Round(barThickness);
-    if hNeeded then
-      FVScrollBar.Height := Height - 6 - Round(barThickness) - 2
-    else
-      FVScrollBar.Height := Height - 6;
-    FVScrollBar.SetRange(0.0, Math.Max(0.0, FContentHeight - viewH), viewH);
-    if Abs(FVScrollBar.Value - FScrollY) > 1e-4 then
-      FVScrollBar.Value := FScrollY;
-    FVScrollBar.Step := 25.0;
-  end;
-
-  // Configure HScrollBar
-  if FHScrollBar.Visible <> hNeeded then
-    FHScrollBar.Visible := hNeeded;
-  if hNeeded then
-  begin
-    FHScrollBar.X := X + 3;
-    FHScrollBar.Y := Y + Height - Round(barThickness) - 3;
-    if vNeeded then
-      FHScrollBar.Width := Width - 6 - Round(barThickness) - 2
-    else
-      FHScrollBar.Width := Width - 6;
-    FHScrollBar.Height := Round(barThickness);
-    FHScrollBar.SetRange(0.0, Math.Max(0.0, FContentWidth - viewW), viewW);
-    if Abs(FHScrollBar.Value - FScrollX) > 1e-4 then
-      FHScrollBar.Value := FScrollX;
-    FHScrollBar.Step := 25.0;
-  end;
+  if vNeeded and (Abs(FVScrollBar.Value - FScrollY) > 1e-4) then
+    FVScrollBar.Value := FScrollY;
+  if hNeeded and (Abs(FHScrollBar.Value - FScrollX) > 1e-4) then
+    FHScrollBar.Value := FScrollX;
 end;
 
 procedure TFtContainer.SetBounds(AX, AY, AW, AH: Integer);

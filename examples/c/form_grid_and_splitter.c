@@ -8,19 +8,19 @@ static FtWidget s_log_area = NULL;
 
 static void log_message(const char* msg) {
     if (s_log_area && msg) {
-        const char* current = ft_textarea_get_text(s_log_area);
+        const char* current = ft_text_area_get_text(s_log_area);
         char buf[1024];
         if (current && *current) {
             snprintf(buf, sizeof(buf), "%s\n[LOG] %s", current, msg);
         } else {
             snprintf(buf, sizeof(buf), "[LOG] %s", msg);
         }
-        ft_textarea_set_text(s_log_area, buf);
+        ft_text_area_set_text(s_log_area, buf);
     }
     if (s_lbl_status && msg) {
         char status[128];
         snprintf(status, sizeof(status), "Status: %s", msg);
-        ft_text_set_text(s_lbl_status, status);
+        ft_label_set_text(s_lbl_status, status);
     }
     printf("[Phase2 Showcase] %s\n", msg);
 }
@@ -61,41 +61,41 @@ int main(void) {
 
     /* ─── Root Layout: VBox filling entire window client area ─── */
     FtWidget root_vbox = ft_vbox_create(s_win, 0, 0, 980, 720);
-    ft_flexbox_set_gap(root_vbox, 8);
+    ft_flex_box_set_gap(root_vbox, 8);
     ft_container_set_padding(root_vbox, 12, 12);
     ft_window_set_layout(s_win, root_vbox);
 
     /* ─── Top Toolbar (HBox) ─── */
     FtWidget top_bar = ft_hbox_create(root_vbox, 0, 0, 0, 38);
-    ft_flexbox_set_gap(top_bar, 10);
-    ft_flexbox_set_align_items(top_bar, FT_ALIGN_CENTER);
+    ft_flex_box_set_gap(top_bar, 10);
+    ft_flex_box_set_align_items(top_bar, FT_ALIGN_CENTER);
     ft_widget_set_flex_grow(top_bar, 0.0);
 
-    FtWidget title_lbl = ft_text_create(top_bar, 0, 0, 320, 24, "⚡ Cluster Orchestrator Console");
-    ft_text_set_selectable(title_lbl, 0);
+    FtWidget title_lbl = ft_label_create(top_bar, 0, 0, 320, 24, "⚡ Cluster Orchestrator Console");
+    ft_label_set_selectable(title_lbl, 0);
 
     ft_spacer_create(top_bar);
 
     FtWidget sw_dark = ft_switch_create(top_bar, 0, 0, 130, 26, "Dark Mode");
     ft_switch_set_checked(sw_dark, ft_theme_get_dark_mode());
-    ft_switch_on_toggle(sw_dark, on_dark_mode_toggle, NULL);
+    ft_switch_on_change(sw_dark, on_dark_mode_toggle, NULL);
 
     /* ─── Main Workspace: HBox with Flex-Aware Splitters ─── */
     FtWidget main_workspace = ft_hbox_create(root_vbox, 0, 0, 0, 0);
-    ft_flexbox_set_gap(main_workspace, 0);
+    ft_flex_box_set_gap(main_workspace, 0);
     ft_widget_set_flex_grow(main_workspace, 1.0);
 
     /* ── Left Sidebar Pane ── */
     FtWidget sidebar = ft_vbox_create(main_workspace, 0, 0, 240, 0);
-    ft_flexbox_set_gap(sidebar, 6);
+    ft_flex_box_set_gap(sidebar, 6);
     ft_container_set_padding(sidebar, 8, 8);
     ft_container_set_draw_frame(sidebar, 1);
     ft_container_set_corner_radius(sidebar, 8.0);
     ft_widget_set_flex_grow(sidebar, 0.0);
     ft_widget_set_flex_basis(sidebar, 240.0);
 
-    FtWidget side_header = ft_text_create(sidebar, 0, 0, 180, 22, "Environments");
-    ft_text_set_selectable(side_header, 0);
+    FtWidget side_header = ft_label_create(sidebar, 0, 0, 180, 22, "Environments");
+    ft_label_set_selectable(side_header, 0);
 
     ft_button_create(sidebar, 0, 0, 180, 30, "● Production (us-east-1)");
     ft_button_create(sidebar, 0, 0, 180, 30, "● Staging (eu-central-1)");
@@ -103,22 +103,22 @@ int main(void) {
     ft_button_create(sidebar, 0, 0, 180, 30, "● Disaster Recovery");
 
     ft_spacer_create(sidebar);
-    FtWidget side_tip = ft_text_create(sidebar, 0, 0, 180, 36, "Tip: Drag vertical splitter to resize sidebar");
-    ft_text_set_selectable(side_tip, 0);
+    FtWidget side_tip = ft_label_create(sidebar, 0, 0, 180, 36, "Tip: Drag vertical splitter to resize sidebar");
+    ft_label_set_selectable(side_tip, 0);
 
     /* ── Vertical Flex Splitter between Sidebar and Center ── */
-    FtWidget v_splitter = ft_flexbox_add_splitter(main_workspace);
+    FtWidget v_splitter = ft_flex_box_add_splitter(main_workspace);
     ft_splitter_set_min_sizes(v_splitter, 140.0, 300.0);
     ft_splitter_on_position_change(v_splitter, on_splitter_move, NULL);
 
     /* ── Right Work Area: VBox containing Form Grid and Log Pane ── */
     FtWidget work_area = ft_vbox_create(main_workspace, 0, 0, 0, 0);
-    ft_flexbox_set_gap(work_area, 0);
+    ft_flex_box_set_gap(work_area, 0);
     ft_widget_set_flex_grow(work_area, 0.75);
 
     /* ── Top Pane: Form Grid in Container ── */
     FtWidget form_container = ft_vbox_create(work_area, 0, 0, 0, 420);
-    ft_flexbox_set_gap(form_container, 8);
+    ft_flex_box_set_gap(form_container, 8);
     ft_container_set_padding(form_container, 14, 14);
     ft_container_set_draw_frame(form_container, 1);
     ft_container_set_corner_radius(form_container, 8.0);
@@ -154,8 +154,8 @@ int main(void) {
 
     /* Button Bar: Spanned across both grid columns with SizeGroup synchronized buttons */
     FtWidget action_bar = ft_hbox_create(form_grid, 0, 0, 0, 36);
-    ft_flexbox_set_gap(action_bar, 10);
-    ft_flexbox_set_align_items(action_bar, FT_ALIGN_CENTER);
+    ft_flex_box_set_gap(action_bar, 10);
+    ft_flex_box_set_align_items(action_bar, FT_ALIGN_CENTER);
 
     ft_spacer_create(action_bar);
 
@@ -174,47 +174,47 @@ int main(void) {
     ft_form_grid_add_spanned(form_grid, action_bar);
 
     /* ── Horizontal Flex Splitter between Form Grid and Live Log ── */
-    FtWidget h_splitter = ft_flexbox_add_splitter(work_area);
+    FtWidget h_splitter = ft_flex_box_add_splitter(work_area);
     ft_splitter_set_min_sizes(h_splitter, 150.0, 80.0);
     ft_splitter_on_position_change(h_splitter, on_splitter_move, NULL);
 
     /* ── Bottom Pane: Live Log Terminal ── */
     FtWidget log_container = ft_vbox_create(work_area, 0, 0, 0, 160);
-    ft_flexbox_set_gap(log_container, 6);
+    ft_flex_box_set_gap(log_container, 6);
     ft_container_set_padding(log_container, 10, 10);
     ft_container_set_draw_frame(log_container, 1);
     ft_container_set_corner_radius(log_container, 8.0);
     ft_widget_set_flex_grow(log_container, 0.35);
     ft_widget_set_flex_basis(log_container, 140.0);
 
-    FtWidget log_header = ft_text_create(log_container, 0, 0, 200, 20, "Live Diagnostic Logs");
-    ft_text_set_selectable(log_header, 0);
+    FtWidget log_header = ft_label_create(log_container, 0, 0, 200, 20, "Live Diagnostic Logs");
+    ft_label_set_selectable(log_header, 0);
 
-    s_log_area = ft_textarea_create(log_container, 0, 0, 0, 0,
+    s_log_area = ft_text_area_create(log_container, 0, 0, 0, 0,
         "[LOG] Orchestrator initialized.\n"
         "[LOG] Micro-Flexbox Phase 2 layout active.\n"
         "[LOG] Dual splitters (horizontal + vertical) dynamically rebalancing flex siblings at 60 FPS.\n"
         "[LOG] Declarative TFtFormGrid automatically aligned multi-row label/input pairs.\n"
         "[LOG] TFtSizeGroup synchronized action button metrics across columns.");
-    ft_textarea_set_readonly(s_log_area, 1);
+    ft_text_area_set_readonly(s_log_area, 1);
     ft_widget_set_flex_grow(s_log_area, 1.0);
 
     /* ─── Bottom Status Bar (HBox) ─── */
     FtWidget status_bar = ft_hbox_create(root_vbox, 0, 0, 0, 24);
-    ft_flexbox_set_gap(status_bar, 8);
-    ft_flexbox_set_align_items(status_bar, FT_ALIGN_CENTER);
+    ft_flex_box_set_gap(status_bar, 8);
+    ft_flex_box_set_align_items(status_bar, FT_ALIGN_CENTER);
     ft_widget_set_flex_grow(status_bar, 0.0);
 
-    s_lbl_status = ft_text_create(status_bar, 0, 0, 400, 20, "Status: Ready • Drag splitters to resize panels dynamically");
-    ft_text_set_selectable(s_lbl_status, 0);
+    s_lbl_status = ft_label_create(status_bar, 0, 0, 400, 20, "Status: Ready • Drag splitters to resize panels dynamically");
+    ft_label_set_selectable(s_lbl_status, 0);
 
     ft_spacer_create(status_bar);
 
-    FtWidget lbl_fps = ft_text_create(status_bar, 0, 0, 180, 20, "60 FPS Interactive Reflow");
-    ft_text_set_selectable(lbl_fps, 0);
+    FtWidget lbl_fps = ft_label_create(status_bar, 0, 0, 180, 20, "60 FPS Interactive Reflow");
+    ft_label_set_selectable(lbl_fps, 0);
 
     /* Initial layout calculation */
-    ft_flexbox_update_layout(root_vbox);
+    ft_flex_box_update_layout(root_vbox);
 
     printf("[COORDINATES] sidebar: X=%d, Y=%d, W=%d, H=%d\n",
            ft_widget_get_x(sidebar), ft_widget_get_y(sidebar),

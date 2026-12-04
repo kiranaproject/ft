@@ -9,7 +9,7 @@ uses
   Ft.Canvas, Floria.Unicode.BiDi, Floria.Text.HarfBuzz, Ft.Widget, Floria.Font, Ft.Theme, Ft.Window, Ft.Widget.Menus, Ft.Css;
 
 type
-  TFtTextAlignment = (taLeft, taCenter, taRight);
+  TFtTextAlignment = (fttaLeft = 0, fttaCenter = 1, fttaRight = 2);
   TFtTextChangeNotify = procedure(Sender: Pointer; UserData: Pointer); cdecl;
 
   TFtTextLine = record
@@ -21,7 +21,7 @@ type
   end;
   TFtTextLineArray = array of TFtTextLine;
 
-  TFtText = class(TFtWidget)
+  TFtLabel = class(TFtWidget)
   private
     FText: string;
     FSelectable: Boolean;
@@ -99,12 +99,11 @@ type
     property UserData: Pointer read FUserData write FUserData;
   end;
 
-  TFtLabel = TFtText;
-
+  
 implementation
 
 var
-  gActiveSelectedTextWidget: TFtText = nil;
+  gActiveSelectedTextWidget: TFtLabel = nil;
 
 procedure FtClearActiveTextSelection();
 begin
@@ -117,14 +116,14 @@ end;
 
 procedure TextMenuSelectAllCallback(MenuItem: Pointer; UserData: Pointer); cdecl;
 begin
-  if Assigned(UserData) and (TObject(UserData) is TFtText) then
-    TFtText(UserData).SelectAll();
+  if Assigned(UserData) and (TObject(UserData) is TFtLabel) then
+    TFtLabel(UserData).SelectAll();
 end;
 
 procedure TextMenuCopyCallback(MenuItem: Pointer; UserData: Pointer); cdecl;
 begin
-  if Assigned(UserData) and (TObject(UserData) is TFtText) then
-    TFtText(UserData).CopyToClipboard();
+  if Assigned(UserData) and (TObject(UserData) is TFtLabel) then
+    TFtLabel(UserData).CopyToClipboard();
 end;
 
 type
@@ -238,14 +237,14 @@ begin
   SetLength(Result, tokCount);
 end;
 
-{ TFtText }
+{ TFtLabel }
 
-constructor TFtText.Create(AParent: TFtWidget; const AText: string = '');
+constructor TFtLabel.Create(AParent: TFtWidget; const AText: string = '');
 begin
   inherited Create(AParent);
   FText := AText;
   FSelectable := True; { Selectable by default }
-  FAlignment := taLeft;
+  FAlignment := fttaLeft;
   FWordWrap := False;
   FCustomColor := False;
   FTextColor := MakeRgbColor(0.0, 0.0, 0.0);
@@ -271,7 +270,7 @@ begin
   FFocusable := FSelectable;
 end;
 
-destructor TFtText.Destroy();
+destructor TFtLabel.Destroy();
 begin
   if Assigned(FDefaultMenu) then
   begin
@@ -286,7 +285,7 @@ begin
   inherited Destroy();
 end;
 
-procedure TFtText.SetText(const AValue: string);
+procedure TFtLabel.SetText(const AValue: string);
 begin
   if FText <> AValue then
   begin
@@ -300,7 +299,7 @@ begin
   end;
 end;
 
-function TFtText.GetPreferredWidth(): Integer;
+function TFtLabel.GetPreferredWidth(): Integer;
 var
   fnt: TFtFont;
 begin
@@ -313,7 +312,7 @@ begin
     Result := 40;
 end;
 
-function TFtText.GetPreferredHeight(): Integer;
+function TFtLabel.GetPreferredHeight(): Integer;
 var
   fnt: TFtFont;
   lines: TFtTextLineArray;
@@ -338,7 +337,7 @@ begin
     Result := 20;
 end;
 
-procedure TFtText.SetSelectable(AValue: Boolean);
+procedure TFtLabel.SetSelectable(AValue: Boolean);
 begin
   if FSelectable <> AValue then
   begin
@@ -354,7 +353,7 @@ begin
   end;
 end;
 
-procedure TFtText.SetAlignment(AValue: TFtTextAlignment);
+procedure TFtLabel.SetAlignment(AValue: TFtTextAlignment);
 begin
   if FAlignment <> AValue then
   begin
@@ -363,7 +362,7 @@ begin
   end;
 end;
 
-procedure TFtText.SetWordWrap(AValue: Boolean);
+procedure TFtLabel.SetWordWrap(AValue: Boolean);
 begin
   if FWordWrap <> AValue then
   begin
@@ -372,14 +371,14 @@ begin
   end;
 end;
 
-procedure TFtText.SetColor(R, G, B: Double);
+procedure TFtLabel.SetColor(R, G, B: Double);
 begin
   FCustomColor := True;
   FTextColor := MakeRgbColor(R, G, B);
   Invalidate();
 end;
 
-procedure TFtText.ResetColor();
+procedure TFtLabel.ResetColor();
 begin
   if FCustomColor then
   begin
@@ -388,7 +387,7 @@ begin
   end;
 end;
 
-function TFtText.CharCount(): Integer;
+function TFtLabel.CharCount(): Integer;
 var
   p: PChar;
   charLen: LongInt;
@@ -403,7 +402,7 @@ begin
   end;
 end;
 
-function TFtText.CharByteOffset(ACharIdx: Integer): Integer;
+function TFtLabel.CharByteOffset(ACharIdx: Integer): Integer;
 var
   p: PChar;
   charLen: LongInt;
@@ -421,7 +420,7 @@ begin
   Result := (p - PChar(FText)) + 1;
 end;
 
-function TFtText.SubStrChars(ACharStart, ACharLen: Integer): string;
+function TFtLabel.SubStrChars(ACharStart, ACharLen: Integer): string;
 var
   bStart, bEnd: Integer;
 begin
@@ -431,12 +430,12 @@ begin
   Result := Copy(FText, bStart, bEnd - bStart);
 end;
 
-function TFtText.HasSelection(): Boolean;
+function TFtLabel.HasSelection(): Boolean;
 begin
   Result := (FSelAnchor <> FSelCursor);
 end;
 
-function TFtText.GetSelectedText(): string;
+function TFtLabel.GetSelectedText(): string;
 var
   sMin, sMax: Integer;
 begin
@@ -446,7 +445,7 @@ begin
   Result := SubStrChars(sMin, sMax - sMin);
 end;
 
-function TFtText.BuildLines(AFont: TFtFont; AAvailWidth: Double): TFtTextLineArray;
+function TFtLabel.BuildLines(AFont: TFtFont; AAvailWidth: Double): TFtTextLineArray;
 var
   availW: Double;
   tokens: TFtTextTokenArray;
@@ -617,7 +616,7 @@ begin
   end;
 end;
 
-function TFtText.HitTestChar(AX, AY: Integer): Integer;
+function TFtLabel.HitTestChar(AX, AY: Integer): Integer;
 var
   AFont: TFtFont;
   lines: TFtTextLineArray;
@@ -662,8 +661,8 @@ begin
   end;
 
   case FAlignment of
-    taCenter: lineTX := X + (Width - lines[targetLine].LineWidth) / 2.0;
-    taRight:  lineTX := X + Width - lines[targetLine].LineWidth - 2.0;
+    fttaCenter: lineTX := X + (Width - lines[targetLine].LineWidth) / 2.0;
+    fttaRight:  lineTX := X + Width - lines[targetLine].LineWidth - 2.0;
     else      lineTX := X + 2.0;
   end;
 
@@ -705,12 +704,12 @@ begin
   Result := lines[targetLine].StartChar + lines[targetLine].CharLen;
 end;
 
-function TFtText.HitTestChar(AX: Integer): Integer;
+function TFtLabel.HitTestChar(AX: Integer): Integer;
 begin
   Result := HitTestChar(AX, Round(Y + Height / 2.0));
 end;
 
-procedure TFtText.SelectWordAt(ACharIdx: Integer);
+procedure TFtLabel.SelectWordAt(ACharIdx: Integer);
 var
   cnt, wStart, wEnd: Integer;
   ch: string;
@@ -760,7 +759,7 @@ begin
     FtClaimPrimarySelection(GetSelectedText());
 end;
 
-procedure TFtText.SelectAll();
+procedure TFtLabel.SelectAll();
 begin
   if not FSelectable then Exit;
   if (gActiveSelectedTextWidget <> nil) and (gActiveSelectedTextWidget <> Self) then
@@ -774,7 +773,7 @@ begin
     FtClaimPrimarySelection(GetSelectedText());
 end;
 
-procedure TFtText.ClearSelection();
+procedure TFtLabel.ClearSelection();
 begin
   if (FSelAnchor <> 0) or (FSelCursor <> 0) then
   begin
@@ -786,7 +785,7 @@ begin
     gActiveSelectedTextWidget := nil;
 end;
 
-procedure TFtText.CopyToClipboard();
+procedure TFtLabel.CopyToClipboard();
 var
   sel: string;
 begin
@@ -796,7 +795,7 @@ begin
     FtSetClipboardText(sel);
 end;
 
-procedure TFtText.CreateDefaultMenu();
+procedure TFtLabel.CreateDefaultMenu();
 begin
   if Assigned(FDefaultMenu) then Exit;
   FDefaultMenu := TFtPopupMenu.Create(Self);
@@ -813,7 +812,7 @@ begin
   FItemDelete.Shortcut := 'Del';
 end;
 
-procedure TFtText.UpdateDefaultMenu();
+procedure TFtLabel.UpdateDefaultMenu();
 begin
   if not Assigned(FDefaultMenu) then Exit;
   FItemSelectAll.Enabled := (CharCount() > 0);
@@ -823,7 +822,7 @@ begin
   FItemDelete.Enabled := False;
 end;
 
-function TFtText.GetContextMenu(): TFtWidget;
+function TFtLabel.GetContextMenu(): TFtWidget;
 begin
   if Assigned(FContextMenu) then
     Exit(FContextMenu);
@@ -835,7 +834,7 @@ begin
   Result := FDefaultMenu;
 end;
 
-procedure TFtText.MouseDown(AX, AY: Integer; AButton: Integer);
+procedure TFtLabel.MouseDown(AX, AY: Integer; AButton: Integer);
 var
   nowTime: QWord;
   clickChar, sMin, sMax: Integer;
@@ -901,7 +900,7 @@ begin
   end;
 end;
 
-procedure TFtText.MouseMove(AX, AY: Integer);
+procedure TFtLabel.MouseMove(AX, AY: Integer);
 var
   newPos: Integer;
 begin
@@ -921,7 +920,7 @@ begin
   end;
 end;
 
-procedure TFtText.MouseUp(AX, AY: Integer; AButton: Integer);
+procedure TFtLabel.MouseUp(AX, AY: Integer; AButton: Integer);
 begin
   inherited MouseUp(AX, AY, AButton);
   if not FSelectable or (AButton <> 1) then Exit;
@@ -941,7 +940,7 @@ begin
   end;
 end;
 
-procedure TFtText.KeyDown(AKeySym: Cardinal; AState: Cardinal; const AChar: string);
+procedure TFtLabel.KeyDown(AKeySym: Cardinal; AState: Cardinal; const AChar: string);
 const
   ControlMask = 4;
 begin
@@ -965,7 +964,7 @@ begin
   end;
 end;
 
-function TFtText.GetCursor(): Integer;
+function TFtLabel.GetCursor(): Integer;
 begin
   if FSelectable then
     Result := 1 { I-beam }
@@ -973,12 +972,12 @@ begin
     Result := 0; { Default pointer }
 end;
 
-function TFtText.GetElementType(): string;
+function TFtLabel.GetElementType(): string;
 begin
   Result := 'label';
 end;
 
-function TFtText.GetEffectiveHint(): string;
+function TFtLabel.GetEffectiveHint(): string;
 var
   f: TFtFont;
   lines: TFtTextLineArray;
@@ -1016,7 +1015,7 @@ begin
   end;
 end;
 
-procedure TFtText.Draw(Canvas: TFtCanvas);
+procedure TFtLabel.Draw(Canvas: TFtCanvas);
 var
   AFont: TFtFont;
   rad: Double;
@@ -1081,8 +1080,8 @@ begin
         Continue;
 
       case FAlignment of
-        taCenter: lineTX := X + (Width - lines[i].LineWidth) / 2.0;
-        taRight:  lineTX := X + Width - lines[i].LineWidth - 2.0;
+        fttaCenter: lineTX := X + (Width - lines[i].LineWidth) / 2.0;
+        fttaRight:  lineTX := X + Width - lines[i].LineWidth - 2.0;
         else      lineTX := X + 2.0;
       end;
 

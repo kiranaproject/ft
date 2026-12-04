@@ -36,7 +36,7 @@ void on_entry_submit(FtWidget widget, const char* text, void* user_data) {
     if (s_lbl_status) {
         char buf[256];
         snprintf(buf, sizeof(buf), "Submitted: %s", (text && *text) ? text : "(empty)");
-        ft_text_set_text(s_lbl_status, buf);
+        ft_label_set_text(s_lbl_status, buf);
     }
 }
 
@@ -57,19 +57,19 @@ int main(void) {
     FtWidget win = ft_window_create(520, 480, "Floria Toolkit - Text Inputs (Entry & TextArea)");
 
     // Section 1: Header
-    FtWidget lbl_header = ft_text_create(win, 30, 16, 460, 22, "Floria Toolkit Native Text Input Controls");
-    ft_text_set_selectable(lbl_header, 0);
+    FtWidget lbl_header = ft_label_create(win, 30, 16, 460, 22, "Floria Toolkit Native Text Input Controls");
+    ft_label_set_selectable(lbl_header, 0);
 
     // Section 2: Inline Single-Line Text Entry (GtkEntry / QLineEdit)
-    FtWidget lbl_entry1 = ft_text_create(win, 30, 46, 460, 20, "Single-Line Entry (GtkEntry / QLineEdit):");
-    ft_text_set_selectable(lbl_entry1, 0);
+    FtWidget lbl_entry1 = ft_label_create(win, 30, 46, 460, 20, "Single-Line Entry (GtkEntry / QLineEdit):");
+    ft_label_set_selectable(lbl_entry1, 0);
 
     FtWidget entry1 = ft_entry_create(win, 30, 70, 460, 36, "Floria Toolkit native vector input box");
     ft_entry_on_change(entry1, on_entry_change, (void*)"Entry1");
     ft_entry_on_submit(entry1, on_entry_submit, (void*)"Entry1");
 
-    FtWidget lbl_entry2 = ft_text_create(win, 30, 114, 460, 20, "Entry with Placeholder:");
-    ft_text_set_selectable(lbl_entry2, 0);
+    FtWidget lbl_entry2 = ft_label_create(win, 30, 114, 460, 20, "Entry with Placeholder:");
+    ft_label_set_selectable(lbl_entry2, 0);
 
     FtWidget entry2 = ft_entry_create(win, 30, 138, 460, 36, "");
     ft_entry_set_placeholder(entry2, "Type here and press Enter to submit...");
@@ -77,8 +77,8 @@ int main(void) {
     ft_entry_on_submit(entry2, on_entry_submit, (void*)"Entry2");
 
     // Section 3: Multi-Line Text Area (GtkTextView / QTextEdit)
-    FtWidget lbl_textarea = ft_text_create(win, 30, 184, 460, 20, "Multi-Line Text Area (GtkTextView / QTextEdit):");
-    ft_text_set_selectable(lbl_textarea, 0);
+    FtWidget lbl_textarea = ft_label_create(win, 30, 184, 460, 20, "Multi-Line Text Area (GtkTextView / QTextEdit):");
+    ft_label_set_selectable(lbl_textarea, 0);
 
     const char* sample_text = 
         "Welcome to Floria Toolkit (Ft) multi-line text area!\n"
@@ -90,12 +90,12 @@ int main(void) {
         "  - Automatic vertical scrolling with custom scroll indicator\n"
         "  - Theme-aware focus ring and background plates";
 
-    FtWidget textarea = ft_textarea_create(win, 30, 208, 460, 150, sample_text);
-    ft_textarea_on_change(textarea, on_textarea_change, (void*)"TextArea");
+    FtWidget textarea = ft_text_area_create(win, 30, 208, 460, 150, sample_text);
+    ft_text_area_on_change(textarea, on_textarea_change, (void*)"TextArea");
 
     // Section 4: Status feedback
-    s_lbl_status = ft_text_create(win, 30, 368, 460, 22, "Submitted: (press Enter in an Entry to submit)");
-    ft_text_set_selectable(s_lbl_status, 1);
+    s_lbl_status = ft_label_create(win, 30, 368, 460, 22, "Submitted: (press Enter in an Entry to submit)");
+    ft_label_set_selectable(s_lbl_status, 1);
 
     // Section 5: Theme controls
     FtWidget btn_theme = ft_button_create(win, 30, 404, 215, 42, "Cycle Theme");

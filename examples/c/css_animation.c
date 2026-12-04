@@ -105,52 +105,52 @@ int main(int argc, char* argv[]) {
     FtWidget win = ft_window_create(660, 430, "Floria Toolkit - CSS Transitions & Animations");
 
     /* 1. Header description */
-    ft_text_create(win, 30, 20, 600, 26, "60 FPS CSS Transition Engine (Zero-CPU when Idle)");
+    ft_label_create(win, 30, 20, 600, 26, "60 FPS CSS Transition Engine (Zero-CPU when Idle)");
 
     /* 2. Load CSS animation stylesheet */
     int load_res = ft_style_load_css_string(animation_css);
     printf("CSS Stylesheet loaded: %s\n", load_res ? "SUCCESS" : "FAILED");
 
     /* Button 1: Color Morph (Indigo -> Cyan -> Emerald) */
-    ft_text_create(win, 30, 60, 280, 20, "1. Color Morph (400ms ease-out):");
+    ft_label_create(win, 30, 60, 280, 20, "1. Color Morph (400ms ease-out):");
     FtWidget btn1 = ft_button_create(win, 30, 85, 280, 38, "Indigo -> Cyan Morph");
     ft_widget_set_style_class(btn1, "btn-color-morph");
     ft_button_on_click(btn1, on_btn_click, "Color Morph");
 
     /* Button 2: Shape Morph (Rectangle -> Pill) */
-    ft_text_create(win, 350, 60, 280, 20, "2. Pill Morph (350ms ease-in-out):");
+    ft_label_create(win, 350, 60, 280, 20, "2. Pill Morph (350ms ease-in-out):");
     FtWidget btn2 = ft_button_create(win, 350, 85, 280, 38, "Rectangle -> Round Pill");
     ft_widget_set_style_class(btn2, "btn-pill-morph");
     ft_button_on_click(btn2, on_btn_click, "Pill Morph");
 
     /* Button 3: Border Pulse (Width & Glow) */
-    ft_text_create(win, 30, 150, 280, 20, "3. Border Pulse (300ms ease):");
+    ft_label_create(win, 30, 150, 280, 20, "3. Border Pulse (300ms ease):");
     FtWidget btn3 = ft_button_create(win, 30, 175, 280, 38, "Border 1px -> 3.5px Pulse");
     ft_widget_set_style_class(btn3, "btn-border-pulse");
     ft_button_on_click(btn3, on_btn_click, "Border Pulse");
 
     /* Button 4: Cubic Bezier (Custom Curve) */
-    ft_text_create(win, 350, 150, 280, 20, "4. Cubic Bezier (450ms curve):");
+    ft_label_create(win, 350, 150, 280, 20, "4. Cubic Bezier (450ms curve):");
     FtWidget btn4 = ft_button_create(win, 350, 175, 280, 38, "Rose -> Amber Bezier");
     ft_widget_set_style_class(btn4, "btn-bezier");
     ft_button_on_click(btn4, on_btn_click, "Cubic Bezier");
 
     /* Button 5: Instant fallback (No transition declared) */
-    ft_text_create(win, 30, 240, 280, 20, "5. Unanimated (Instant Snap):");
+    ft_label_create(win, 30, 240, 280, 20, "5. Unanimated (Instant Snap):");
     FtWidget btn5 = ft_button_create(win, 30, 265, 280, 38, "Instant Standard Button");
     ft_button_on_click(btn5, on_btn_click, "Instant Unanimated");
 
 
     /* Button 6: Inline animated transition */
-    ft_text_create(win, 350, 240, 280, 20, "6. Inline Transition (Click to Toggle):");
+    ft_label_create(win, 350, 240, 280, 20, "6. Inline Transition (Click to Toggle):");
     FtWidget btn6 = ft_button_create(win, 350, 265, 280, 38, "Click to Morph Style (Inline)");
     ft_widget_set_style(btn6, "background-color: #8b5cf6; color: #ffffff; border-radius: 10px; border-width: 1.5px; border-color: #7c3aed; box-shadow: 1; transition: all 300ms ease;");
     ft_button_on_click(btn6, on_btn6_click, NULL);
 
     /* Status footer */
-    ft_text_create(win, 30, 335, 600, 20, "Hover and leave the buttons to experience smooth 60 FPS transitions!");
-    ft_text_create(win, 30, 360, 600, 20, "Notice seamless mid-animation reversal: leaving midway reverses smoothly.");
-    ft_text_create(win, 30, 385, 600, 20, "Zero CPU when idle: ticker pauses when no animations are actively running.");
+    ft_label_create(win, 30, 335, 600, 20, "Hover and leave the buttons to experience smooth 60 FPS transitions!");
+    ft_label_create(win, 30, 360, 600, 20, "Notice seamless mid-animation reversal: leaving midway reverses smoothly.");
+    ft_label_create(win, 30, 385, 600, 20, "Zero CPU when idle: ticker pauses when no animations are actively running.");
 
     ft_widget_show(win);
     ft_main_loop();

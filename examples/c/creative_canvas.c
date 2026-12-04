@@ -63,10 +63,10 @@ static void sync_rulers_and_status(void) {
     if (s_status_zoom) {
         char buf[64];
         snprintf(buf, sizeof(buf), "Zoom: %d%%", (int)round(zoom * 100.0));
-        ft_text_set_text(s_status_zoom, buf);
+        ft_label_set_text(s_status_zoom, buf);
     }
     if (s_scrub_zoom) {
-        ft_numberscrubber_set_value(s_scrub_zoom, zoom * 100.0);
+        ft_number_scrubber_set_value(s_scrub_zoom, zoom * 100.0);
     }
 }
 
@@ -201,7 +201,7 @@ static void on_mouse_down_canvas(FtWidget widget, int32_t x, int32_t y, int32_t 
         s_pan_start_x = x;
         s_pan_start_y = y;
         ft_camera2d_get_pan(s_camera, &s_pan_orig_x, &s_pan_orig_y);
-        ft_drawingarea_set_cursor(s_drawing_area, FT_CURSOR_MOVE);
+        ft_drawing_area_set_cursor(s_drawing_area, FT_CURSOR_MOVE);
     }
 }
 
@@ -231,7 +231,7 @@ static void on_mouse_move_canvas(FtWidget widget, int32_t x, int32_t y, void* us
         double rel_doc_y = wy - s_doc_y;
         char buf[128];
         snprintf(buf, sizeof(buf), "Doc: (%.1f, %.1f) px | World: (%.1f, %.1f)", rel_doc_x, rel_doc_y, wx, wy);
-        ft_text_set_text(s_status_coords, buf);
+        ft_label_set_text(s_status_coords, buf);
     }
 }
 
@@ -245,9 +245,9 @@ static void on_mouse_up_canvas(FtWidget widget, int32_t x, int32_t y, int32_t bu
     if (s_is_panning && (button == 2 || button == 1)) {
         s_is_panning = 0;
         if (s_space_held)
-            ft_drawingarea_set_cursor(s_drawing_area, FT_CURSOR_HAND);
+            ft_drawing_area_set_cursor(s_drawing_area, FT_CURSOR_HAND);
         else
-            ft_drawingarea_set_cursor(s_drawing_area, FT_CURSOR_DEFAULT);
+            ft_drawing_area_set_cursor(s_drawing_area, FT_CURSOR_DEFAULT);
     }
 }
 
@@ -268,7 +268,7 @@ static void on_key_down_canvas(FtWidget widget, uint32_t keysym, uint32_t state,
     // Spacebar (XK_space = 32)
     if (keysym == 32) {
         s_space_held = 1;
-        ft_drawingarea_set_cursor(s_drawing_area, FT_CURSOR_HAND);
+        ft_drawing_area_set_cursor(s_drawing_area, FT_CURSOR_HAND);
     }
 }
 
@@ -277,7 +277,7 @@ static void on_key_up_canvas(FtWidget widget, uint32_t keysym, uint32_t state, v
     if (keysym == 32) {
         s_space_held = 0;
         if (!s_is_panning)
-            ft_drawingarea_set_cursor(s_drawing_area, FT_CURSOR_DEFAULT);
+            ft_drawing_area_set_cursor(s_drawing_area, FT_CURSOR_DEFAULT);
     }
 }
 
@@ -385,9 +385,9 @@ static void on_btn_toggle_vsync(FtWidget widget, void* user_data) {
     s_vsync = !s_vsync;
     if (s_win) ft_window_set_swap_interval(s_win, s_vsync);
     if (s_vsync) {
-        ft_button_set_caption(widget, "VSync: 60Hz");
+        ft_button_set_text(widget, "VSync: 60Hz");
     } else {
-        ft_button_set_caption(widget, "VSync: OFF (0ms)");
+        ft_button_set_text(widget, "VSync: OFF (0ms)");
     }
 }
 
@@ -424,10 +424,10 @@ int main(int argc, char** argv) {
     FtWidget top_bar = ft_hbox_create(root, 0, 0, 960, 42);
     ft_widget_set_bounds(top_bar, 0, 0, 960, 42);
     ft_container_set_padding(top_bar, 12.0, 4.0);
-    ft_flexbox_set_gap(top_bar, 8.0);
+    ft_flex_box_set_gap(top_bar, 8.0);
     ft_widget_set_style(top_bar, "background-color: rgba(100, 116, 139, 0.08); border-bottom: 1px solid rgba(100, 116, 139, 0.2);");
 
-    FtWidget title_lbl = ft_text_create(top_bar, 0, 0, 160, 28, "Creative Viewport");
+    FtWidget title_lbl = ft_label_create(top_bar, 0, 0, 160, 28, "Creative Viewport");
     ft_widget_set_font(title_lbl, "sans-serif,12,bold");
 
     /* Zoom Buttons */
@@ -459,53 +459,53 @@ int main(int argc, char** argv) {
 
     ft_spacer_create(top_bar);
 
-    FtWidget dark_lbl = ft_text_create(top_bar, 0, 0, 85, 28, "Dark Mode");
+    FtWidget dark_lbl = ft_label_create(top_bar, 0, 0, 85, 28, "Dark Mode");
     (void)dark_lbl;
     FtWidget dark_sw = ft_switch_create(top_bar, 0, 0, 48, 24, "");
     ft_switch_set_checked(dark_sw, ft_theme_get_dark_mode());
-    ft_switch_on_toggle(dark_sw, on_dark_mode_toggle, NULL);
+    ft_switch_on_change(dark_sw, on_dark_mode_toggle, NULL);
 
     /* ─── Secondary Property Bar (Photoshop-style Scrubbers) ──────────── */
     FtWidget prop_bar = ft_hbox_create(root, 0, 0, 960, 38);
     ft_widget_set_bounds(prop_bar, 0, 0, 960, 38);
     ft_container_set_padding(prop_bar, 12.0, 4.0);
-    ft_flexbox_set_gap(prop_bar, 10.0);
+    ft_flex_box_set_gap(prop_bar, 10.0);
     ft_widget_set_style(prop_bar, "background-color: rgba(100, 116, 139, 0.04); border-bottom: 1px solid rgba(100, 116, 139, 0.15);");
 
-    FtWidget card_lbl = ft_text_create(prop_bar, 0, 0, 100, 26, "Vector Card:");
+    FtWidget card_lbl = ft_label_create(prop_bar, 0, 0, 100, 26, "Vector Card:");
     ft_widget_set_style(card_lbl, "font-size: 11px; font-weight: bold; color: #64748b;");
 
-    s_scrub_x = ft_numberscrubber_create(prop_bar, 0, 0, 95, 26, "X");
-    ft_numberscrubber_set_value(s_scrub_x, s_shape_x);
-    ft_numberscrubber_set_suffix(s_scrub_x, "px");
-    ft_numberscrubber_on_change(s_scrub_x, on_scrub_x, NULL);
+    s_scrub_x = ft_number_scrubber_create(prop_bar, 0, 0, 95, 26, "X");
+    ft_number_scrubber_set_value(s_scrub_x, s_shape_x);
+    ft_number_scrubber_set_suffix(s_scrub_x, "px");
+    ft_number_scrubber_on_change(s_scrub_x, on_scrub_x, NULL);
 
-    s_scrub_y = ft_numberscrubber_create(prop_bar, 0, 0, 95, 26, "Y");
-    ft_numberscrubber_set_value(s_scrub_y, s_shape_y);
-    ft_numberscrubber_set_suffix(s_scrub_y, "px");
-    ft_numberscrubber_on_change(s_scrub_y, on_scrub_y, NULL);
+    s_scrub_y = ft_number_scrubber_create(prop_bar, 0, 0, 95, 26, "Y");
+    ft_number_scrubber_set_value(s_scrub_y, s_shape_y);
+    ft_number_scrubber_set_suffix(s_scrub_y, "px");
+    ft_number_scrubber_on_change(s_scrub_y, on_scrub_y, NULL);
 
-    s_scrub_w = ft_numberscrubber_create(prop_bar, 0, 0, 95, 26, "W");
-    ft_numberscrubber_set_value(s_scrub_w, s_shape_w);
-    ft_numberscrubber_set_suffix(s_scrub_w, "px");
-    ft_numberscrubber_on_change(s_scrub_w, on_scrub_w, NULL);
+    s_scrub_w = ft_number_scrubber_create(prop_bar, 0, 0, 95, 26, "W");
+    ft_number_scrubber_set_value(s_scrub_w, s_shape_w);
+    ft_number_scrubber_set_suffix(s_scrub_w, "px");
+    ft_number_scrubber_on_change(s_scrub_w, on_scrub_w, NULL);
 
-    s_scrub_h = ft_numberscrubber_create(prop_bar, 0, 0, 95, 26, "H");
-    ft_numberscrubber_set_value(s_scrub_h, s_shape_h);
-    ft_numberscrubber_set_suffix(s_scrub_h, "px");
-    ft_numberscrubber_on_change(s_scrub_h, on_scrub_h, NULL);
+    s_scrub_h = ft_number_scrubber_create(prop_bar, 0, 0, 95, 26, "H");
+    ft_number_scrubber_set_value(s_scrub_h, s_shape_h);
+    ft_number_scrubber_set_suffix(s_scrub_h, "px");
+    ft_number_scrubber_on_change(s_scrub_h, on_scrub_h, NULL);
 
     ft_spacer_create(prop_bar);
 
-    FtWidget zoom_lbl = ft_text_create(prop_bar, 0, 0, 50, 26, "Zoom:");
+    FtWidget zoom_lbl = ft_label_create(prop_bar, 0, 0, 50, 26, "Zoom:");
     ft_widget_set_style(zoom_lbl, "font-size: 11px; color: #64748b;");
 
-    s_scrub_zoom = ft_numberscrubber_create(prop_bar, 0, 0, 85, 26, "");
-    ft_numberscrubber_set_range(s_scrub_zoom, 5.0, 3200.0);
-    ft_numberscrubber_set_step(s_scrub_zoom, 5.0);
-    ft_numberscrubber_set_suffix(s_scrub_zoom, "%");
-    ft_numberscrubber_set_value(s_scrub_zoom, 100.0);
-    ft_numberscrubber_on_change(s_scrub_zoom, on_scrub_zoom, NULL);
+    s_scrub_zoom = ft_number_scrubber_create(prop_bar, 0, 0, 85, 26, "");
+    ft_number_scrubber_set_range(s_scrub_zoom, 5.0, 3200.0);
+    ft_number_scrubber_set_step(s_scrub_zoom, 5.0);
+    ft_number_scrubber_set_suffix(s_scrub_zoom, "%");
+    ft_number_scrubber_set_value(s_scrub_zoom, 100.0);
+    ft_number_scrubber_on_change(s_scrub_zoom, on_scrub_zoom, NULL);
 
     /* ─── Central Workspace: Rulers + Drawing Area ───────────────────── */
     /* Workspace container (VBox for top ruler + row container) */
@@ -521,27 +521,27 @@ int main(int argc, char** argv) {
     ft_widget_set_bounds(corner_box, 0, 0, 20, 20);
     ft_widget_set_style(corner_box, "background-color: rgba(100, 116, 139, 0.2); border-right: 1px solid rgba(100, 116, 139, 0.3); border-bottom: 1px solid rgba(100, 116, 139, 0.3);");
 
-    s_ruler_h = ft_ruler_create(top_ruler_row, FT_RULER_HORIZONTAL, 0, 0, 940, 20);
+    s_ruler_h = ft_ruler_create(top_ruler_row, FT_ORIENTATION_HORIZONTAL, 0, 0, 940, 20);
     ft_widget_set_flex_grow(s_ruler_h, 1.0);
 
     /* Row 2 of workspace: Left Vertical Ruler + Central Drawing Area */
     FtWidget main_canvas_row = ft_hbox_create(work_vbox, 0, 0, 960, 540);
     ft_widget_set_flex_grow(main_canvas_row, 1.0);
 
-    s_ruler_v = ft_ruler_create(main_canvas_row, FT_RULER_VERTICAL, 0, 0, 20, 540);
+    s_ruler_v = ft_ruler_create(main_canvas_row, FT_ORIENTATION_VERTICAL, 0, 0, 20, 540);
     ft_widget_set_bounds(s_ruler_v, 0, 0, 20, 540);
 
     /* Blank drawing area for our application canvas! */
-    s_drawing_area = ft_drawingarea_create(main_canvas_row, 0, 0, 940, 540);
+    s_drawing_area = ft_drawing_area_create(main_canvas_row, 0, 0, 940, 540);
     ft_widget_set_flex_grow(s_drawing_area, 1.0);
-    ft_drawingarea_on_paint(s_drawing_area, on_paint_canvas, NULL);
-    ft_drawingarea_on_mouse_down(s_drawing_area, on_mouse_down_canvas, NULL);
-    ft_drawingarea_on_mouse_move(s_drawing_area, on_mouse_move_canvas, NULL);
-    ft_drawingarea_on_mouse_up(s_drawing_area, on_mouse_up_canvas, NULL);
-    ft_drawingarea_on_mouse_wheel(s_drawing_area, on_mouse_wheel_canvas, NULL);
-    ft_drawingarea_on_key_down(s_drawing_area, on_key_down_canvas, NULL);
-    ft_drawingarea_on_key_up(s_drawing_area, on_key_up_canvas, NULL);
-    ft_drawingarea_on_resize(s_drawing_area, on_resize_canvas, NULL);
+    ft_drawing_area_on_paint(s_drawing_area, on_paint_canvas, NULL);
+    ft_drawing_area_on_mouse_down(s_drawing_area, on_mouse_down_canvas, NULL);
+    ft_drawing_area_on_mouse_move(s_drawing_area, on_mouse_move_canvas, NULL);
+    ft_drawing_area_on_mouse_up(s_drawing_area, on_mouse_up_canvas, NULL);
+    ft_drawing_area_on_mouse_wheel(s_drawing_area, on_mouse_wheel_canvas, NULL);
+    ft_drawing_area_on_key_down(s_drawing_area, on_key_down_canvas, NULL);
+    ft_drawing_area_on_key_up(s_drawing_area, on_key_up_canvas, NULL);
+    ft_drawing_area_on_resize(s_drawing_area, on_resize_canvas, NULL);
 
     /* ─── Bottom Status Bar ─────────────────────────────────────────── */
     FtWidget status_bar = ft_hbox_create(root, 0, 0, 960, 26);
@@ -549,15 +549,15 @@ int main(int argc, char** argv) {
     ft_container_set_padding(status_bar, 12.0, 3.0);
     ft_widget_set_style(status_bar, "background-color: rgba(100, 116, 139, 0.08); border-top: 1px solid rgba(100, 116, 139, 0.2);");
 
-    s_status_coords = ft_text_create(status_bar, 0, 0, 360, 20, "Doc: (0.0, 0.0) px | World: (0.0, 0.0)");
+    s_status_coords = ft_label_create(status_bar, 0, 0, 360, 20, "Doc: (0.0, 0.0) px | World: (0.0, 0.0)");
     ft_widget_set_style(s_status_coords, "font-size: 11px; color: #64748b;");
 
     ft_spacer_create(status_bar);
 
-    s_status_zoom = ft_text_create(status_bar, 0, 0, 120, 20, "Zoom: 100%");
+    s_status_zoom = ft_label_create(status_bar, 0, 0, 120, 20, "Zoom: 100%");
     ft_widget_set_style(s_status_zoom, "font-size: 11px; color: #0284c7; text-align: right;");
 
-    ft_flexbox_update_layout(root);
+    ft_flex_box_update_layout(root);
     /* Initial center fit view with computed layout geometry */
     on_btn_fit_doc(NULL, NULL);
 

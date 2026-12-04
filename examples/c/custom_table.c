@@ -126,12 +126,12 @@ int main(void) {
     FtBitmap icon_info = ft_bitmap_create_from_svg(SVG_HEADER_INFO, 16, 16);
 
     /* Description Label */
-    ft_text_create(win, 25, 20, 500, 24, "Customized Table with Header Icons, Item Icons & Owner-Draw Callbacks");
+    ft_label_create(win, 25, 20, 500, 24, "Customized Table with Header Icons, Item Icons & Owner-Draw Callbacks");
 
     /* Dark Mode Switch */
     FtWidget sw_dark = ft_switch_create(win, 670, 18, 120, 26, "Dark Mode");
     ft_switch_set_checked(sw_dark, ft_theme_get_dark_mode());
-    ft_switch_on_toggle(sw_dark, on_dark_toggle, NULL);
+    ft_switch_on_change(sw_dark, on_dark_toggle, NULL);
 
     /* Main Table */
     FtTable table = ft_table_create(win, 25, 60, 770, 390);

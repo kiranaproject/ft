@@ -138,43 +138,43 @@ int main(int argc, char* argv[]) {
     FtWidget win = ft_window_create(640, 480, "Floria Toolkit - CSS Button Styling Demo");
 
     /* 1. Header description */
-    ft_text_create(win, 30, 20, 580, 26, "CSS Styling Engine (backed by Floria.CSS)");
+    ft_label_create(win, 30, 20, 580, 26, "CSS Styling Engine (backed by Floria.CSS)");
 
     /* 2. Load the initial CSS rules into global stylesheet */
     int load_res = ft_style_load_css_string(custom_css);
     printf("CSS Stylesheet loaded: %s\n", load_res ? "SUCCESS" : "FAILED");
 
     /* Button 1: Unstyled default button (uses Floria Theme) */
-    ft_text_create(win, 30, 60, 280, 20, "Standard / Unstyled (Theme fallback):");
+    ft_label_create(win, 30, 60, 280, 20, "Standard / Unstyled (Theme fallback):");
     FtWidget btn_default = ft_button_create(win, 30, 85, 270, 38, "Theme Default Button");
     ft_button_on_click(btn_default, on_btn_click, "Default Theme");
 
     /* Button 2: CSS Class .btn-primary */
-    ft_text_create(win, 340, 60, 280, 20, "CSS Class (.btn-primary):");
+    ft_label_create(win, 340, 60, 280, 20, "CSS Class (.btn-primary):");
     FtWidget btn_primary = ft_button_create(win, 340, 85, 270, 38, "Primary Button");
     ft_widget_set_style_class(btn_primary, "btn-primary");
     ft_button_on_click(btn_primary, on_btn_click, "Primary");
 
     /* Button 3: CSS Class .btn-success (Pill shape) */
-    ft_text_create(win, 30, 145, 280, 20, "CSS Class (.btn-success / Pill):");
+    ft_label_create(win, 30, 145, 280, 20, "CSS Class (.btn-success / Pill):");
     FtWidget btn_success = ft_button_create(win, 30, 170, 270, 38, "Pill Success Button");
     ft_widget_set_style_class(btn_success, "btn-success");
     ft_button_on_click(btn_success, on_btn_click, "Success Pill");
 
     /* Button 4: CSS Class .btn-danger */
-    ft_text_create(win, 340, 145, 280, 20, "CSS Class (.btn-danger):");
+    ft_label_create(win, 340, 145, 280, 20, "CSS Class (.btn-danger):");
     FtWidget btn_danger = ft_button_create(win, 340, 170, 270, 38, "Danger Button");
     ft_widget_set_style_class(btn_danger, "btn-danger");
     ft_button_on_click(btn_danger, on_btn_click, "Danger");
 
     /* Button 5: CSS ID Selector #amber-card */
-    ft_text_create(win, 30, 230, 280, 20, "CSS ID Selector (#amber-card):");
+    ft_label_create(win, 30, 230, 280, 20, "CSS ID Selector (#amber-card):");
     FtWidget btn_amber = ft_button_create(win, 30, 255, 270, 38, "Amber Card Button");
     ft_widget_set_style_id(btn_amber, "amber-card");
     ft_button_on_click(btn_amber, on_btn_click, "Amber Card");
 
     /* Button 6: Inline CSS style (ft_widget_set_style) */
-    ft_text_create(win, 340, 230, 280, 20, "Inline CSS (ft_widget_set_style):");
+    ft_label_create(win, 340, 230, 280, 20, "Inline CSS (ft_widget_set_style):");
     FtWidget btn_inline = ft_button_create(win, 340, 255, 270, 38, "Purple Inline Style");
     ft_widget_set_style(btn_inline, "background-color: #8b5cf6; color: #ffffff; border-radius: 14px; border-width: 2px; border-color: #7c3aed; box-shadow: 1;");
     ft_button_on_click(btn_inline, on_btn_click, "Inline Purple");
@@ -184,9 +184,9 @@ int main(int argc, char* argv[]) {
     ft_button_on_click(btn_swap, on_swap_theme_click, NULL);
 
     /* Status labels at bottom */
-    ft_text_create(win, 30, 380, 580, 20, "Hover or click the buttons to see hover/active pseudo-class state changes.");
-    ft_text_create(win, 30, 405, 580, 20, "Click 'Swap Stylesheet' above to hot-swap between CSS themes at runtime.");
-    ft_text_create(win, 30, 430, 580, 20, "Unstyled widgets retain theme defaults while CSS widgets instantly restyle!");
+    ft_label_create(win, 30, 380, 580, 20, "Hover or click the buttons to see hover/active pseudo-class state changes.");
+    ft_label_create(win, 30, 405, 580, 20, "Click 'Swap Stylesheet' above to hot-swap between CSS themes at runtime.");
+    ft_label_create(win, 30, 430, 580, 20, "Unstyled widgets retain theme defaults while CSS widgets instantly restyle!");
 
     ft_widget_show(win);
     ft_main_loop();

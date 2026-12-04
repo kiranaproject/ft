@@ -118,7 +118,7 @@ static void update_status_labels(void) {
     }
 
     if (s_lbl_info) {
-        ft_text_set_text(s_lbl_info, info_buf);
+        ft_label_set_text(s_lbl_info, info_buf);
     }
 }
 
@@ -129,7 +129,7 @@ static void on_play_click(FtWidget widget, void* user_data) {
         ft_image_play(s_img);
         update_status_labels();
         if (s_lbl_status)
-            ft_text_set_text(s_lbl_status, "Action: Started playback");
+            ft_label_set_text(s_lbl_status, "Action: Started playback");
         printf("[AnimatedImages] Playback started\n");
     }
 }
@@ -141,7 +141,7 @@ static void on_pause_click(FtWidget widget, void* user_data) {
         ft_image_pause(s_img);
         update_status_labels();
         if (s_lbl_status)
-            ft_text_set_text(s_lbl_status, "Action: Paused playback");
+            ft_label_set_text(s_lbl_status, "Action: Paused playback");
         printf("[AnimatedImages] Playback paused\n");
     }
 }
@@ -153,7 +153,7 @@ static void on_stop_click(FtWidget widget, void* user_data) {
         ft_image_stop(s_img);
         update_status_labels();
         if (s_lbl_status)
-            ft_text_set_text(s_lbl_status, "Action: Stopped playback (rewound to frame 0)");
+            ft_label_set_text(s_lbl_status, "Action: Stopped playback (rewound to frame 0)");
         printf("[AnimatedImages] Playback stopped\n");
     }
 }
@@ -199,7 +199,7 @@ static void on_scale_mode_click(FtWidget widget, void* user_data) {
         char buf[128];
         snprintf(buf, sizeof(buf), "Action: Set scale mode to %s", mode_name);
         if (s_lbl_status)
-            ft_text_set_text(s_lbl_status, buf);
+            ft_label_set_text(s_lbl_status, buf);
         printf("[AnimatedImages] Scale mode changed to: %s\n", mode_name);
     }
 }
@@ -211,7 +211,7 @@ static void on_load_gif_click(FtWidget widget, void* user_data) {
         ft_image_load_memory(s_img, s_sample_gif, sizeof(s_sample_gif));
         update_status_labels();
         if (s_lbl_status)
-            ft_text_set_text(s_lbl_status, "Loaded sample GIF (3 frames, 32x32)");
+            ft_label_set_text(s_lbl_status, "Loaded sample GIF (3 frames, 32x32)");
         printf("[AnimatedImages] Loaded sample GIF\n");
     }
 }
@@ -223,7 +223,7 @@ static void on_load_apng_click(FtWidget widget, void* user_data) {
         ft_image_load_memory(s_img, s_sample_apng, sizeof(s_sample_apng));
         update_status_labels();
         if (s_lbl_status)
-            ft_text_set_text(s_lbl_status, "Loaded sample APNG (3 frames, 32x32)");
+            ft_label_set_text(s_lbl_status, "Loaded sample APNG (3 frames, 32x32)");
         printf("[AnimatedImages] Loaded sample APNG\n");
     }
 }
@@ -235,7 +235,7 @@ static void on_load_svg_click(FtWidget widget, void* user_data) {
         ft_image_load_svg_string(s_img, s_sample_svg);
         update_status_labels();
         if (s_lbl_status)
-            ft_text_set_text(s_lbl_status, "Loaded sample animated SVG (SMIL rotation, radius pulse, color cycling)");
+            ft_label_set_text(s_lbl_status, "Loaded sample animated SVG (SMIL rotation, radius pulse, color cycling)");
         printf("[AnimatedImages] Loaded sample animated SVG\n");
     }
 }
@@ -256,27 +256,27 @@ int main(int argc, char** argv) {
 
     /* Root vertical flexbox layout */
     FtWidget root_vbox = ft_vbox_create(s_win, 0, 0, 860, 620);
-    ft_flexbox_set_gap(root_vbox, 12);
+    ft_flex_box_set_gap(root_vbox, 12);
     ft_container_set_padding(root_vbox, 14, 14);
     ft_window_set_layout(s_win, root_vbox);
 
     /* ── Top Bar: Title & Theme Switch ── */
     FtWidget top_bar = ft_hbox_create(root_vbox, 0, 0, 0, 36);
-    ft_flexbox_set_gap(top_bar, 10);
-    ft_flexbox_set_align_items(top_bar, FT_ALIGN_CENTER);
+    ft_flex_box_set_gap(top_bar, 10);
+    ft_flex_box_set_align_items(top_bar, FT_ALIGN_CENTER);
     ft_widget_set_flex_grow(top_bar, 0.0);
 
-    FtWidget title = ft_text_create(top_bar, 0, 0, 0, 30, "🎞 Animated GIF, APNG & SVG Viewer");
-    ft_text_set_selectable(title, 0);
+    FtWidget title = ft_label_create(top_bar, 0, 0, 0, 30, "🎞 Animated GIF, APNG & SVG Viewer");
+    ft_label_set_selectable(title, 0);
     ft_widget_set_flex_grow(title, 1.0);
 
     FtWidget sw_dark = ft_switch_create(top_bar, 0, 0, 130, 26, "Dark Mode");
     ft_switch_set_checked(sw_dark, ft_theme_get_dark_mode());
-    ft_switch_on_toggle(sw_dark, on_dark_mode_toggle, NULL);
+    ft_switch_on_change(sw_dark, on_dark_mode_toggle, NULL);
 
     /* ── Workspace: Split into Viewport (left) and Controls (right) ── */
     FtWidget workspace = ft_hbox_create(root_vbox, 0, 0, 0, 0);
-    ft_flexbox_set_gap(workspace, 14);
+    ft_flex_box_set_gap(workspace, 14);
     ft_widget_set_flex_grow(workspace, 1.0);
 
     /* Left Viewport Panel */
@@ -302,14 +302,14 @@ int main(int argc, char** argv) {
 
     /* Right Control Sidebar */
     FtWidget controls_panel = ft_vbox_create(workspace, 0, 0, 260, 0);
-    ft_flexbox_set_gap(controls_panel, 8);
+    ft_flex_box_set_gap(controls_panel, 8);
     ft_container_set_padding(controls_panel, 12, 12);
     ft_container_set_draw_frame(controls_panel, 1);
     ft_container_set_corner_radius(controls_panel, 8.0);
     ft_widget_set_flex_grow(controls_panel, 0.0);
 
-    FtWidget lbl_ctrl_title = ft_text_create(controls_panel, 0, 0, 236, 24, "Playback Controls");
-    ft_text_set_selectable(lbl_ctrl_title, 0);
+    FtWidget lbl_ctrl_title = ft_label_create(controls_panel, 0, 0, 236, 24, "Playback Controls");
+    ft_label_set_selectable(lbl_ctrl_title, 0);
 
     /* Play / Pause / Stop buttons */
     FtWidget btn_play = ft_button_create(controls_panel, 0, 0, 236, 32, "▶ Play");
@@ -323,7 +323,7 @@ int main(int argc, char** argv) {
 
     /* Frame stepping row */
     FtWidget step_row = ft_hbox_create(controls_panel, 0, 0, 236, 32);
-    ft_flexbox_set_gap(step_row, 6);
+    ft_flex_box_set_gap(step_row, 6);
     ft_widget_set_flex_grow(step_row, 0.0);
 
     FtWidget btn_prev = ft_button_create(step_row, 0, 0, 0, 32, "⏮ Prev");
@@ -335,8 +335,8 @@ int main(int argc, char** argv) {
     ft_button_on_click(btn_next, on_next_frame_click, NULL);
 
     /* Scale mode buttons */
-    FtWidget lbl_scale = ft_text_create(controls_panel, 0, 0, 236, 22, "Scaling Modes");
-    ft_text_set_selectable(lbl_scale, 0);
+    FtWidget lbl_scale = ft_label_create(controls_panel, 0, 0, 236, 22, "Scaling Modes");
+    ft_label_set_selectable(lbl_scale, 0);
 
     FtWidget btn_fit = ft_button_create(controls_panel, 0, 0, 236, 30, "Scale: Fit (Aspect Ratio)");
     ft_button_on_click(btn_fit, on_scale_mode_click, (void*)(intptr_t)FT_IMAGE_SCALE_FIT);
@@ -351,8 +351,8 @@ int main(int argc, char** argv) {
     ft_button_on_click(btn_none, on_scale_mode_click, (void*)(intptr_t)FT_IMAGE_SCALE_NONE);
 
     /* Switch embedded samples */
-    FtWidget lbl_samples = ft_text_create(controls_panel, 0, 0, 236, 22, "Built-in Fixtures");
-    ft_text_set_selectable(lbl_samples, 0);
+    FtWidget lbl_samples = ft_label_create(controls_panel, 0, 0, 236, 22, "Built-in Fixtures");
+    ft_label_set_selectable(lbl_samples, 0);
 
     FtWidget btn_sample_gif = ft_button_create(controls_panel, 0, 0, 236, 30, "Load Sample GIF");
     ft_button_on_click(btn_sample_gif, on_load_gif_click, NULL);
@@ -365,21 +365,21 @@ int main(int argc, char** argv) {
 
     /* ── Bottom Status Bar ── */
     FtWidget bottom_bar = ft_vbox_create(root_vbox, 0, 0, 0, 48);
-    ft_flexbox_set_gap(bottom_bar, 2);
+    ft_flex_box_set_gap(bottom_bar, 2);
     ft_container_set_padding(bottom_bar, 6, 8);
     ft_container_set_draw_frame(bottom_bar, 1);
     ft_container_set_corner_radius(bottom_bar, 6.0);
     ft_widget_set_flex_grow(bottom_bar, 0.0);
 
-    s_lbl_info = ft_text_create(bottom_bar, 0, 0, 0, 20, "Metadata: Ready");
-    ft_text_set_selectable(s_lbl_info, 0);
+    s_lbl_info = ft_label_create(bottom_bar, 0, 0, 0, 20, "Metadata: Ready");
+    ft_label_set_selectable(s_lbl_info, 0);
 
-    s_lbl_status = ft_text_create(bottom_bar, 0, 0, 0, 20, "Ready. Use buttons to control playback or pass image path as argument.");
-    ft_text_set_selectable(s_lbl_status, 0);
+    s_lbl_status = ft_label_create(bottom_bar, 0, 0, 0, 20, "Ready. Use buttons to control playback or pass image path as argument.");
+    ft_label_set_selectable(s_lbl_status, 0);
 
     update_status_labels();
 
-    ft_flexbox_update_layout(root_vbox);
+    ft_flex_box_update_layout(root_vbox);
     ft_widget_show(s_win);
 
     printf("[AnimatedImages] Starting event loop...\n");

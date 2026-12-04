@@ -786,7 +786,7 @@ begin
   Btn.SetBounds(x, y, w, h);
   if w > 0 then Btn.PreferredWidth := w;
   if h > 0 then Btn.PreferredHeight := h;
-  Btn.Caption := StrPas(caption);
+  Btn.Text := StrPas(caption);
   if Assigned(parent) and (TObject(parent) is TFtContainer) then
     TFtContainer(parent).UpdateScrollBars();
   Result := Pointer(Btn);
@@ -810,7 +810,7 @@ begin
   Btn.SetBounds(x, y, w, h);
   if w > 0 then Btn.PreferredWidth := w;
   if h > 0 then Btn.PreferredHeight := h;
-  Btn.Caption := StrPas(caption);
+  Btn.Text := StrPas(caption);
   if Assigned(parent) and (TObject(parent) is TFtContainer) then
     TFtContainer(parent).UpdateScrollBars();
   Result := Pointer(Btn);
@@ -921,23 +921,23 @@ begin
     Result := 0;
 end;
 
-procedure ft_button_set_caption(button: Pointer; caption: PChar); cdecl; export;
+procedure ft_button_set_text(button: Pointer; caption: PChar); cdecl; export;
 begin
   if Assigned(button) and (TObject(button) is TFtButton) then
   begin
     if Assigned(caption) then
-      TFtButton(button).Caption := StrPas(caption)
+      TFtButton(button).Text := StrPas(caption)
     else
-      TFtButton(button).Caption := '';
+      TFtButton(button).Text := '';
     TFtButton(button).Invalidate();
   end;
 end;
 
-function ft_button_get_caption(button: Pointer): PChar; cdecl; export;
+function ft_button_get_text(button: Pointer): PChar; cdecl; export;
 begin
   Result := nil;
   if Assigned(button) and (TObject(button) is TFtButton) then
-    Result := PChar(TFtButton(button).Caption);
+    Result := PChar(TFtButton(button).Text);
 end;
 
 procedure ft_button_set_icon_file(button: Pointer; filepath: PChar); cdecl; export;
@@ -1036,22 +1036,22 @@ begin
   end;
 end;
 
-procedure ft_button_set_align(button: Pointer; alignment: cint32); cdecl; export;
+procedure ft_button_set_alignment(button: Pointer; alignment: cint32); cdecl; export;
 var
   btn: TFtButton;
 begin
   if not Assigned(button) or not (TObject(button) is TFtButton) then Exit;
   btn := TFtButton(button);
   case alignment of
-    0: btn.Alignment := taLeft;
-    1: btn.Alignment := taCenter;
-    2: btn.Alignment := taRight;
+    0: btn.Alignment := fttaLeft;
+    1: btn.Alignment := fttaCenter;
+    2: btn.Alignment := fttaRight;
   else
-    btn.Alignment := taCenter;
+    btn.Alignment := fttaCenter;
   end;
 end;
 
-function ft_button_get_align(button: Pointer): cint32; cdecl; export;
+function ft_button_get_alignment(button: Pointer): cint32; cdecl; export;
 var
   btn: TFtButton;
 begin
@@ -1059,9 +1059,9 @@ begin
   if not Assigned(button) or not (TObject(button) is TFtButton) then Exit;
   btn := TFtButton(button);
   case btn.GetEffectiveAlignment() of
-    taLeft: Result := 0;
-    taCenter: Result := 1;
-    taRight: Result := 2;
+    fttaLeft: Result := 0;
+    fttaCenter: Result := 1;
+    fttaRight: Result := 2;
   end;
 end;
 
@@ -1208,17 +1208,17 @@ begin
   if (kind >= 0) and (kind <= Ord(High(TFtWindowButtonKind))) then
     k := TFtWindowButtonKind(kind)
   else
-    k := wbkClose;
+    k := ftwbClose;
 
   if (style >= 0) and (style <= Ord(High(TFtWindowButtonStyle))) then
     st := TFtWindowButtonStyle(style)
   else
-    st := wbsCircle;
+    st := ftwsCircle;
 
   if (state >= 0) and (state <= Ord(High(TFtButtonState))) then
     btnSt := TFtButtonState(state)
   else
-    btnSt := bsNormal;
+    btnSt := ftbsNormal;
 
   TFtWindowButton.DrawWindowButton(
     TFtCanvas(canvas),
@@ -1240,9 +1240,9 @@ begin
   if w > 0 then Sw.PreferredWidth := w;
   if h > 0 then Sw.PreferredHeight := h;
   if Assigned(caption) then
-    Sw.Caption := StrPas(caption)
+    Sw.Text := StrPas(caption)
   else
-    Sw.Caption := '';
+    Sw.Text := '';
   if Assigned(parent) and (TObject(parent) is TFtContainer) then
     TFtContainer(parent).UpdateScrollBars();
   Result := Pointer(Sw);
@@ -1286,18 +1286,13 @@ begin
     Result := 0;
 end;
 
-procedure ft_switch_on_toggle(switch_widget: Pointer; callback: TFtSwitchCallback; user_data: Pointer); cdecl; export;
+procedure ft_switch_on_change(switch_widget: Pointer; callback: TFtSwitchCallback; user_data: Pointer); cdecl; export;
 begin
   if Assigned(switch_widget) and (TObject(switch_widget) is TFtSwitch) then
   begin
-    TFtSwitch(switch_widget).OnToggle := callback;
+    TFtSwitch(switch_widget).OnChange := callback;
     TFtSwitch(switch_widget).UserData := user_data;
   end;
-end;
-
-procedure ft_switch_on_change(switch_widget: Pointer; callback: TFtSwitchCallback; user_data: Pointer); cdecl; export;
-begin
-  ft_switch_on_toggle(switch_widget, callback, user_data);
 end;
 
 procedure ft_switch_on_hover(switch_widget: Pointer; callback: TFtSwitchHoverCallback; user_data: Pointer); cdecl; export;
@@ -1337,23 +1332,23 @@ begin
     Result := -1;
 end;
 
-procedure ft_switch_set_caption(switch_widget: Pointer; caption: PChar); cdecl; export;
+procedure ft_switch_set_text(switch_widget: Pointer; caption: PChar); cdecl; export;
 begin
   if Assigned(switch_widget) and (TObject(switch_widget) is TFtSwitch) then
   begin
     if Assigned(caption) then
-      TFtSwitch(switch_widget).Caption := StrPas(caption)
+      TFtSwitch(switch_widget).Text := StrPas(caption)
     else
-      TFtSwitch(switch_widget).Caption := '';
+      TFtSwitch(switch_widget).Text := '';
     TFtSwitch(switch_widget).Invalidate();
   end;
 end;
 
-function ft_switch_get_caption(switch_widget: Pointer): PChar; cdecl; export;
+function ft_switch_get_text(switch_widget: Pointer): PChar; cdecl; export;
 begin
   if Assigned(switch_widget) and (TObject(switch_widget) is TFtSwitch) then
   begin
-    gLastSwitchCaption := TFtSwitch(switch_widget).Caption;
+    gLastSwitchCaption := TFtSwitch(switch_widget).Text;
     Result := PChar(gLastSwitchCaption);
   end
   else
@@ -1373,7 +1368,7 @@ begin
     Result := TFtSwitch(switch_widget).TransitionDuration;
 end;
 
-function ft_text_create(parent: Pointer; x, y, w, h: cint32; text: PChar): Pointer; cdecl; export;
+function ft_label_create(parent: Pointer; x, y, w, h: cint32; text: PChar): Pointer; cdecl; export;
 var
   strText: string;
 begin
@@ -1382,11 +1377,11 @@ begin
   else
     strText := '';
   AdjustChildCoordinates(parent, x, y);
-  Result := Pointer(TFtText.Create(TFtWidget(parent), strText));
+  Result := Pointer(TFtLabel.Create(TFtWidget(parent), strText));
   if (w <= 0) and Assigned(Result) then
-    w := TFtText(Result).GetPreferredWidth();
+    w := TFtLabel(Result).GetPreferredWidth();
   if (h <= 0) and Assigned(Result) then
-    h := TFtText(Result).GetPreferredHeight();
+    h := TFtLabel(Result).GetPreferredHeight();
   TFtWidget(Result).SetBounds(x, y, w, h);
   if w > 0 then TFtWidget(Result).PreferredWidth := w;
   if h > 0 then TFtWidget(Result).PreferredHeight := h;
@@ -1394,90 +1389,90 @@ begin
     TFtContainer(parent).UpdateScrollBars();
 end;
 
-procedure ft_text_set_text(text_widget: Pointer; text: PChar); cdecl; export;
+procedure ft_label_set_text(text_widget: Pointer; text: PChar); cdecl; export;
 begin
-  if Assigned(text_widget) and (TObject(text_widget) is TFtText) then
+  if Assigned(text_widget) and (TObject(text_widget) is TFtLabel) then
   begin
     if Assigned(text) then
-      TFtText(text_widget).Text := StrPas(text)
+      TFtLabel(text_widget).Text := StrPas(text)
     else
-      TFtText(text_widget).Text := '';
+      TFtLabel(text_widget).Text := '';
   end;
 end;
 
-function ft_text_get_text(text_widget: Pointer): PChar; cdecl; export;
+function ft_label_get_text(text_widget: Pointer): PChar; cdecl; export;
 begin
-  if Assigned(text_widget) and (TObject(text_widget) is TFtText) then
+  if Assigned(text_widget) and (TObject(text_widget) is TFtLabel) then
   begin
-    gLastTextValue := TFtText(text_widget).Text;
+    gLastTextValue := TFtLabel(text_widget).Text;
     Result := PChar(gLastTextValue);
   end
   else
     Result := nil;
 end;
 
-procedure ft_text_set_selectable(text_widget: Pointer; selectable: cint32); cdecl; export;
+procedure ft_label_set_selectable(text_widget: Pointer; selectable: cint32); cdecl; export;
 begin
-  if Assigned(text_widget) and (TObject(text_widget) is TFtText) then
-    TFtText(text_widget).Selectable := (selectable <> 0);
+  if Assigned(text_widget) and (TObject(text_widget) is TFtLabel) then
+    TFtLabel(text_widget).Selectable := (selectable <> 0);
 end;
 
-function ft_text_get_selectable(text_widget: Pointer): cint32; cdecl; export;
+function ft_label_get_selectable(text_widget: Pointer): cint32; cdecl; export;
 begin
-  if Assigned(text_widget) and (TObject(text_widget) is TFtText) and TFtText(text_widget).Selectable then
+  if Assigned(text_widget) and (TObject(text_widget) is TFtLabel) and TFtLabel(text_widget).Selectable then
     Result := 1
   else
     Result := 0;
 end;
 
-function ft_text_get_selected_text(text_widget: Pointer): PChar; cdecl; export;
+function ft_label_get_selected_text(text_widget: Pointer): PChar; cdecl; export;
 begin
-  if Assigned(text_widget) and (TObject(text_widget) is TFtText) then
+  if Assigned(text_widget) and (TObject(text_widget) is TFtLabel) then
   begin
-    gLastSelectedText := TFtText(text_widget).SelectedText;
+    gLastSelectedText := TFtLabel(text_widget).SelectedText;
     Result := PChar(gLastSelectedText);
   end
   else
     Result := nil;
 end;
 
-procedure ft_text_select_all(text_widget: Pointer); cdecl; export;
+procedure ft_label_select_all(text_widget: Pointer); cdecl; export;
 begin
-  if Assigned(text_widget) and (TObject(text_widget) is TFtText) then
-    TFtText(text_widget).SelectAll();
+  if Assigned(text_widget) and (TObject(text_widget) is TFtLabel) then
+    TFtLabel(text_widget).SelectAll();
 end;
 
-procedure ft_text_clear_selection(text_widget: Pointer); cdecl; export;
+procedure ft_label_clear_selection(text_widget: Pointer); cdecl; export;
 begin
-  if Assigned(text_widget) and (TObject(text_widget) is TFtText) then
-    TFtText(text_widget).ClearSelection();
+  if Assigned(text_widget) and (TObject(text_widget) is TFtLabel) then
+    TFtLabel(text_widget).ClearSelection();
 end;
 
-procedure ft_text_copy(text_widget: Pointer); cdecl; export;
+procedure ft_label_copy(text_widget: Pointer); cdecl; export;
 begin
-  if Assigned(text_widget) and (TObject(text_widget) is TFtText) then
-    TFtText(text_widget).CopyToClipboard();
+  if Assigned(text_widget) and (TObject(text_widget) is TFtLabel) then
+    TFtLabel(text_widget).CopyToClipboard();
 end;
 
-procedure ft_text_set_alignment(text_widget: Pointer; alignment: cint32); cdecl; export;
+procedure ft_label_set_alignment(text_widget: Pointer; alignment: cint32); cdecl; export;
 begin
-  if Assigned(text_widget) and (TObject(text_widget) is TFtText) then
+  if Assigned(text_widget) and (TObject(text_widget) is TFtLabel) then
   begin
     case alignment of
-      1: TFtText(text_widget).Alignment := taCenter;
-      2: TFtText(text_widget).Alignment := taRight;
-      else TFtText(text_widget).Alignment := taLeft;
+      1: TFtLabel(text_widget).Alignment := fttaCenter;
+      2: TFtLabel(text_widget).Alignment := fttaRight;
+      else TFtLabel(text_widget).Alignment := fttaLeft;
     end;
   end;
 end;
 
-function ft_text_get_alignment(text_widget: Pointer): cint32; cdecl; export;
+function ft_label_get_alignment(text_widget: Pointer): cint32; cdecl; export;
 begin
-  if Assigned(text_widget) and (TObject(text_widget) is TFtText) then
+  if Assigned(text_widget) and (TObject(text_widget) is TFtLabel) then
   begin
-    case TFtText(text_widget).Alignment of
-      taCenter: Result := 1;
-      taRight:  Result := 2;
+    case TFtLabel(text_widget).Alignment of
+      fttaCenter: Result := 1;
+      fttaRight:  Result := 2;
       else      Result := 0;
     end;
   end
@@ -1485,40 +1480,40 @@ begin
     Result := 0;
 end;
 
-procedure ft_text_set_color(text_widget: Pointer; r, g, b: Double); cdecl; export;
+procedure ft_label_set_color(text_widget: Pointer; r, g, b: Double); cdecl; export;
 begin
-  if Assigned(text_widget) and (TObject(text_widget) is TFtText) then
-    TFtText(text_widget).SetColor(r, g, b);
+  if Assigned(text_widget) and (TObject(text_widget) is TFtLabel) then
+    TFtLabel(text_widget).SetColor(r, g, b);
 end;
 
-procedure ft_text_reset_color(text_widget: Pointer); cdecl; export;
+procedure ft_label_reset_color(text_widget: Pointer); cdecl; export;
 begin
-  if Assigned(text_widget) and (TObject(text_widget) is TFtText) then
-    TFtText(text_widget).ResetColor();
+  if Assigned(text_widget) and (TObject(text_widget) is TFtLabel) then
+    TFtLabel(text_widget).ResetColor();
 end;
 
-procedure ft_text_set_word_wrap(text_widget: Pointer; word_wrap: cint32); cdecl; export;
+procedure ft_label_set_word_wrap(text_widget: Pointer; word_wrap: cint32); cdecl; export;
 begin
-  if Assigned(text_widget) and (TObject(text_widget) is TFtText) then
-    TFtText(text_widget).WordWrap := (word_wrap <> 0);
+  if Assigned(text_widget) and (TObject(text_widget) is TFtLabel) then
+    TFtLabel(text_widget).WordWrap := (word_wrap <> 0);
 end;
 
-function ft_text_get_word_wrap(text_widget: Pointer): cint32; cdecl; export;
+function ft_label_get_word_wrap(text_widget: Pointer): cint32; cdecl; export;
 begin
-  if Assigned(text_widget) and (TObject(text_widget) is TFtText) then
-    Result := Ord(TFtText(text_widget).WordWrap)
+  if Assigned(text_widget) and (TObject(text_widget) is TFtLabel) then
+    Result := Ord(TFtLabel(text_widget).WordWrap)
   else
     Result := 0;
 end;
 
-procedure ft_text_set_wrap(text_widget: Pointer; wrap: cint32); cdecl; export;
+procedure ft_label_set_wrap(text_widget: Pointer; wrap: cint32); cdecl; export;
 begin
-  ft_text_set_word_wrap(text_widget, wrap);
+  ft_label_set_word_wrap(text_widget, wrap);
 end;
 
-function ft_text_get_wrap(text_widget: Pointer): cint32; cdecl; export;
+function ft_label_get_wrap(text_widget: Pointer): cint32; cdecl; export;
 begin
-  Result := ft_text_get_word_wrap(text_widget);
+  Result := ft_label_get_word_wrap(text_widget);
 end;
 
 procedure ft_clipboard_set_text(text: PChar); cdecl; export;
@@ -2063,7 +2058,7 @@ end;
 
 { TextArea Widgets (Multi-line) }
 
-function ft_textarea_create(parent: Pointer; x, y, w, h: cint32; text: PChar): Pointer; cdecl; export;
+function ft_text_area_create(parent: Pointer; x, y, w, h: cint32; text: PChar): Pointer; cdecl; export;
 var
   strText: string;
   ta: TFtTextArea;
@@ -2083,7 +2078,7 @@ begin
   Result := Pointer(ta);
 end;
 
-procedure ft_textarea_set_text(textarea_widget: Pointer; text: PChar); cdecl; export;
+procedure ft_text_area_set_text(textarea_widget: Pointer; text: PChar); cdecl; export;
 begin
   if Assigned(textarea_widget) and (TObject(textarea_widget) is TFtTextArea) then
   begin
@@ -2094,7 +2089,7 @@ begin
   end;
 end;
 
-function ft_textarea_get_text(textarea_widget: Pointer): PChar; cdecl; export;
+function ft_text_area_get_text(textarea_widget: Pointer): PChar; cdecl; export;
 begin
   if Assigned(textarea_widget) and (TObject(textarea_widget) is TFtTextArea) then
   begin
@@ -2105,7 +2100,7 @@ begin
     Result := nil;
 end;
 
-procedure ft_textarea_set_placeholder(textarea_widget: Pointer; placeholder: PChar); cdecl; export;
+procedure ft_text_area_set_placeholder(textarea_widget: Pointer; placeholder: PChar); cdecl; export;
 begin
   if Assigned(textarea_widget) and (TObject(textarea_widget) is TFtTextArea) then
   begin
@@ -2116,7 +2111,7 @@ begin
   end;
 end;
 
-function ft_textarea_get_placeholder(textarea_widget: Pointer): PChar; cdecl; export;
+function ft_text_area_get_placeholder(textarea_widget: Pointer): PChar; cdecl; export;
 begin
   if Assigned(textarea_widget) and (TObject(textarea_widget) is TFtTextArea) then
   begin
@@ -2127,13 +2122,13 @@ begin
     Result := nil;
 end;
 
-procedure ft_textarea_set_readonly(textarea_widget: Pointer; readonly_mode: cint32); cdecl; export;
+procedure ft_text_area_set_readonly(textarea_widget: Pointer; readonly_mode: cint32); cdecl; export;
 begin
   if Assigned(textarea_widget) and (TObject(textarea_widget) is TFtTextArea) then
     TFtTextArea(textarea_widget).ReadOnly := (readonly_mode <> 0);
 end;
 
-function ft_textarea_get_readonly(textarea_widget: Pointer): cint32; cdecl; export;
+function ft_text_area_get_readonly(textarea_widget: Pointer): cint32; cdecl; export;
 begin
   if Assigned(textarea_widget) and (TObject(textarea_widget) is TFtTextArea) and TFtTextArea(textarea_widget).ReadOnly then
     Result := 1
@@ -2141,7 +2136,7 @@ begin
     Result := 0;
 end;
 
-procedure ft_textarea_on_change(textarea_widget: Pointer; callback: TFtTextAreaChangeCallback; user_data: Pointer); cdecl; export;
+procedure ft_text_area_on_change(textarea_widget: Pointer; callback: TFtTextAreaChangeCallback; user_data: Pointer); cdecl; export;
 begin
   if Assigned(textarea_widget) and (TObject(textarea_widget) is TFtTextArea) then
   begin
@@ -2150,13 +2145,13 @@ begin
   end;
 end;
 
-procedure ft_textarea_set_corner_radius(textarea_widget: Pointer; radius: Double); cdecl; export;
+procedure ft_text_area_set_corner_radius(textarea_widget: Pointer; radius: Double); cdecl; export;
 begin
   if Assigned(textarea_widget) and (TObject(textarea_widget) is TFtTextArea) then
     TFtTextArea(textarea_widget).CornerRadius := radius;
 end;
 
-function ft_textarea_get_corner_radius(textarea_widget: Pointer): Double; cdecl; export;
+function ft_text_area_get_corner_radius(textarea_widget: Pointer): Double; cdecl; export;
 begin
   if Assigned(textarea_widget) and (TObject(textarea_widget) is TFtTextArea) then
     Result := TFtTextArea(textarea_widget).CornerRadius
@@ -2164,22 +2159,22 @@ begin
     Result := 0.0;
 end;
 
-procedure ft_textarea_set_scrollbar_mode(textarea_widget: Pointer; mode: cint32); cdecl; export;
+procedure ft_text_area_set_scrollbar_mode(textarea_widget: Pointer; mode: cint32); cdecl; export;
 begin
   if Assigned(textarea_widget) and (TObject(textarea_widget) is TFtTextArea) then
   begin
     case mode of
-      0: TFtTextArea(textarea_widget).ScrollBarMode := ftSbModeNone;
-      1: TFtTextArea(textarea_widget).ScrollBarMode := ftSbModeHorizontalOnly;
-      2: TFtTextArea(textarea_widget).ScrollBarMode := ftSbModeVerticalOnly;
-      3: TFtTextArea(textarea_widget).ScrollBarMode := ftSbModeAutoBoth;
+      0: TFtTextArea(textarea_widget).ScrollBarMode := ftsbmNone;
+      1: TFtTextArea(textarea_widget).ScrollBarMode := ftsbmHorizontalOnly;
+      2: TFtTextArea(textarea_widget).ScrollBarMode := ftsbmVerticalOnly;
+      3: TFtTextArea(textarea_widget).ScrollBarMode := ftsbmAutoBoth;
     else
-      TFtTextArea(textarea_widget).ScrollBarMode := ftSbModeAutoBoth;
+      TFtTextArea(textarea_widget).ScrollBarMode := ftsbmAutoBoth;
     end;
   end;
 end;
 
-function ft_textarea_get_scrollbar_mode(textarea_widget: Pointer): cint32; cdecl; export;
+function ft_text_area_get_scrollbar_mode(textarea_widget: Pointer): cint32; cdecl; export;
 begin
   if Assigned(textarea_widget) and (TObject(textarea_widget) is TFtTextArea) then
     Result := Ord(TFtTextArea(textarea_widget).ScrollBarMode)
@@ -2187,7 +2182,7 @@ begin
     Result := 0;
 end;
 
-function ft_textarea_get_vscrollbar(textarea_widget: Pointer): Pointer; cdecl; export;
+function ft_text_area_get_vscrollbar(textarea_widget: Pointer): Pointer; cdecl; export;
 begin
   if Assigned(textarea_widget) and (TObject(textarea_widget) is TFtTextArea) then
     Result := Pointer(TFtTextArea(textarea_widget).VScrollBar)
@@ -2195,7 +2190,7 @@ begin
     Result := nil;
 end;
 
-function ft_textarea_get_hscrollbar(textarea_widget: Pointer): Pointer; cdecl; export;
+function ft_text_area_get_hscrollbar(textarea_widget: Pointer): Pointer; cdecl; export;
 begin
   if Assigned(textarea_widget) and (TObject(textarea_widget) is TFtTextArea) then
     Result := Pointer(TFtTextArea(textarea_widget).HScrollBar)
@@ -2205,15 +2200,15 @@ end;
 
 { ScrollBar Widgets }
 
-function ft_scrollbar_create(parent: Pointer; x, y, w, h: cint32; orientation: cint32): Pointer; cdecl; export;
+function ft_scroll_bar_create(parent: Pointer; x, y, w, h: cint32; orientation: cint32): Pointer; cdecl; export;
 var
-  orient: TFtScrollBarOrientation;
+  orient: TFtOrientation;
   sb: TFtScrollBar;
 begin
   if orientation = 0 then
-    orient := ftSbHorizontal
+    orient := ftoHorizontal
   else
-    orient := ftSbVertical;
+    orient := ftoVertical;
   AdjustChildCoordinates(parent, x, y);
   sb := TFtScrollBar.Create(TFtWidget(parent), orient);
   sb.X := x;
@@ -2225,38 +2220,38 @@ begin
   Result := Pointer(sb);
 end;
 
-procedure ft_scrollbar_set_orientation(scrollbar_widget: Pointer; orientation: cint32); cdecl; export;
+procedure ft_scroll_bar_set_orientation(scrollbar_widget: Pointer; orientation: cint32); cdecl; export;
 begin
   if Assigned(scrollbar_widget) and (TObject(scrollbar_widget) is TFtScrollBar) then
   begin
     if orientation = 0 then
-      TFtScrollBar(scrollbar_widget).Orientation := ftSbHorizontal
+      TFtScrollBar(scrollbar_widget).Orientation := ftoHorizontal
     else
-      TFtScrollBar(scrollbar_widget).Orientation := ftSbVertical;
+      TFtScrollBar(scrollbar_widget).Orientation := ftoVertical;
   end;
 end;
 
-function ft_scrollbar_get_orientation(scrollbar_widget: Pointer): cint32; cdecl; export;
+function ft_scroll_bar_get_orientation(scrollbar_widget: Pointer): cint32; cdecl; export;
 begin
-  if Assigned(scrollbar_widget) and (TObject(scrollbar_widget) is TFtScrollBar) and (TFtScrollBar(scrollbar_widget).Orientation = ftSbVertical) then
+  if Assigned(scrollbar_widget) and (TObject(scrollbar_widget) is TFtScrollBar) and (TFtScrollBar(scrollbar_widget).Orientation = ftoVertical) then
     Result := 1
   else
     Result := 0;
 end;
 
-procedure ft_scrollbar_set_range(scrollbar_widget: Pointer; min, max, page_size: Double); cdecl; export;
+procedure ft_scroll_bar_set_range(scrollbar_widget: Pointer; min, max, page_size: Double); cdecl; export;
 begin
   if Assigned(scrollbar_widget) and (TObject(scrollbar_widget) is TFtScrollBar) then
     TFtScrollBar(scrollbar_widget).SetRange(min, max, page_size);
 end;
 
-procedure ft_scrollbar_set_value(scrollbar_widget: Pointer; value: Double); cdecl; export;
+procedure ft_scroll_bar_set_value(scrollbar_widget: Pointer; value: Double); cdecl; export;
 begin
   if Assigned(scrollbar_widget) and (TObject(scrollbar_widget) is TFtScrollBar) then
     TFtScrollBar(scrollbar_widget).Value := value;
 end;
 
-function ft_scrollbar_get_value(scrollbar_widget: Pointer): Double; cdecl; export;
+function ft_scroll_bar_get_value(scrollbar_widget: Pointer): Double; cdecl; export;
 begin
   if Assigned(scrollbar_widget) and (TObject(scrollbar_widget) is TFtScrollBar) then
     Result := TFtScrollBar(scrollbar_widget).Value
@@ -2264,7 +2259,7 @@ begin
     Result := 0.0;
 end;
 
-function ft_scrollbar_get_min(scrollbar_widget: Pointer): Double; cdecl; export;
+function ft_scroll_bar_get_min(scrollbar_widget: Pointer): Double; cdecl; export;
 begin
   if Assigned(scrollbar_widget) and (TObject(scrollbar_widget) is TFtScrollBar) then
     Result := TFtScrollBar(scrollbar_widget).Min
@@ -2272,7 +2267,7 @@ begin
     Result := 0.0;
 end;
 
-function ft_scrollbar_get_max(scrollbar_widget: Pointer): Double; cdecl; export;
+function ft_scroll_bar_get_max(scrollbar_widget: Pointer): Double; cdecl; export;
 begin
   if Assigned(scrollbar_widget) and (TObject(scrollbar_widget) is TFtScrollBar) then
     Result := TFtScrollBar(scrollbar_widget).Max
@@ -2280,7 +2275,7 @@ begin
     Result := 0.0;
 end;
 
-function ft_scrollbar_get_page_size(scrollbar_widget: Pointer): Double; cdecl; export;
+function ft_scroll_bar_get_page_size(scrollbar_widget: Pointer): Double; cdecl; export;
 begin
   if Assigned(scrollbar_widget) and (TObject(scrollbar_widget) is TFtScrollBar) then
     Result := TFtScrollBar(scrollbar_widget).PageSize
@@ -2288,13 +2283,13 @@ begin
     Result := 0.0;
 end;
 
-procedure ft_scrollbar_set_step(scrollbar_widget: Pointer; step: Double); cdecl; export;
+procedure ft_scroll_bar_set_step(scrollbar_widget: Pointer; step: Double); cdecl; export;
 begin
   if Assigned(scrollbar_widget) and (TObject(scrollbar_widget) is TFtScrollBar) then
     TFtScrollBar(scrollbar_widget).Step := step;
 end;
 
-function ft_scrollbar_get_step(scrollbar_widget: Pointer): Double; cdecl; export;
+function ft_scroll_bar_get_step(scrollbar_widget: Pointer): Double; cdecl; export;
 begin
   if Assigned(scrollbar_widget) and (TObject(scrollbar_widget) is TFtScrollBar) then
     Result := TFtScrollBar(scrollbar_widget).Step
@@ -2302,7 +2297,7 @@ begin
     Result := 0.0;
 end;
 
-procedure ft_scrollbar_on_scroll(scrollbar_widget: Pointer; callback: TFtScrollCallback; user_data: Pointer); cdecl; export;
+procedure ft_scroll_bar_on_scroll(scrollbar_widget: Pointer; callback: TFtScrollCallback; user_data: Pointer); cdecl; export;
 begin
   if Assigned(scrollbar_widget) and (TObject(scrollbar_widget) is TFtScrollBar) then
   begin
@@ -2311,7 +2306,7 @@ begin
   end;
 end;
 
-procedure ft_scrollbar_set_corner_radius(scrollbar_widget: Pointer; radius: Double); cdecl; export;
+procedure ft_scroll_bar_set_corner_radius(scrollbar_widget: Pointer; radius: Double); cdecl; export;
 begin
   if Assigned(scrollbar_widget) and (TObject(scrollbar_widget) is TFtScrollBar) then
     TFtScrollBar(scrollbar_widget).CornerRadius := radius;
@@ -2354,12 +2349,12 @@ begin
   if Assigned(container) and (TObject(container) is TFtContainer) then
   begin
     case mode of
-      0: TFtContainer(container).ScrollBarMode := ftSbModeNone;
-      1: TFtContainer(container).ScrollBarMode := ftSbModeHorizontalOnly;
-      2: TFtContainer(container).ScrollBarMode := ftSbModeVerticalOnly;
-      3: TFtContainer(container).ScrollBarMode := ftSbModeAutoBoth;
+      0: TFtContainer(container).ScrollBarMode := ftsbmNone;
+      1: TFtContainer(container).ScrollBarMode := ftsbmHorizontalOnly;
+      2: TFtContainer(container).ScrollBarMode := ftsbmVerticalOnly;
+      3: TFtContainer(container).ScrollBarMode := ftsbmAutoBoth;
     else
-      TFtContainer(container).ScrollBarMode := ftSbModeAutoBoth;
+      TFtContainer(container).ScrollBarMode := ftsbmAutoBoth;
     end;
   end;
 end;
@@ -2565,7 +2560,7 @@ end;
 
 { ── Micro-Flexbox Layouts ── }
 
-function ft_flexbox_create(parent: Pointer; x, y, w, h: cint32; direction: cint32): Pointer; cdecl; export;
+function ft_flex_box_create(parent: Pointer; x, y, w, h: cint32; direction: cint32): Pointer; cdecl; export;
 var
   fb: TFtFlexBox;
 begin
@@ -2667,7 +2662,7 @@ begin
   Result := TFtSpacer.Create(TFtWidget(parent));
 end;
 
-procedure ft_flexbox_set_direction(flexbox: Pointer; direction: cint32); cdecl; export;
+procedure ft_flex_box_set_direction(flexbox: Pointer; direction: cint32); cdecl; export;
 begin
   if Assigned(flexbox) and (TObject(flexbox) is TFtFlexBox) then
   begin
@@ -2678,14 +2673,14 @@ begin
   end;
 end;
 
-function ft_flexbox_get_direction(flexbox: Pointer): cint32; cdecl; export;
+function ft_flex_box_get_direction(flexbox: Pointer): cint32; cdecl; export;
 begin
   Result := 0;
   if Assigned(flexbox) and (TObject(flexbox) is TFtFlexBox) then
     Result := Ord(TFtFlexBox(flexbox).Direction);
 end;
 
-procedure ft_flexbox_set_wrap(flexbox: Pointer; wrap: cint32); cdecl; export;
+procedure ft_flex_box_set_wrap(flexbox: Pointer; wrap: cint32); cdecl; export;
 begin
   if Assigned(flexbox) and (TObject(flexbox) is TFtFlexBox) then
   begin
@@ -2697,14 +2692,14 @@ begin
   end;
 end;
 
-function ft_flexbox_get_wrap(flexbox: Pointer): cint32; cdecl; export;
+function ft_flex_box_get_wrap(flexbox: Pointer): cint32; cdecl; export;
 begin
   Result := 0;
   if Assigned(flexbox) and (TObject(flexbox) is TFtFlexBox) then
     Result := Ord(TFtFlexBox(flexbox).Wrap);
 end;
 
-procedure ft_flexbox_set_justify_content(flexbox: Pointer; justify: cint32); cdecl; export;
+procedure ft_flex_box_set_justify_content(flexbox: Pointer; justify: cint32); cdecl; export;
 begin
   if Assigned(flexbox) and (TObject(flexbox) is TFtFlexBox) then
   begin
@@ -2713,14 +2708,14 @@ begin
   end;
 end;
 
-function ft_flexbox_get_justify_content(flexbox: Pointer): cint32; cdecl; export;
+function ft_flex_box_get_justify_content(flexbox: Pointer): cint32; cdecl; export;
 begin
   Result := 0;
   if Assigned(flexbox) and (TObject(flexbox) is TFtFlexBox) then
     Result := Ord(TFtFlexBox(flexbox).JustifyContent);
 end;
 
-procedure ft_flexbox_set_align_items(flexbox: Pointer; align: cint32); cdecl; export;
+procedure ft_flex_box_set_align_items(flexbox: Pointer; align: cint32); cdecl; export;
 begin
   if Assigned(flexbox) and (TObject(flexbox) is TFtFlexBox) then
   begin
@@ -2729,27 +2724,27 @@ begin
   end;
 end;
 
-function ft_flexbox_get_align_items(flexbox: Pointer): cint32; cdecl; export;
+function ft_flex_box_get_align_items(flexbox: Pointer): cint32; cdecl; export;
 begin
   Result := 0;
   if Assigned(flexbox) and (TObject(flexbox) is TFtFlexBox) then
     Result := Ord(TFtFlexBox(flexbox).AlignItems);
 end;
 
-procedure ft_flexbox_set_gap(flexbox: Pointer; gap: Double); cdecl; export;
+procedure ft_flex_box_set_gap(flexbox: Pointer; gap: Double); cdecl; export;
 begin
   if Assigned(flexbox) and (TObject(flexbox) is TFtFlexBox) then
     TFtFlexBox(flexbox).Gap := gap;
 end;
 
-function ft_flexbox_get_gap(flexbox: Pointer): Double; cdecl; export;
+function ft_flex_box_get_gap(flexbox: Pointer): Double; cdecl; export;
 begin
   Result := 0.0;
   if Assigned(flexbox) and (TObject(flexbox) is TFtFlexBox) then
     Result := TFtFlexBox(flexbox).Gap;
 end;
 
-procedure ft_flexbox_update_layout(flexbox: Pointer); cdecl; export;
+procedure ft_flex_box_update_layout(flexbox: Pointer); cdecl; export;
 begin
   if Assigned(flexbox) and (TObject(flexbox) is TFtWidget) then
     TFtWidget(flexbox).UpdateLayout();
@@ -2856,7 +2851,7 @@ begin
     Result := TFtWidget(widget).GridRowSpan;
 end;
 
-function ft_flexbox_add_splitter(flexbox: Pointer): Pointer; cdecl; export;
+function ft_flex_box_add_splitter(flexbox: Pointer): Pointer; cdecl; export;
 begin
   Result := nil;
   if Assigned(flexbox) and (TObject(flexbox) is TFtFlexBox) then
@@ -3577,17 +3572,17 @@ end;
 
 { Menu Items C API }
 
-procedure ft_menu_item_set_caption(item: Pointer; caption: PChar); cdecl; export;
+procedure ft_menu_item_set_text(item: Pointer; caption: PChar); cdecl; export;
 begin
   if Assigned(item) and (TObject(item) is TFtMenuItem) then
-    TFtMenuItem(item).Caption := StrPas(caption);
+    TFtMenuItem(item).Text := StrPas(caption);
 end;
 
-function ft_menu_item_get_caption(item: Pointer): PChar; cdecl; export;
+function ft_menu_item_get_text(item: Pointer): PChar; cdecl; export;
 begin
   if Assigned(item) and (TObject(item) is TFtMenuItem) then
   begin
-    gLastMenuCaption := TFtMenuItem(item).Caption;
+    gLastMenuCaption := TFtMenuItem(item).Text;
     Result := PChar(gLastMenuCaption);
   end
   else
@@ -3862,7 +3857,7 @@ end;
 
 { CheckBox Widgets }
 
-function ft_checkbox_create(parent: Pointer; x, y, w, h: cint32; caption: PChar): Pointer; cdecl; export;
+function ft_check_box_create(parent: Pointer; x, y, w, h: cint32; caption: PChar): Pointer; cdecl; export;
 var
   cb: TFtCheckBox;
 begin
@@ -3873,17 +3868,17 @@ begin
   if w > 0 then cb.Width := w;
   if h > 0 then cb.Height := h;
   if Assigned(caption) then
-    cb.Caption := StrPas(caption);
+    cb.Text := StrPas(caption);
   Result := Pointer(cb);
 end;
 
-procedure ft_checkbox_set_checked(checkbox: Pointer; checked: cint32); cdecl; export;
+procedure ft_check_box_set_checked(checkbox: Pointer; checked: cint32); cdecl; export;
 begin
   if Assigned(checkbox) and (TObject(checkbox) is TFtCheckBox) then
     TFtCheckBox(checkbox).Checked := (checked <> 0);
 end;
 
-function ft_checkbox_get_checked(checkbox: Pointer): cint32; cdecl; export;
+function ft_check_box_get_checked(checkbox: Pointer): cint32; cdecl; export;
 begin
   if Assigned(checkbox) and (TObject(checkbox) is TFtCheckBox) then
   begin
@@ -3896,36 +3891,36 @@ begin
     Result := 0;
 end;
 
-procedure ft_checkbox_toggle(checkbox: Pointer); cdecl; export;
+procedure ft_check_box_toggle(checkbox: Pointer); cdecl; export;
 begin
   if Assigned(checkbox) and (TObject(checkbox) is TFtCheckBox) then
     TFtCheckBox(checkbox).Toggle();
 end;
 
-procedure ft_checkbox_set_caption(checkbox: Pointer; caption: PChar); cdecl; export;
+procedure ft_check_box_set_text(checkbox: Pointer; caption: PChar); cdecl; export;
 begin
   if Assigned(checkbox) and (TObject(checkbox) is TFtCheckBox) and Assigned(caption) then
-    TFtCheckBox(checkbox).Caption := StrPas(caption);
+    TFtCheckBox(checkbox).Text := StrPas(caption);
 end;
 
-function ft_checkbox_get_caption(checkbox: Pointer): PChar; cdecl; export;
+function ft_check_box_get_text(checkbox: Pointer): PChar; cdecl; export;
 begin
   if Assigned(checkbox) and (TObject(checkbox) is TFtCheckBox) then
   begin
-    gLastCheckBoxCaption := TFtCheckBox(checkbox).Caption;
+    gLastCheckBoxCaption := TFtCheckBox(checkbox).Text;
     Result := PChar(gLastCheckBoxCaption);
   end
   else
     Result := PChar('');
 end;
 
-procedure ft_checkbox_set_corner_radius(checkbox: Pointer; radius: Double); cdecl; export;
+procedure ft_check_box_set_corner_radius(checkbox: Pointer; radius: Double); cdecl; export;
 begin
   if Assigned(checkbox) and (TObject(checkbox) is TFtCheckBox) then
     TFtCheckBox(checkbox).CornerRadius := radius;
 end;
 
-function ft_checkbox_get_corner_radius(checkbox: Pointer): Double; cdecl; export;
+function ft_check_box_get_corner_radius(checkbox: Pointer): Double; cdecl; export;
 begin
   if Assigned(checkbox) and (TObject(checkbox) is TFtCheckBox) then
     Result := TFtCheckBox(checkbox).CornerRadius
@@ -3933,18 +3928,18 @@ begin
     Result := 0.0;
 end;
 
-procedure ft_checkbox_on_toggle(checkbox: Pointer; callback: TFtCheckCallback; user_data: Pointer); cdecl; export;
+procedure ft_check_box_on_change(checkbox: Pointer; callback: TFtCheckCallback; user_data: Pointer); cdecl; export;
 begin
   if Assigned(checkbox) and (TObject(checkbox) is TFtCheckBox) then
   begin
-    TFtCheckBox(checkbox).OnToggle := callback;
+    TFtCheckBox(checkbox).OnChange := callback;
     TFtCheckBox(checkbox).UserData := user_data;
   end;
 end;
 
 { RadioButton Widgets }
 
-function ft_radio_create(parent: Pointer; x, y, w, h: cint32; caption: PChar): Pointer; cdecl; export;
+function ft_radio_button_create(parent: Pointer; x, y, w, h: cint32; caption: PChar): Pointer; cdecl; export;
 var
   rb: TFtRadioButton;
 begin
@@ -3955,17 +3950,17 @@ begin
   if w > 0 then rb.Width := w;
   if h > 0 then rb.Height := h;
   if Assigned(caption) then
-    rb.Caption := StrPas(caption);
+    rb.Text := StrPas(caption);
   Result := Pointer(rb);
 end;
 
-procedure ft_radio_set_checked(radio: Pointer; checked: cint32); cdecl; export;
+procedure ft_radio_button_set_checked(radio: Pointer; checked: cint32); cdecl; export;
 begin
   if Assigned(radio) and (TObject(radio) is TFtRadioButton) then
     TFtRadioButton(radio).Checked := (checked <> 0);
 end;
 
-function ft_radio_get_checked(radio: Pointer): cint32; cdecl; export;
+function ft_radio_button_get_checked(radio: Pointer): cint32; cdecl; export;
 begin
   if Assigned(radio) and (TObject(radio) is TFtRadioButton) then
   begin
@@ -3978,13 +3973,13 @@ begin
     Result := 0;
 end;
 
-procedure ft_radio_set_group(radio: Pointer; group_id: cint32); cdecl; export;
+procedure ft_radio_button_set_group(radio: Pointer; group_id: cint32); cdecl; export;
 begin
   if Assigned(radio) and (TObject(radio) is TFtRadioButton) then
     TFtRadioButton(radio).GroupId := group_id;
 end;
 
-function ft_radio_get_group(radio: Pointer): cint32; cdecl; export;
+function ft_radio_button_get_group(radio: Pointer): cint32; cdecl; export;
 begin
   if Assigned(radio) and (TObject(radio) is TFtRadioButton) then
     Result := TFtRadioButton(radio).GroupId
@@ -3992,35 +3987,35 @@ begin
     Result := 0;
 end;
 
-procedure ft_radio_set_caption(radio: Pointer; caption: PChar); cdecl; export;
+procedure ft_radio_button_set_text(radio: Pointer; caption: PChar); cdecl; export;
 begin
   if Assigned(radio) and (TObject(radio) is TFtRadioButton) and Assigned(caption) then
-    TFtRadioButton(radio).Caption := StrPas(caption);
+    TFtRadioButton(radio).Text := StrPas(caption);
 end;
 
-function ft_radio_get_caption(radio: Pointer): PChar; cdecl; export;
+function ft_radio_button_get_text(radio: Pointer): PChar; cdecl; export;
 begin
   if Assigned(radio) and (TObject(radio) is TFtRadioButton) then
   begin
-    gLastRadioCaption := TFtRadioButton(radio).Caption;
+    gLastRadioCaption := TFtRadioButton(radio).Text;
     Result := PChar(gLastRadioCaption);
   end
   else
     Result := PChar('');
 end;
 
-procedure ft_radio_on_toggle(radio: Pointer; callback: TFtRadioCallback; user_data: Pointer); cdecl; export;
+procedure ft_radio_button_on_change(radio: Pointer; callback: TFtRadioCallback; user_data: Pointer); cdecl; export;
 begin
   if Assigned(radio) and (TObject(radio) is TFtRadioButton) then
   begin
-    TFtRadioButton(radio).OnToggle := callback;
+    TFtRadioButton(radio).OnChange := callback;
     TFtRadioButton(radio).UserData := user_data;
   end;
 end;
 
 { ComboBox Widgets }
 
-function ft_combobox_create(parent: Pointer; x, y, w, h: cint32): Pointer; cdecl; export;
+function ft_combo_box_create(parent: Pointer; x, y, w, h: cint32): Pointer; cdecl; export;
 var
   cb: TFtComboBox;
 begin
@@ -4033,7 +4028,7 @@ begin
   Result := Pointer(cb);
 end;
 
-function ft_combobox_add_item(combobox: Pointer; item: PChar): cint32; cdecl; export;
+function ft_combo_box_add_item(combobox: Pointer; item: PChar): cint32; cdecl; export;
 begin
   if Assigned(combobox) and (TObject(combobox) is TFtComboBox) and Assigned(item) then
     Result := TFtComboBox(combobox).AddItem(StrPas(item))
@@ -4041,13 +4036,13 @@ begin
     Result := -1;
 end;
 
-procedure ft_combobox_clear(combobox: Pointer); cdecl; export;
+procedure ft_combo_box_clear(combobox: Pointer); cdecl; export;
 begin
   if Assigned(combobox) and (TObject(combobox) is TFtComboBox) then
     TFtComboBox(combobox).Clear();
 end;
 
-function ft_combobox_get_item_count(combobox: Pointer): cint32; cdecl; export;
+function ft_combo_box_get_item_count(combobox: Pointer): cint32; cdecl; export;
 begin
   if Assigned(combobox) and (TObject(combobox) is TFtComboBox) then
     Result := TFtComboBox(combobox).GetItemCount()
@@ -4055,7 +4050,7 @@ begin
     Result := 0;
 end;
 
-function ft_combobox_get_item(combobox: Pointer; index: cint32): PChar; cdecl; export;
+function ft_combo_box_get_item(combobox: Pointer; index: cint32): PChar; cdecl; export;
 begin
   if Assigned(combobox) and (TObject(combobox) is TFtComboBox) then
   begin
@@ -4066,13 +4061,13 @@ begin
     Result := PChar('');
 end;
 
-procedure ft_combobox_set_selected(combobox: Pointer; index: cint32); cdecl; export;
+procedure ft_combo_box_set_selected(combobox: Pointer; index: cint32); cdecl; export;
 begin
   if Assigned(combobox) and (TObject(combobox) is TFtComboBox) then
     TFtComboBox(combobox).SelectedIndex := index;
 end;
 
-function ft_combobox_get_selected(combobox: Pointer): cint32; cdecl; export;
+function ft_combo_box_get_selected(combobox: Pointer): cint32; cdecl; export;
 begin
   if Assigned(combobox) and (TObject(combobox) is TFtComboBox) then
     Result := TFtComboBox(combobox).SelectedIndex
@@ -4080,7 +4075,7 @@ begin
     Result := -1;
 end;
 
-function ft_combobox_get_selected_text(combobox: Pointer): PChar; cdecl; export;
+function ft_combo_box_get_selected_text(combobox: Pointer): PChar; cdecl; export;
 begin
   if Assigned(combobox) and (TObject(combobox) is TFtComboBox) then
   begin
@@ -4091,13 +4086,13 @@ begin
     Result := PChar('');
 end;
 
-procedure ft_combobox_set_text(combobox: Pointer; text: PChar); cdecl; export;
+procedure ft_combo_box_set_text(combobox: Pointer; text: PChar); cdecl; export;
 begin
   if Assigned(combobox) and (TObject(combobox) is TFtComboBox) and Assigned(text) then
     TFtComboBox(combobox).Text := StrPas(text);
 end;
 
-function ft_combobox_get_text(combobox: Pointer): PChar; cdecl; export;
+function ft_combo_box_get_text(combobox: Pointer): PChar; cdecl; export;
 begin
   if Assigned(combobox) and (TObject(combobox) is TFtComboBox) then
   begin
@@ -4108,13 +4103,13 @@ begin
     Result := PChar('');
 end;
 
-procedure ft_combobox_set_placeholder(combobox: Pointer; placeholder: PChar); cdecl; export;
+procedure ft_combo_box_set_placeholder(combobox: Pointer; placeholder: PChar); cdecl; export;
 begin
   if Assigned(combobox) and (TObject(combobox) is TFtComboBox) and Assigned(placeholder) then
     TFtComboBox(combobox).Placeholder := StrPas(placeholder);
 end;
 
-function ft_combobox_get_placeholder(combobox: Pointer): PChar; cdecl; export;
+function ft_combo_box_get_placeholder(combobox: Pointer): PChar; cdecl; export;
 begin
   if Assigned(combobox) and (TObject(combobox) is TFtComboBox) then
   begin
@@ -4125,13 +4120,13 @@ begin
     Result := PChar('');
 end;
 
-procedure ft_combobox_set_editable(combobox: Pointer; editable: cint32); cdecl; export;
+procedure ft_combo_box_set_editable(combobox: Pointer; editable: cint32); cdecl; export;
 begin
   if Assigned(combobox) and (TObject(combobox) is TFtComboBox) then
     TFtComboBox(combobox).Editable := (editable <> 0);
 end;
 
-function ft_combobox_get_editable(combobox: Pointer): cint32; cdecl; export;
+function ft_combo_box_get_editable(combobox: Pointer): cint32; cdecl; export;
 begin
   if Assigned(combobox) and (TObject(combobox) is TFtComboBox) then
   begin
@@ -4144,13 +4139,13 @@ begin
     Result := 0;
 end;
 
-procedure ft_combobox_set_corner_radius(combobox: Pointer; radius: Double); cdecl; export;
+procedure ft_combo_box_set_corner_radius(combobox: Pointer; radius: Double); cdecl; export;
 begin
   if Assigned(combobox) and (TObject(combobox) is TFtComboBox) then
     TFtComboBox(combobox).CornerRadius := radius;
 end;
 
-function ft_combobox_get_corner_radius(combobox: Pointer): Double; cdecl; export;
+function ft_combo_box_get_corner_radius(combobox: Pointer): Double; cdecl; export;
 begin
   if Assigned(combobox) and (TObject(combobox) is TFtComboBox) then
     Result := TFtComboBox(combobox).CornerRadius
@@ -4158,13 +4153,13 @@ begin
     Result := 0.0;
 end;
 
-procedure ft_combobox_popup(combobox: Pointer); cdecl; export;
+procedure ft_combo_box_popup(combobox: Pointer); cdecl; export;
 begin
   if Assigned(combobox) and (TObject(combobox) is TFtComboBox) then
     TFtComboBox(combobox).Popup();
 end;
 
-procedure ft_combobox_on_change(combobox: Pointer; callback: TFtComboChangeCallback; user_data: Pointer); cdecl; export;
+procedure ft_combo_box_on_change(combobox: Pointer; callback: TFtComboChangeCallback; user_data: Pointer); cdecl; export;
 begin
   if Assigned(combobox) and (TObject(combobox) is TFtComboBox) then
   begin
@@ -4302,13 +4297,13 @@ end;
 
 function ft_slider_create(parent: Pointer; x, y, w, h: cint32; orientation: cint32): Pointer; cdecl; export;
 var
-  orient: TFtSliderOrientation;
+  orient: TFtOrientation;
   sl: TFtSlider;
 begin
   if orientation = 1 then
-    orient := ftSliderVertical
+    orient := ftoVertical
   else
-    orient := ftSliderHorizontal;
+    orient := ftoHorizontal;
   AdjustChildCoordinates(parent, x, y);
   sl := TFtSlider.Create(TFtWidget(parent), orient);
   sl.X := x;
@@ -4323,9 +4318,9 @@ begin
   if Assigned(slider) and (TObject(slider) is TFtSlider) then
   begin
     if orientation = 1 then
-      TFtSlider(slider).Orientation := ftSliderVertical
+      TFtSlider(slider).Orientation := ftoVertical
     else
-      TFtSlider(slider).Orientation := ftSliderHorizontal;
+      TFtSlider(slider).Orientation := ftoHorizontal;
   end;
 end;
 
@@ -4415,15 +4410,15 @@ end;
 
 { ProgressBar Widgets }
 
-function ft_progressbar_create(parent: Pointer; x, y, w, h: cint32; orientation: cint32): Pointer; cdecl; export;
+function ft_progress_bar_create(parent: Pointer; x, y, w, h: cint32; orientation: cint32): Pointer; cdecl; export;
 var
-  orient: TFtProgressOrientation;
+  orient: TFtOrientation;
   pb: TFtProgressBar;
 begin
   if orientation = 1 then
-    orient := ftProgressVertical
+    orient := ftoVertical
   else
-    orient := ftProgressHorizontal;
+    orient := ftoHorizontal;
   AdjustChildCoordinates(parent, x, y);
   pb := TFtProgressBar.Create(TFtWidget(parent), orient);
   pb.X := x;
@@ -4433,18 +4428,18 @@ begin
   Result := Pointer(pb);
 end;
 
-procedure ft_progressbar_set_orientation(progressbar: Pointer; orientation: cint32); cdecl; export;
+procedure ft_progress_bar_set_orientation(progressbar: Pointer; orientation: cint32); cdecl; export;
 begin
   if Assigned(progressbar) and (TObject(progressbar) is TFtProgressBar) then
   begin
     if orientation = 1 then
-      TFtProgressBar(progressbar).Orientation := ftProgressVertical
+      TFtProgressBar(progressbar).Orientation := ftoVertical
     else
-      TFtProgressBar(progressbar).Orientation := ftProgressHorizontal;
+      TFtProgressBar(progressbar).Orientation := ftoHorizontal;
   end;
 end;
 
-function ft_progressbar_get_orientation(progressbar: Pointer): cint32; cdecl; export;
+function ft_progress_bar_get_orientation(progressbar: Pointer): cint32; cdecl; export;
 begin
   if Assigned(progressbar) and (TObject(progressbar) is TFtProgressBar) then
     Result := Ord(TFtProgressBar(progressbar).Orientation)
@@ -4452,7 +4447,7 @@ begin
     Result := 0;
 end;
 
-procedure ft_progressbar_set_range(progressbar: Pointer; min, max: Double); cdecl; export;
+procedure ft_progress_bar_set_range(progressbar: Pointer; min, max: Double); cdecl; export;
 begin
   if Assigned(progressbar) and (TObject(progressbar) is TFtProgressBar) then
   begin
@@ -4461,7 +4456,7 @@ begin
   end;
 end;
 
-function ft_progressbar_get_min(progressbar: Pointer): Double; cdecl; export;
+function ft_progress_bar_get_min(progressbar: Pointer): Double; cdecl; export;
 begin
   if Assigned(progressbar) and (TObject(progressbar) is TFtProgressBar) then
     Result := TFtProgressBar(progressbar).Min
@@ -4469,7 +4464,7 @@ begin
     Result := 0.0;
 end;
 
-function ft_progressbar_get_max(progressbar: Pointer): Double; cdecl; export;
+function ft_progress_bar_get_max(progressbar: Pointer): Double; cdecl; export;
 begin
   if Assigned(progressbar) and (TObject(progressbar) is TFtProgressBar) then
     Result := TFtProgressBar(progressbar).Max
@@ -4477,13 +4472,13 @@ begin
     Result := 100.0;
 end;
 
-procedure ft_progressbar_set_value(progressbar: Pointer; value: Double); cdecl; export;
+procedure ft_progress_bar_set_value(progressbar: Pointer; value: Double); cdecl; export;
 begin
   if Assigned(progressbar) and (TObject(progressbar) is TFtProgressBar) then
     TFtProgressBar(progressbar).Value := value;
 end;
 
-function ft_progressbar_get_value(progressbar: Pointer): Double; cdecl; export;
+function ft_progress_bar_get_value(progressbar: Pointer): Double; cdecl; export;
 begin
   if Assigned(progressbar) and (TObject(progressbar) is TFtProgressBar) then
     Result := TFtProgressBar(progressbar).Value
@@ -4491,13 +4486,13 @@ begin
     Result := 0.0;
 end;
 
-procedure ft_progressbar_set_indeterminate(progressbar: Pointer; indeterminate: cint32); cdecl; export;
+procedure ft_progress_bar_set_indeterminate(progressbar: Pointer; indeterminate: cint32); cdecl; export;
 begin
   if Assigned(progressbar) and (TObject(progressbar) is TFtProgressBar) then
     TFtProgressBar(progressbar).Indeterminate := (indeterminate <> 0);
 end;
 
-function ft_progressbar_get_indeterminate(progressbar: Pointer): cint32; cdecl; export;
+function ft_progress_bar_get_indeterminate(progressbar: Pointer): cint32; cdecl; export;
 begin
   if Assigned(progressbar) and (TObject(progressbar) is TFtProgressBar) then
   begin
@@ -4510,13 +4505,13 @@ begin
     Result := 0;
 end;
 
-procedure ft_progressbar_set_show_text(progressbar: Pointer; show_text: cint32); cdecl; export;
+procedure ft_progress_bar_set_show_text(progressbar: Pointer; show_text: cint32); cdecl; export;
 begin
   if Assigned(progressbar) and (TObject(progressbar) is TFtProgressBar) then
     TFtProgressBar(progressbar).ShowText := (show_text <> 0);
 end;
 
-function ft_progressbar_get_show_text(progressbar: Pointer): cint32; cdecl; export;
+function ft_progress_bar_get_show_text(progressbar: Pointer): cint32; cdecl; export;
 begin
   if Assigned(progressbar) and (TObject(progressbar) is TFtProgressBar) then
   begin
@@ -4529,13 +4524,13 @@ begin
     Result := 0;
 end;
 
-procedure ft_progressbar_set_text_format(progressbar: Pointer; format: PChar); cdecl; export;
+procedure ft_progress_bar_set_text_format(progressbar: Pointer; format: PChar); cdecl; export;
 begin
   if Assigned(progressbar) and (TObject(progressbar) is TFtProgressBar) and Assigned(format) then
     TFtProgressBar(progressbar).TextFormat := StrPas(format);
 end;
 
-function ft_progressbar_get_text_format(progressbar: Pointer): PChar; cdecl; export;
+function ft_progress_bar_get_text_format(progressbar: Pointer): PChar; cdecl; export;
 begin
   if Assigned(progressbar) and (TObject(progressbar) is TFtProgressBar) then
   begin
@@ -4546,13 +4541,13 @@ begin
     Result := PChar('');
 end;
 
-procedure ft_progressbar_set_corner_radius(progressbar: Pointer; radius: Double); cdecl; export;
+procedure ft_progress_bar_set_corner_radius(progressbar: Pointer; radius: Double); cdecl; export;
 begin
   if Assigned(progressbar) and (TObject(progressbar) is TFtProgressBar) then
     TFtProgressBar(progressbar).CornerRadius := radius;
 end;
 
-function ft_progressbar_get_corner_radius(progressbar: Pointer): Double; cdecl; export;
+function ft_progress_bar_get_corner_radius(progressbar: Pointer): Double; cdecl; export;
 begin
   if Assigned(progressbar) and (TObject(progressbar) is TFtProgressBar) then
     Result := TFtProgressBar(progressbar).CornerRadius
@@ -5048,13 +5043,13 @@ begin
   nb.RemoveTab(index, True);
 end;
 
-procedure ft_notebook_clear_tabs(notebook: Pointer); cdecl; export;
+procedure ft_notebook_clear(notebook: Pointer); cdecl; export;
 var
   nb: TFtNotebook;
 begin
   if not Assigned(notebook) or not (TObject(notebook) is TFtNotebook) then Exit;
   nb := TFtNotebook(notebook);
-  nb.ClearTabs();
+  nb.Clear();
 end;
 
 function ft_notebook_get_page_count(notebook: Pointer): cint32; cdecl; export;
@@ -5267,9 +5262,9 @@ begin
   spl.Width := w;
   spl.Height := h;
   if orientation = 1 then
-    spl.Orientation := soVertical
+    spl.Orientation := ftoVertical
   else
-    spl.Orientation := soHorizontal;
+    spl.Orientation := ftoHorizontal;
   if Assigned(parent) and (TObject(parent) is TFtContainer) then
     TFtContainer(parent).UpdateScrollBars();
   Result := Pointer(spl);
@@ -5311,9 +5306,9 @@ begin
   if not Assigned(splitter) or not (TObject(splitter) is TFtSplitter) then Exit;
   spl := TFtSplitter(splitter);
   if orientation = 1 then
-    spl.Orientation := soVertical
+    spl.Orientation := ftoVertical
   else
-    spl.Orientation := soHorizontal;
+    spl.Orientation := ftoHorizontal;
 end;
 
 function ft_splitter_get_orientation(splitter: Pointer): cint32; cdecl; export;
@@ -5323,7 +5318,7 @@ begin
   Result := 0;
   if not Assigned(splitter) or not (TObject(splitter) is TFtSplitter) then Exit;
   spl := TFtSplitter(splitter);
-  if spl.Orientation = soVertical then Result := 1 else Result := 0;
+  if spl.Orientation = ftoVertical then Result := 1 else Result := 0;
 end;
 
 procedure ft_splitter_set_pos(splitter: Pointer; pos: Double); cdecl; export;
@@ -5417,7 +5412,7 @@ end;
 { TreeView                                                                  }
 { ========================================================================= }
 
-function ft_treeview_create(parent: Pointer; x, y, w, h: cint32): Pointer; cdecl; export;
+function ft_tree_view_create(parent: Pointer; x, y, w, h: cint32): Pointer; cdecl; export;
 var
   tv: TFtTreeView;
 begin
@@ -5432,7 +5427,7 @@ begin
   Result := Pointer(tv);
 end;
 
-function ft_treeview_add_node(treeview: Pointer; text: PAnsiChar; parent_node: Pointer): Pointer; cdecl; export;
+function ft_tree_view_add_node(treeview: Pointer; text: PAnsiChar; parent_node: Pointer): Pointer; cdecl; export;
 var
   tv: TFtTreeView;
   pNode: TFtTreeNode;
@@ -5449,7 +5444,7 @@ begin
   Result := Pointer(tv.AddNode(sText, pNode));
 end;
 
-procedure ft_treeview_clear(treeview: Pointer); cdecl; export;
+procedure ft_tree_view_clear(treeview: Pointer); cdecl; export;
 var
   tv: TFtTreeView;
 begin
@@ -5458,7 +5453,7 @@ begin
   tv.Clear();
 end;
 
-function ft_treeview_get_root(treeview: Pointer): Pointer; cdecl; export;
+function ft_tree_view_get_root(treeview: Pointer): Pointer; cdecl; export;
 var
   tv: TFtTreeView;
 begin
@@ -5468,7 +5463,7 @@ begin
   Result := Pointer(tv.Root);
 end;
 
-function ft_treeview_get_selected_node(treeview: Pointer): Pointer; cdecl; export;
+function ft_tree_view_get_selected_node(treeview: Pointer): Pointer; cdecl; export;
 var
   tv: TFtTreeView;
 begin
@@ -5478,7 +5473,7 @@ begin
   Result := Pointer(tv.SelectedNode);
 end;
 
-procedure ft_treeview_set_selected_node(treeview: Pointer; node: Pointer); cdecl; export;
+procedure ft_tree_view_set_selected_node(treeview: Pointer; node: Pointer); cdecl; export;
 var
   tv: TFtTreeView;
 begin
@@ -5490,7 +5485,7 @@ begin
     tv.SelectedNode := nil;
 end;
 
-procedure ft_treeview_set_item_height(treeview: Pointer; height: Double); cdecl; export;
+procedure ft_tree_view_set_item_height(treeview: Pointer; height: Double); cdecl; export;
 var
   tv: TFtTreeView;
 begin
@@ -5499,7 +5494,7 @@ begin
   tv.ItemHeight := height;
 end;
 
-function ft_treeview_get_item_height(treeview: Pointer): Double; cdecl; export;
+function ft_tree_view_get_item_height(treeview: Pointer): Double; cdecl; export;
 var
   tv: TFtTreeView;
 begin
@@ -5509,7 +5504,7 @@ begin
   Result := tv.ItemHeight;
 end;
 
-procedure ft_treeview_set_indent_width(treeview: Pointer; width: Double); cdecl; export;
+procedure ft_tree_view_set_indent_width(treeview: Pointer; width: Double); cdecl; export;
 var
   tv: TFtTreeView;
 begin
@@ -5518,7 +5513,7 @@ begin
   tv.IndentWidth := width;
 end;
 
-function ft_treeview_get_indent_width(treeview: Pointer): Double; cdecl; export;
+function ft_tree_view_get_indent_width(treeview: Pointer): Double; cdecl; export;
 var
   tv: TFtTreeView;
 begin
@@ -5528,7 +5523,7 @@ begin
   Result := tv.IndentWidth;
 end;
 
-procedure ft_treeview_on_select(treeview: Pointer; callback: TFtNodeSelectCallback; user_data: Pointer); cdecl; export;
+procedure ft_tree_view_on_select(treeview: Pointer; callback: TFtNodeSelectCallback; user_data: Pointer); cdecl; export;
 var
   tv: TFtTreeView;
 begin
@@ -5538,7 +5533,7 @@ begin
   tv.UserData := user_data;
 end;
 
-function ft_treenode_add_child(node: Pointer; text: PAnsiChar): Pointer; cdecl; export;
+function ft_tree_node_add_child(node: Pointer; text: PAnsiChar): Pointer; cdecl; export;
 var
   n: TFtTreeNode;
   sText: string;
@@ -5550,7 +5545,7 @@ begin
   Result := Pointer(n.AddChild(sText));
 end;
 
-procedure ft_treenode_delete_child(node: Pointer; index: cint32); cdecl; export;
+procedure ft_tree_node_delete_child(node: Pointer; index: cint32); cdecl; export;
 var
   n: TFtTreeNode;
 begin
@@ -5559,7 +5554,7 @@ begin
   n.DeleteChild(index);
 end;
 
-function ft_treenode_get_child_count(node: Pointer): cint32; cdecl; export;
+function ft_tree_node_get_child_count(node: Pointer): cint32; cdecl; export;
 var
   n: TFtTreeNode;
 begin
@@ -5569,7 +5564,7 @@ begin
   Result := n.ChildCount;
 end;
 
-function ft_treenode_get_child(node: Pointer; index: cint32): Pointer; cdecl; export;
+function ft_tree_node_get_child(node: Pointer; index: cint32): Pointer; cdecl; export;
 var
   n: TFtTreeNode;
 begin
@@ -5579,7 +5574,7 @@ begin
   Result := Pointer(n.Children[index]);
 end;
 
-function ft_treenode_get_parent(node: Pointer): Pointer; cdecl; export;
+function ft_tree_node_get_parent(node: Pointer): Pointer; cdecl; export;
 var
   n: TFtTreeNode;
 begin
@@ -5589,7 +5584,7 @@ begin
   Result := Pointer(n.Parent);
 end;
 
-procedure ft_treenode_set_text(node: Pointer; text: PAnsiChar); cdecl; export;
+procedure ft_tree_node_set_text(node: Pointer; text: PAnsiChar); cdecl; export;
 var
   n: TFtTreeNode;
 begin
@@ -5603,7 +5598,7 @@ begin
     n.TreeView.Invalidate();
 end;
 
-function ft_treenode_get_text(node: Pointer): PAnsiChar; cdecl; export;
+function ft_tree_node_get_text(node: Pointer): PAnsiChar; cdecl; export;
 var
   n: TFtTreeNode;
 begin
@@ -5614,7 +5609,7 @@ begin
   Result := PAnsiChar(gLastTreeNodeText);
 end;
 
-procedure ft_treenode_set_expanded(node: Pointer; expanded: cint32); cdecl; export;
+procedure ft_tree_node_set_expanded(node: Pointer; expanded: cint32); cdecl; export;
 var
   n: TFtTreeNode;
 begin
@@ -5628,7 +5623,7 @@ begin
   end;
 end;
 
-function ft_treenode_get_expanded(node: Pointer): cint32; cdecl; export;
+function ft_tree_node_get_expanded(node: Pointer): cint32; cdecl; export;
 var
   n: TFtTreeNode;
 begin
@@ -5638,7 +5633,7 @@ begin
   if n.Expanded then Result := 1 else Result := 0;
 end;
 
-procedure ft_treenode_set_icon(node: Pointer; icon: Pointer); cdecl; export;
+procedure ft_tree_node_set_icon(node: Pointer; icon: Pointer); cdecl; export;
 var
   n: TFtTreeNode;
 begin
@@ -5649,7 +5644,7 @@ begin
     n.TreeView.Invalidate();
 end;
 
-function ft_treenode_get_icon(node: Pointer): Pointer; cdecl; export;
+function ft_tree_node_get_icon(node: Pointer): Pointer; cdecl; export;
 var
   n: TFtTreeNode;
 begin
@@ -5659,7 +5654,7 @@ begin
   Result := Pointer(n.Icon);
 end;
 
-procedure ft_treenode_set_icon_selected(node: Pointer; icon: Pointer); cdecl; export;
+procedure ft_tree_node_set_icon_selected(node: Pointer; icon: Pointer); cdecl; export;
 var
   n: TFtTreeNode;
 begin
@@ -5670,7 +5665,7 @@ begin
     n.TreeView.Invalidate();
 end;
 
-function ft_treenode_get_icon_selected(node: Pointer): Pointer; cdecl; export;
+function ft_tree_node_get_icon_selected(node: Pointer): Pointer; cdecl; export;
 var
   n: TFtTreeNode;
 begin
@@ -5680,7 +5675,7 @@ begin
   Result := Pointer(n.IconSelected);
 end;
 
-procedure ft_treenode_set_is_header(node: Pointer; is_header: cint32); cdecl; export;
+procedure ft_tree_node_set_is_header(node: Pointer; is_header: cint32); cdecl; export;
 var
   n: TFtTreeNode;
 begin
@@ -5689,7 +5684,7 @@ begin
   n.IsHeader := is_header <> 0;
 end;
 
-function ft_treenode_get_is_header(node: Pointer): cint32; cdecl; export;
+function ft_tree_node_get_is_header(node: Pointer): cint32; cdecl; export;
 var
   n: TFtTreeNode;
 begin
@@ -5699,7 +5694,7 @@ begin
   if n.IsHeader then Result := 1 else Result := 0;
 end;
 
-procedure ft_treenode_set_data(node: Pointer; data: Pointer); cdecl; export;
+procedure ft_tree_node_set_data(node: Pointer; data: Pointer); cdecl; export;
 var
   n: TFtTreeNode;
 begin
@@ -5708,7 +5703,7 @@ begin
   n.Data := data;
 end;
 
-function ft_treenode_get_data(node: Pointer): Pointer; cdecl; export;
+function ft_tree_node_get_data(node: Pointer): Pointer; cdecl; export;
 var
   n: TFtTreeNode;
 begin
@@ -5718,7 +5713,7 @@ begin
   Result := n.Data;
 end;
 
-procedure ft_treenode_set_tag(node: Pointer; tag: cint32); cdecl; export;
+procedure ft_tree_node_set_tag(node: Pointer; tag: cint32); cdecl; export;
 var
   n: TFtTreeNode;
 begin
@@ -5727,7 +5722,7 @@ begin
   n.Tag := tag;
 end;
 
-function ft_treenode_get_tag(node: Pointer): cint32; cdecl; export;
+function ft_tree_node_get_tag(node: Pointer): cint32; cdecl; export;
 var
   n: TFtTreeNode;
 begin
@@ -5760,17 +5755,17 @@ function ft_table_add_column(table: Pointer; title: PAnsiChar; width: Double; al
 var
   tbl: TFtTable;
   sTitle: string;
-  align: TFtTextAlign;
+  align: TFtTextAlignment;
 begin
   Result := -1;
   if not Assigned(table) or not (TObject(table) is TFtTable) then Exit;
   tbl := TFtTable(table);
   if Assigned(title) then sTitle := string(title) else sTitle := '';
   case alignment of
-    1: align := taCenter;
-    2: align := taRight;
+    1: align := fttaCenter;
+    2: align := fttaRight;
   else
-    align := taLeft;
+    align := fttaLeft;
   end;
   Result := tbl.AddColumn(sTitle, width, align);
 end;
@@ -5847,7 +5842,7 @@ begin
     Result := col.Width;
 end;
 
-procedure ft_table_set_column_align(table: Pointer; col_idx: cint32; alignment: cint32); cdecl; export;
+procedure ft_table_set_column_alignment(table: Pointer; col_idx: cint32; alignment: cint32); cdecl; export;
 var
   tbl: TFtTable;
   col: TFtTableColumn;
@@ -5858,16 +5853,16 @@ begin
   if Assigned(col) then
   begin
     case alignment of
-      1: col.Alignment := taCenter;
-      2: col.Alignment := taRight;
+      1: col.Alignment := fttaCenter;
+      2: col.Alignment := fttaRight;
     else
-      col.Alignment := taLeft;
+      col.Alignment := fttaLeft;
     end;
     tbl.Invalidate();
   end;
 end;
 
-function ft_table_get_column_align(table: Pointer; col_idx: cint32): cint32; cdecl; export;
+function ft_table_get_column_alignment(table: Pointer; col_idx: cint32): cint32; cdecl; export;
 var
   tbl: TFtTable;
   col: TFtTableColumn;
@@ -5879,8 +5874,8 @@ begin
   if Assigned(col) then
   begin
     case col.Alignment of
-      taCenter: Result := 1;
-      taRight:  Result := 2;
+      fttaCenter: Result := 1;
+      fttaRight:  Result := 2;
     else
       Result := 0;
     end;
@@ -5899,10 +5894,10 @@ begin
   if Assigned(col) then
   begin
     case order of
-      1: col.SortOrder := soAscending;
-      2: col.SortOrder := soDescending;
+      1: col.SortOrder := ftsoAscending;
+      2: col.SortOrder := ftsoDescending;
     else
-      col.SortOrder := soNone;
+      col.SortOrder := ftsoNone;
     end;
     tbl.Invalidate();
   end;
@@ -5921,8 +5916,8 @@ begin
   if Assigned(col) then
   begin
     case col.SortOrder of
-      soAscending:  Result := 1;
-      soDescending: Result := 2;
+      ftsoAscending:  Result := 1;
+      ftsoDescending: Result := 2;
     else
       Result := 0;
     end;
@@ -5948,13 +5943,13 @@ begin
   tbl.DeleteRow(row_idx);
 end;
 
-procedure ft_table_clear_rows(table: Pointer); cdecl; export;
+procedure ft_table_clear(table: Pointer); cdecl; export;
 var
   tbl: TFtTable;
 begin
   if not Assigned(table) or not (TObject(table) is TFtTable) then Exit;
   tbl := TFtTable(table);
-  tbl.ClearRows();
+  tbl.Clear();
 end;
 
 procedure ft_table_clear_all(table: Pointer); cdecl; export;
@@ -6184,23 +6179,23 @@ begin
   if tbl.ZebraStriping then Result := 1 else Result := 0;
 end;
 
-procedure ft_table_on_select_row(table: Pointer; callback: TFtTableRowSelectCallback; user_data: Pointer); cdecl; export;
+procedure ft_table_on_select(table: Pointer; callback: TFtTableSelectCallback; user_data: Pointer); cdecl; export;
 var
   tbl: TFtTable;
 begin
   if not Assigned(table) or not (TObject(table) is TFtTable) then Exit;
   tbl := TFtTable(table);
-  tbl.OnSelectRowCb := callback;
+  tbl.OnSelectCb := callback;
   tbl.UserData := user_data;
 end;
 
-procedure ft_table_on_row_double_click(table: Pointer; callback: TFtTableRowDoubleClickCallback; user_data: Pointer); cdecl; export;
+procedure ft_table_on_activate(table: Pointer; callback: TFtTableActivateCallback; user_data: Pointer); cdecl; export;
 var
   tbl: TFtTable;
 begin
   if not Assigned(table) or not (TObject(table) is TFtTable) then Exit;
   tbl := TFtTable(table);
-  tbl.SetOnRowDoubleClickCb(callback, user_data);
+  tbl.SetOnActivateCb(callback, user_data);
 end;
 
 procedure ft_table_set_column_icon(table: Pointer; col_idx: cint32; icon: Pointer); cdecl; export;
@@ -6512,7 +6507,7 @@ begin
   Result := iv.ItemCount;
 end;
 
-function ft_icon_view_get_item_caption(icon_view: Pointer; index: cint32): PAnsiChar; cdecl; export;
+function ft_icon_view_get_item_text(icon_view: Pointer; index: cint32): PAnsiChar; cdecl; export;
 var
   iv: TFtIconView;
   it: TFtIconViewItem;
@@ -6523,12 +6518,12 @@ begin
   it := iv.Items[index];
   if Assigned(it) then
   begin
-    gLastIconItemCaption := AnsiString(it.Caption);
+    gLastIconItemCaption := AnsiString(it.Text);
     Result := PAnsiChar(gLastIconItemCaption);
   end;
 end;
 
-procedure ft_icon_view_set_item_caption(icon_view: Pointer; index: cint32; caption: PAnsiChar); cdecl; export;
+procedure ft_icon_view_set_item_text(icon_view: Pointer; index: cint32; caption: PAnsiChar); cdecl; export;
 var
   iv: TFtIconView;
   it: TFtIconViewItem;
@@ -6538,7 +6533,7 @@ begin
   it := iv.Items[index];
   if Assigned(it) then
   begin
-    if Assigned(caption) then it.Caption := string(caption) else it.Caption := '';
+    if Assigned(caption) then it.Text := string(caption) else it.Text := '';
     iv.Invalidate();
   end;
 end;
@@ -6885,24 +6880,24 @@ begin
   iv.ScrollIntoView(index);
 end;
 
-procedure ft_icon_view_on_select_item(icon_view: Pointer; callback: TFtIconSelectCallback; user_data: Pointer); cdecl; export;
+procedure ft_icon_view_on_select(icon_view: Pointer; callback: TFtIconSelectCallback; user_data: Pointer); cdecl; export;
 var
   iv: TFtIconView;
 begin
   if not Assigned(icon_view) or not (TObject(icon_view) is TFtIconView) then Exit;
   iv := TFtIconView(icon_view);
-  iv.OnSelectItemCb := callback;
+  iv.OnSelectCb := callback;
   iv.UserData := user_data;
 end;
 
-procedure ft_icon_view_on_item_activate(icon_view: Pointer; callback: TFtIconActivateCallback; user_data: Pointer); cdecl; export;
+procedure ft_icon_view_on_activate(icon_view: Pointer; callback: TFtIconActivateCallback; user_data: Pointer); cdecl; export;
 var
   iv: TFtIconView;
 begin
   if not Assigned(icon_view) or not (TObject(icon_view) is TFtIconView) then Exit;
   iv := TFtIconView(icon_view);
-  iv.OnItemActivateCb := callback;
-  iv.OnItemActivateUserData := user_data;
+  iv.OnActivateCb := callback;
+  iv.OnActivateUserData := user_data;
 end;
 
 procedure ft_icon_view_on_context_menu(icon_view: Pointer; callback: TFtIconContextMenuCallback; user_data: Pointer); cdecl; export;
@@ -7043,7 +7038,7 @@ begin
   if Assigned(message) then m := string(message) else m := '';
   try
     Result := Pointer(TFtMessageDialog.Create(t, ins, m,
-      TFtMessageDialogType(dialog_type), TFtMessageDialogButtons(buttons_type)));
+      TFtMessageDialogSeverity(dialog_type), TFtMessageDialogButtons(buttons_type)));
   except
     Result := nil;
   end;
@@ -7217,7 +7212,7 @@ end;
 
 { ──────────────────────── Drawing Area Widget ────────────────────────── }
 
-function ft_drawingarea_create(parent: Pointer; x, y, w, h: cint32): Pointer; cdecl; export;
+function ft_drawing_area_create(parent: Pointer; x, y, w, h: cint32): Pointer; cdecl; export;
 var
   area: TFtDrawingArea;
 begin
@@ -7226,26 +7221,26 @@ begin
   Result := area;
 end;
 
-procedure ft_drawingarea_set_cursor(area: Pointer; cursor_type: cint32); cdecl; export;
+procedure ft_drawing_area_set_cursor(area: Pointer; cursor_type: cint32); cdecl; export;
 begin
   if Assigned(area) and (TObject(area) is TFtDrawingArea) then
     TFtDrawingArea(area).Cursor := cursor_type;
 end;
 
-function ft_drawingarea_get_cursor(area: Pointer): cint32; cdecl; export;
+function ft_drawing_area_get_cursor(area: Pointer): cint32; cdecl; export;
 begin
   Result := FT_CURSOR_DEFAULT;
   if Assigned(area) and (TObject(area) is TFtDrawingArea) then
     Result := TFtDrawingArea(area).Cursor;
 end;
 
-procedure ft_drawingarea_set_clip_to_bounds(area: Pointer; clip: cint32); cdecl; export;
+procedure ft_drawing_area_set_clip_to_bounds(area: Pointer; clip: cint32); cdecl; export;
 begin
   if Assigned(area) and (TObject(area) is TFtDrawingArea) then
     TFtDrawingArea(area).ClipToBounds := (clip <> 0);
 end;
 
-procedure ft_drawingarea_on_paint(area: Pointer; callback: TFtDrawingPaintCallback; user_data: Pointer); cdecl; export;
+procedure ft_drawing_area_on_paint(area: Pointer; callback: TFtDrawingPaintCallback; user_data: Pointer); cdecl; export;
 begin
   if Assigned(area) and (TObject(area) is TFtDrawingArea) then
   begin
@@ -7254,7 +7249,7 @@ begin
   end;
 end;
 
-procedure ft_drawingarea_on_mouse_down(area: Pointer; callback: TFtDrawingMouseEvent; user_data: Pointer); cdecl; export;
+procedure ft_drawing_area_on_mouse_down(area: Pointer; callback: TFtDrawingMouseEvent; user_data: Pointer); cdecl; export;
 begin
   if Assigned(area) and (TObject(area) is TFtDrawingArea) then
   begin
@@ -7263,7 +7258,7 @@ begin
   end;
 end;
 
-procedure ft_drawingarea_on_mouse_up(area: Pointer; callback: TFtDrawingMouseEvent; user_data: Pointer); cdecl; export;
+procedure ft_drawing_area_on_mouse_up(area: Pointer; callback: TFtDrawingMouseEvent; user_data: Pointer); cdecl; export;
 begin
   if Assigned(area) and (TObject(area) is TFtDrawingArea) then
   begin
@@ -7272,7 +7267,7 @@ begin
   end;
 end;
 
-procedure ft_drawingarea_on_mouse_move(area: Pointer; callback: TFtDrawingMouseMoveEvent; user_data: Pointer); cdecl; export;
+procedure ft_drawing_area_on_mouse_move(area: Pointer; callback: TFtDrawingMouseMoveEvent; user_data: Pointer); cdecl; export;
 begin
   if Assigned(area) and (TObject(area) is TFtDrawingArea) then
   begin
@@ -7281,7 +7276,7 @@ begin
   end;
 end;
 
-procedure ft_drawingarea_on_mouse_wheel(area: Pointer; callback: TFtDrawingWheelEvent; user_data: Pointer); cdecl; export;
+procedure ft_drawing_area_on_mouse_wheel(area: Pointer; callback: TFtDrawingWheelEvent; user_data: Pointer); cdecl; export;
 begin
   if Assigned(area) and (TObject(area) is TFtDrawingArea) then
   begin
@@ -7290,7 +7285,7 @@ begin
   end;
 end;
 
-procedure ft_drawingarea_on_mouse_enter(area: Pointer; callback: TFtDrawingMouseMoveEvent; user_data: Pointer); cdecl; export;
+procedure ft_drawing_area_on_mouse_enter(area: Pointer; callback: TFtDrawingMouseMoveEvent; user_data: Pointer); cdecl; export;
 begin
   if Assigned(area) and (TObject(area) is TFtDrawingArea) then
   begin
@@ -7299,7 +7294,7 @@ begin
   end;
 end;
 
-procedure ft_drawingarea_on_mouse_leave(area: Pointer; callback: TFtDrawingMouseMoveEvent; user_data: Pointer); cdecl; export;
+procedure ft_drawing_area_on_mouse_leave(area: Pointer; callback: TFtDrawingMouseMoveEvent; user_data: Pointer); cdecl; export;
 begin
   if Assigned(area) and (TObject(area) is TFtDrawingArea) then
   begin
@@ -7308,7 +7303,7 @@ begin
   end;
 end;
 
-procedure ft_drawingarea_on_key_down(area: Pointer; callback: TFtDrawingKeyEvent; user_data: Pointer); cdecl; export;
+procedure ft_drawing_area_on_key_down(area: Pointer; callback: TFtDrawingKeyEvent; user_data: Pointer); cdecl; export;
 begin
   if Assigned(area) and (TObject(area) is TFtDrawingArea) then
   begin
@@ -7318,7 +7313,7 @@ begin
   end;
 end;
 
-procedure ft_drawingarea_on_key_up(area: Pointer; callback: TFtDrawingKeyEvent; user_data: Pointer); cdecl; export;
+procedure ft_drawing_area_on_key_up(area: Pointer; callback: TFtDrawingKeyEvent; user_data: Pointer); cdecl; export;
 begin
   if Assigned(area) and (TObject(area) is TFtDrawingArea) then
   begin
@@ -7327,7 +7322,7 @@ begin
   end;
 end;
 
-procedure ft_drawingarea_on_resize(area: Pointer; callback: TFtDrawingResizeEvent; user_data: Pointer); cdecl; export;
+procedure ft_drawing_area_on_resize(area: Pointer; callback: TFtDrawingResizeEvent; user_data: Pointer); cdecl; export;
 begin
   if Assigned(area) and (TObject(area) is TFtDrawingArea) then
   begin
@@ -7342,7 +7337,7 @@ function ft_ruler_create(parent: Pointer; orientation: cint32; x, y, w, h: cint3
 var
   ruler: TFtRuler;
 begin
-  ruler := TFtRuler.Create(TFtWidget(parent), TFtRulerOrientation(orientation));
+  ruler := TFtRuler.Create(TFtWidget(parent), TFtOrientation(orientation));
   ruler.SetBounds(x, y, w, h);
   Result := ruler;
 end;
@@ -7395,7 +7390,7 @@ end;
 
 { ──────────────────────── Numeric Scrubber Widget ────────────────────── }
 
-function ft_numberscrubber_create(parent: Pointer; x, y, w, h: cint32; label_text: PChar): Pointer; cdecl; export;
+function ft_number_scrubber_create(parent: Pointer; x, y, w, h: cint32; label_text: PChar): Pointer; cdecl; export;
 var
   ns: TFtNumberScrubber;
 begin
@@ -7406,38 +7401,54 @@ begin
   Result := ns;
 end;
 
-procedure ft_numberscrubber_set_value(scrubber: Pointer; value: Double); cdecl; export;
+procedure ft_number_scrubber_set_value(scrubber: Pointer; value: Double); cdecl; export;
 begin
   if Assigned(scrubber) and (TObject(scrubber) is TFtNumberScrubber) then
     TFtNumberScrubber(scrubber).Value := value;
 end;
 
-function ft_numberscrubber_get_value(scrubber: Pointer): Double; cdecl; export;
+function ft_number_scrubber_get_value(scrubber: Pointer): Double; cdecl; export;
 begin
   Result := 0.0;
   if Assigned(scrubber) and (TObject(scrubber) is TFtNumberScrubber) then
     Result := TFtNumberScrubber(scrubber).Value;
 end;
 
-procedure ft_numberscrubber_set_range(scrubber: Pointer; min_val, max_val: Double); cdecl; export;
+procedure ft_number_scrubber_set_range(scrubber: Pointer; min_val, max_val: Double); cdecl; export;
 begin
   if Assigned(scrubber) and (TObject(scrubber) is TFtNumberScrubber) then
     TFtNumberScrubber(scrubber).SetRange(min_val, max_val);
 end;
 
-procedure ft_numberscrubber_set_step(scrubber: Pointer; step: Double); cdecl; export;
+function ft_number_scrubber_get_min(scrubber: Pointer): Double; cdecl; export;
+begin
+  if Assigned(scrubber) and (TObject(scrubber) is TFtNumberScrubber) then
+    Result := TFtNumberScrubber(scrubber).Min
+  else
+    Result := 0.0;
+end;
+
+function ft_number_scrubber_get_max(scrubber: Pointer): Double; cdecl; export;
+begin
+  if Assigned(scrubber) and (TObject(scrubber) is TFtNumberScrubber) then
+    Result := TFtNumberScrubber(scrubber).Max
+  else
+    Result := 0.0;
+end;
+
+procedure ft_number_scrubber_set_step(scrubber: Pointer; step: Double); cdecl; export;
 begin
   if Assigned(scrubber) and (TObject(scrubber) is TFtNumberScrubber) then
     TFtNumberScrubber(scrubber).Step := step;
 end;
 
-procedure ft_numberscrubber_set_decimals(scrubber: Pointer; decimals: cint32); cdecl; export;
+procedure ft_number_scrubber_set_decimals(scrubber: Pointer; decimals: cint32); cdecl; export;
 begin
   if Assigned(scrubber) and (TObject(scrubber) is TFtNumberScrubber) then
     TFtNumberScrubber(scrubber).Decimals := decimals;
 end;
 
-procedure ft_numberscrubber_set_suffix(scrubber: Pointer; suffix: PChar); cdecl; export;
+procedure ft_number_scrubber_set_suffix(scrubber: Pointer; suffix: PChar); cdecl; export;
 begin
   if Assigned(scrubber) and (TObject(scrubber) is TFtNumberScrubber) then
   begin
@@ -7448,7 +7459,7 @@ begin
   end;
 end;
 
-procedure ft_numberscrubber_set_prefix(scrubber: Pointer; prefix: PChar); cdecl; export;
+procedure ft_number_scrubber_set_prefix(scrubber: Pointer; prefix: PChar); cdecl; export;
 begin
   if Assigned(scrubber) and (TObject(scrubber) is TFtNumberScrubber) then
   begin
@@ -7459,7 +7470,7 @@ begin
   end;
 end;
 
-procedure ft_numberscrubber_on_change(scrubber: Pointer; callback: TFtScrubberChangeEvent; user_data: Pointer); cdecl; export;
+procedure ft_number_scrubber_on_change(scrubber: Pointer; callback: TFtScrubberChangeEvent; user_data: Pointer); cdecl; export;
 begin
   if Assigned(scrubber) and (TObject(scrubber) is TFtNumberScrubber) then
   begin
@@ -7755,8 +7766,8 @@ exports
   ft_button_get_shadow,
   ft_button_set_flat,
   ft_button_get_flat,
-  ft_button_set_caption,
-  ft_button_get_caption,
+  ft_button_set_text,
+  ft_button_get_text,
   ft_button_set_icon_file,
   ft_button_set_icon_svg,
   ft_button_set_icon_bitmap,
@@ -7770,8 +7781,8 @@ exports
   ft_button_get_icon_gap,
   ft_button_on_paint_icon,
   ft_button_on_paint,
-  ft_button_set_align,
-  ft_button_get_align,
+  ft_button_set_alignment,
+  ft_button_get_alignment,
   ft_button_set_padding_x,
   ft_button_get_padding_x,
   ft_window_button_create,
@@ -7795,15 +7806,14 @@ exports
   ft_switch_set_toggled,
   ft_switch_get_toggled,
   ft_switch_get_state,
-  ft_switch_on_toggle,
   ft_switch_on_change,
   ft_switch_on_hover,
   ft_switch_set_corner_radius,
   ft_switch_get_corner_radius,
   ft_switch_set_shadow,
   ft_switch_get_shadow,
-  ft_switch_set_caption,
-  ft_switch_get_caption,
+  ft_switch_set_text,
+  ft_switch_get_text,
   ft_switch_set_transition_duration,
   ft_switch_get_transition_duration,
   ft_system_font_get,
@@ -7831,23 +7841,23 @@ exports
   ft_theme_get_corner_radius,
   ft_theme_set_shadow,
   ft_theme_get_shadow,
-  ft_text_create,
-  ft_text_set_text,
-  ft_text_get_text,
-  ft_text_set_selectable,
-  ft_text_get_selectable,
-  ft_text_get_selected_text,
-  ft_text_select_all,
-  ft_text_clear_selection,
-  ft_text_copy,
-  ft_text_set_alignment,
-  ft_text_get_alignment,
-  ft_text_set_color,
-  ft_text_reset_color,
-  ft_text_set_word_wrap,
-  ft_text_get_word_wrap,
-  ft_text_set_wrap,
-  ft_text_get_wrap,
+  ft_label_create,
+  ft_label_set_text,
+  ft_label_get_text,
+  ft_label_set_selectable,
+  ft_label_get_selectable,
+  ft_label_get_selected_text,
+  ft_label_select_all,
+  ft_label_clear_selection,
+  ft_label_copy,
+  ft_label_set_alignment,
+  ft_label_get_alignment,
+  ft_label_set_color,
+  ft_label_reset_color,
+  ft_label_set_word_wrap,
+  ft_label_get_word_wrap,
+  ft_label_set_wrap,
+  ft_label_get_wrap,
   ft_clipboard_set_text,
   ft_clipboard_get_text,
   ft_entry_create,
@@ -7867,33 +7877,33 @@ exports
   ft_entry_set_cursor_pos,
   ft_entry_set_is_password,
   ft_entry_get_is_password,
-  ft_textarea_create,
-  ft_textarea_set_text,
-  ft_textarea_get_text,
-  ft_textarea_set_placeholder,
-  ft_textarea_get_placeholder,
-  ft_textarea_set_readonly,
-  ft_textarea_get_readonly,
-  ft_textarea_on_change,
-  ft_textarea_set_corner_radius,
-  ft_textarea_get_corner_radius,
-  ft_textarea_set_scrollbar_mode,
-  ft_textarea_get_scrollbar_mode,
-  ft_textarea_get_vscrollbar,
-  ft_textarea_get_hscrollbar,
-  ft_scrollbar_create,
-  ft_scrollbar_set_orientation,
-  ft_scrollbar_get_orientation,
-  ft_scrollbar_set_range,
-  ft_scrollbar_set_value,
-  ft_scrollbar_get_value,
-  ft_scrollbar_get_min,
-  ft_scrollbar_get_max,
-  ft_scrollbar_get_page_size,
-  ft_scrollbar_set_step,
-  ft_scrollbar_get_step,
-  ft_scrollbar_on_scroll,
-  ft_scrollbar_set_corner_radius,
+  ft_text_area_create,
+  ft_text_area_set_text,
+  ft_text_area_get_text,
+  ft_text_area_set_placeholder,
+  ft_text_area_get_placeholder,
+  ft_text_area_set_readonly,
+  ft_text_area_get_readonly,
+  ft_text_area_on_change,
+  ft_text_area_set_corner_radius,
+  ft_text_area_get_corner_radius,
+  ft_text_area_set_scrollbar_mode,
+  ft_text_area_get_scrollbar_mode,
+  ft_text_area_get_vscrollbar,
+  ft_text_area_get_hscrollbar,
+  ft_scroll_bar_create,
+  ft_scroll_bar_set_orientation,
+  ft_scroll_bar_get_orientation,
+  ft_scroll_bar_set_range,
+  ft_scroll_bar_set_value,
+  ft_scroll_bar_get_value,
+  ft_scroll_bar_get_min,
+  ft_scroll_bar_get_max,
+  ft_scroll_bar_get_page_size,
+  ft_scroll_bar_set_step,
+  ft_scroll_bar_get_step,
+  ft_scroll_bar_on_scroll,
+  ft_scroll_bar_set_corner_radius,
   ft_container_create,
   ft_panel_create,
   ft_container_set_scrollbar_mode,
@@ -7922,41 +7932,41 @@ exports
   ft_container_get_inner_radius,
   ft_container_get_effective_corner_radius,
   ft_container_update_scrollbars,
-  ft_checkbox_create,
-  ft_checkbox_set_checked,
-  ft_checkbox_get_checked,
-  ft_checkbox_toggle,
-  ft_checkbox_set_caption,
-  ft_checkbox_get_caption,
-  ft_checkbox_set_corner_radius,
-  ft_checkbox_get_corner_radius,
-  ft_checkbox_on_toggle,
-  ft_radio_create,
-  ft_radio_set_checked,
-  ft_radio_get_checked,
-  ft_radio_set_group,
-  ft_radio_get_group,
-  ft_radio_set_caption,
-  ft_radio_get_caption,
-  ft_radio_on_toggle,
-  ft_combobox_create,
-  ft_combobox_add_item,
-  ft_combobox_clear,
-  ft_combobox_get_item_count,
-  ft_combobox_get_item,
-  ft_combobox_set_selected,
-  ft_combobox_get_selected,
-  ft_combobox_get_selected_text,
-  ft_combobox_set_text,
-  ft_combobox_get_text,
-  ft_combobox_set_placeholder,
-  ft_combobox_get_placeholder,
-  ft_combobox_set_editable,
-  ft_combobox_get_editable,
-  ft_combobox_set_corner_radius,
-  ft_combobox_get_corner_radius,
-  ft_combobox_popup,
-  ft_combobox_on_change,
+  ft_check_box_create,
+  ft_check_box_set_checked,
+  ft_check_box_get_checked,
+  ft_check_box_toggle,
+  ft_check_box_set_text,
+  ft_check_box_get_text,
+  ft_check_box_set_corner_radius,
+  ft_check_box_get_corner_radius,
+  ft_check_box_on_change,
+  ft_radio_button_create,
+  ft_radio_button_set_checked,
+  ft_radio_button_get_checked,
+  ft_radio_button_set_group,
+  ft_radio_button_get_group,
+  ft_radio_button_set_text,
+  ft_radio_button_get_text,
+  ft_radio_button_on_change,
+  ft_combo_box_create,
+  ft_combo_box_add_item,
+  ft_combo_box_clear,
+  ft_combo_box_get_item_count,
+  ft_combo_box_get_item,
+  ft_combo_box_set_selected,
+  ft_combo_box_get_selected,
+  ft_combo_box_get_selected_text,
+  ft_combo_box_set_text,
+  ft_combo_box_get_text,
+  ft_combo_box_set_placeholder,
+  ft_combo_box_get_placeholder,
+  ft_combo_box_set_editable,
+  ft_combo_box_get_editable,
+  ft_combo_box_set_corner_radius,
+  ft_combo_box_get_corner_radius,
+  ft_combo_box_popup,
+  ft_combo_box_on_change,
   ft_segmented_control_create,
   ft_segmented_control_add_segment,
   ft_segmented_control_clear,
@@ -7984,22 +7994,22 @@ exports
   ft_slider_set_thumb_size,
   ft_slider_get_thumb_size,
   ft_slider_on_change,
-  ft_progressbar_create,
-  ft_progressbar_set_orientation,
-  ft_progressbar_get_orientation,
-  ft_progressbar_set_range,
-  ft_progressbar_get_min,
-  ft_progressbar_get_max,
-  ft_progressbar_set_value,
-  ft_progressbar_get_value,
-  ft_progressbar_set_indeterminate,
-  ft_progressbar_get_indeterminate,
-  ft_progressbar_set_show_text,
-  ft_progressbar_get_show_text,
-  ft_progressbar_set_text_format,
-  ft_progressbar_get_text_format,
-  ft_progressbar_set_corner_radius,
-  ft_progressbar_get_corner_radius,
+  ft_progress_bar_create,
+  ft_progress_bar_set_orientation,
+  ft_progress_bar_get_orientation,
+  ft_progress_bar_set_range,
+  ft_progress_bar_get_min,
+  ft_progress_bar_get_max,
+  ft_progress_bar_set_value,
+  ft_progress_bar_get_value,
+  ft_progress_bar_set_indeterminate,
+  ft_progress_bar_get_indeterminate,
+  ft_progress_bar_set_show_text,
+  ft_progress_bar_get_show_text,
+  ft_progress_bar_set_text_format,
+  ft_progress_bar_get_text_format,
+  ft_progress_bar_set_corner_radius,
+  ft_progress_bar_get_corner_radius,
   ft_main_menu_create,
   ft_main_menu_add_menu,
   ft_main_menu_add_item,
@@ -8022,8 +8032,8 @@ exports
   ft_menu_item_draw,
   ft_menu_separator_draw,
   ft_theme_get_menu_color,
-  ft_menu_item_set_caption,
-  ft_menu_item_get_caption,
+  ft_menu_item_set_text,
+  ft_menu_item_get_text,
   ft_menu_item_set_shortcut,
   ft_menu_item_get_shortcut,
   ft_menu_item_set_enabled,
@@ -8120,7 +8130,7 @@ exports
   ft_notebook_create,
   ft_notebook_add_tab,
   ft_notebook_remove_tab,
-  ft_notebook_clear_tabs,
+  ft_notebook_clear,
   ft_notebook_get_page_count,
   ft_notebook_get_page,
   ft_notebook_set_active_index,
@@ -8160,36 +8170,36 @@ exports
   ft_splitter_on_position_change,
 
   // TreeView
-  ft_treeview_create,
-  ft_treeview_add_node,
-  ft_treeview_clear,
-  ft_treeview_get_root,
-  ft_treeview_get_selected_node,
-  ft_treeview_set_selected_node,
-  ft_treeview_set_item_height,
-  ft_treeview_get_item_height,
-  ft_treeview_set_indent_width,
-  ft_treeview_get_indent_width,
-  ft_treeview_on_select,
-  ft_treenode_add_child,
-  ft_treenode_delete_child,
-  ft_treenode_get_child_count,
-  ft_treenode_get_child,
-  ft_treenode_get_parent,
-  ft_treenode_set_text,
-  ft_treenode_get_text,
-  ft_treenode_set_expanded,
-  ft_treenode_get_expanded,
-  ft_treenode_set_icon,
-  ft_treenode_get_icon,
-  ft_treenode_set_icon_selected,
-  ft_treenode_get_icon_selected,
-  ft_treenode_set_is_header,
-  ft_treenode_get_is_header,
-  ft_treenode_set_data,
-  ft_treenode_get_data,
-  ft_treenode_set_tag,
-  ft_treenode_get_tag,
+  ft_tree_view_create,
+  ft_tree_view_add_node,
+  ft_tree_view_clear,
+  ft_tree_view_get_root,
+  ft_tree_view_get_selected_node,
+  ft_tree_view_set_selected_node,
+  ft_tree_view_set_item_height,
+  ft_tree_view_get_item_height,
+  ft_tree_view_set_indent_width,
+  ft_tree_view_get_indent_width,
+  ft_tree_view_on_select,
+  ft_tree_node_add_child,
+  ft_tree_node_delete_child,
+  ft_tree_node_get_child_count,
+  ft_tree_node_get_child,
+  ft_tree_node_get_parent,
+  ft_tree_node_set_text,
+  ft_tree_node_get_text,
+  ft_tree_node_set_expanded,
+  ft_tree_node_get_expanded,
+  ft_tree_node_set_icon,
+  ft_tree_node_get_icon,
+  ft_tree_node_set_icon_selected,
+  ft_tree_node_get_icon_selected,
+  ft_tree_node_set_is_header,
+  ft_tree_node_get_is_header,
+  ft_tree_node_set_data,
+  ft_tree_node_get_data,
+  ft_tree_node_set_tag,
+  ft_tree_node_get_tag,
 
   // Table
   ft_table_create,
@@ -8199,13 +8209,13 @@ exports
   ft_table_get_column_title,
   ft_table_set_column_width,
   ft_table_get_column_width,
-  ft_table_set_column_align,
-  ft_table_get_column_align,
+  ft_table_set_column_alignment,
+  ft_table_get_column_alignment,
   ft_table_set_column_icon,
   ft_table_get_column_icon,
   ft_table_add_row,
   ft_table_delete_row,
-  ft_table_clear_rows,
+  ft_table_clear,
   ft_table_clear_all,
   ft_table_get_row_count,
   ft_table_set_cell,
@@ -8230,8 +8240,8 @@ exports
   ft_table_get_show_gridlines,
   ft_table_set_zebra_striping,
   ft_table_get_zebra_striping,
-  ft_table_on_select_row,
-  ft_table_on_row_double_click,
+  ft_table_on_select,
+  ft_table_on_activate,
   ft_table_on_draw_header,
   ft_table_on_draw_cell,
   ft_table_set_allow_column_resize,
@@ -8259,8 +8269,8 @@ exports
   ft_icon_view_delete_item,
   ft_icon_view_clear,
   ft_icon_view_get_item_count,
-  ft_icon_view_get_item_caption,
-  ft_icon_view_set_item_caption,
+  ft_icon_view_get_item_text,
+  ft_icon_view_set_item_text,
   ft_icon_view_get_item_subtext,
   ft_icon_view_set_item_subtext,
   ft_icon_view_get_item_icon,
@@ -8294,8 +8304,8 @@ exports
   ft_icon_view_get_spacing_y,
   ft_icon_view_set_spacing_y,
   ft_icon_view_scroll_into_view,
-  ft_icon_view_on_select_item,
-  ft_icon_view_on_item_activate,
+  ft_icon_view_on_select,
+  ft_icon_view_on_activate,
   ft_icon_view_on_context_menu,
 
   // PathBar
@@ -8433,7 +8443,7 @@ exports
   ft_renderer_get_tessellator,
 
   // Micro-Flexbox Layouts
-  ft_flexbox_create,
+  ft_flex_box_create,
   ft_hbox_create,
   ft_vbox_create,
   ft_floating_bar_create,
@@ -8445,17 +8455,17 @@ exports
   ft_floating_bar_get_auto_anchor,
   ft_floating_bar_update_anchor,
   ft_spacer_create,
-  ft_flexbox_set_direction,
-  ft_flexbox_get_direction,
-  ft_flexbox_set_wrap,
-  ft_flexbox_get_wrap,
-  ft_flexbox_set_justify_content,
-  ft_flexbox_get_justify_content,
-  ft_flexbox_set_align_items,
-  ft_flexbox_get_align_items,
-  ft_flexbox_set_gap,
-  ft_flexbox_get_gap,
-  ft_flexbox_update_layout,
+  ft_flex_box_set_direction,
+  ft_flex_box_get_direction,
+  ft_flex_box_set_wrap,
+  ft_flex_box_get_wrap,
+  ft_flex_box_set_justify_content,
+  ft_flex_box_get_justify_content,
+  ft_flex_box_set_align_items,
+  ft_flex_box_get_align_items,
+  ft_flex_box_set_gap,
+  ft_flex_box_get_gap,
+  ft_flex_box_update_layout,
   ft_widget_set_flex_grow,
   ft_widget_get_flex_grow,
   ft_widget_set_flex_shrink,
@@ -8469,7 +8479,7 @@ exports
   ft_window_set_layout,
 
   // Flexbox Splitter
-  ft_flexbox_add_splitter,
+  ft_flex_box_add_splitter,
   ft_flex_splitter_create,
 
   // 2D Grid Layout
@@ -8530,20 +8540,20 @@ exports
   ft_confirm_with_verification,
 
   // Drawing Area
-  ft_drawingarea_create,
-  ft_drawingarea_set_cursor,
-  ft_drawingarea_get_cursor,
-  ft_drawingarea_set_clip_to_bounds,
-  ft_drawingarea_on_paint,
-  ft_drawingarea_on_mouse_down,
-  ft_drawingarea_on_mouse_up,
-  ft_drawingarea_on_mouse_move,
-  ft_drawingarea_on_mouse_wheel,
-  ft_drawingarea_on_mouse_enter,
-  ft_drawingarea_on_mouse_leave,
-  ft_drawingarea_on_key_down,
-  ft_drawingarea_on_key_up,
-  ft_drawingarea_on_resize,
+  ft_drawing_area_create,
+  ft_drawing_area_set_cursor,
+  ft_drawing_area_get_cursor,
+  ft_drawing_area_set_clip_to_bounds,
+  ft_drawing_area_on_paint,
+  ft_drawing_area_on_mouse_down,
+  ft_drawing_area_on_mouse_up,
+  ft_drawing_area_on_mouse_move,
+  ft_drawing_area_on_mouse_wheel,
+  ft_drawing_area_on_mouse_enter,
+  ft_drawing_area_on_mouse_leave,
+  ft_drawing_area_on_key_down,
+  ft_drawing_area_on_key_up,
+  ft_drawing_area_on_resize,
 
   // Measurement Ruler
   ft_ruler_create,
@@ -8556,15 +8566,17 @@ exports
   ft_ruler_on_create_guide,
 
   // Numeric Scrubber
-  ft_numberscrubber_create,
-  ft_numberscrubber_set_value,
-  ft_numberscrubber_get_value,
-  ft_numberscrubber_set_range,
-  ft_numberscrubber_set_step,
-  ft_numberscrubber_set_decimals,
-  ft_numberscrubber_set_suffix,
-  ft_numberscrubber_set_prefix,
-  ft_numberscrubber_on_change,
+  ft_number_scrubber_create,
+  ft_number_scrubber_set_value,
+  ft_number_scrubber_get_value,
+  ft_number_scrubber_set_range,
+  ft_number_scrubber_get_min,
+  ft_number_scrubber_get_max,
+  ft_number_scrubber_set_step,
+  ft_number_scrubber_set_decimals,
+  ft_number_scrubber_set_suffix,
+  ft_number_scrubber_set_prefix,
+  ft_number_scrubber_on_change,
 
   // 2D Camera Engine
   ft_camera2d_create,

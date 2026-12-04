@@ -52,9 +52,15 @@ typedef enum {
     FT_WINDOW_TYPE_DESKTOP = 7
 } FtWindowType;
 
+typedef enum {
+    FT_ORIENTATION_HORIZONTAL = 0,
+    FT_ORIENTATION_VERTICAL = 1
+} FtOrientation;
+
 /* Window Management & Widget Focus */
 FtWidget ft_window_create(int32_t width, int32_t height, const char* title);
 void ft_window_set_title(FtWidget window, const char* title);
+void ft_window_set_window_class(FtWidget window, const char* class_name);
 void ft_window_set_borderless(FtWidget window, int32_t borderless);
 int32_t ft_window_get_borderless(FtWidget window);
 void ft_window_set_skip_taskbar(FtWidget window, int32_t skip_taskbar);
@@ -216,8 +222,8 @@ void ft_button_set_shadow(FtWidget button, int32_t enabled);
 int32_t ft_button_get_shadow(FtWidget button);
 
 /* Button Caption */
-void ft_button_set_caption(FtWidget button, const char* caption);
-const char* ft_button_get_caption(FtWidget button);
+void ft_button_set_text(FtWidget button, const char* caption);
+const char* ft_button_get_text(FtWidget button);
 
 /* Button Icon Positions */
 typedef enum {
@@ -243,8 +249,8 @@ void ft_button_set_icon_size(FtWidget button, int32_t width, int32_t height);
 void ft_button_get_icon_size(FtWidget button, int32_t* width, int32_t* height);
 void ft_button_set_icon_gap(FtWidget button, int32_t gap);
 int32_t ft_button_get_icon_gap(FtWidget button);
-void ft_button_set_align(FtWidget button, int32_t alignment);
-int32_t ft_button_get_align(FtWidget button);
+void ft_button_set_alignment(FtWidget button, int32_t alignment);
+int32_t ft_button_get_alignment(FtWidget button);
 void ft_button_set_padding_x(FtWidget button, double padding_x);
 double ft_button_get_padding_x(FtWidget button);
 
@@ -294,7 +300,7 @@ void ft_switch_set_toggled(FtWidget switch_widget, int32_t toggled);
 int32_t ft_switch_get_toggled(FtWidget switch_widget);
 int32_t ft_switch_get_state(FtWidget switch_widget);
 
-void ft_switch_on_toggle(FtWidget switch_widget, FtToggleCallback callback, void* user_data);
+void ft_switch_on_change(FtWidget switch_widget, FtToggleCallback callback, void* user_data);
 void ft_switch_on_change(FtWidget switch_widget, FtToggleCallback callback, void* user_data);
 void ft_switch_on_hover(FtWidget switch_widget, FtHoverCallback callback, void* user_data);
 
@@ -304,8 +310,8 @@ double ft_switch_get_corner_radius(FtWidget switch_widget);
 void ft_switch_set_shadow(FtWidget switch_widget, int32_t enabled);
 int32_t ft_switch_get_shadow(FtWidget switch_widget);
 
-void ft_switch_set_caption(FtWidget switch_widget, const char* caption);
-const char* ft_switch_get_caption(FtWidget switch_widget);
+void ft_switch_set_text(FtWidget switch_widget, const char* caption);
+const char* ft_switch_get_text(FtWidget switch_widget);
 
 void ft_switch_set_transition_duration(FtWidget switch_widget, int32_t duration_ms);
 int32_t ft_switch_get_transition_duration(FtWidget switch_widget);
@@ -318,29 +324,29 @@ enum {
 };
 
 /* Widgets: Text / Label */
-FtWidget ft_text_create(FtWidget parent, int32_t x, int32_t y, int32_t w, int32_t h, const char* text);
-void ft_text_set_text(FtWidget text_widget, const char* text);
-const char* ft_text_get_text(FtWidget text_widget);
+FtWidget ft_label_create(FtWidget parent, int32_t x, int32_t y, int32_t w, int32_t h, const char* text);
+void ft_label_set_text(FtWidget text_widget, const char* text);
+const char* ft_label_get_text(FtWidget text_widget);
 
 /* Selection Option */
-void ft_text_set_selectable(FtWidget text_widget, int32_t selectable);
-int32_t ft_text_get_selectable(FtWidget text_widget);
+void ft_label_set_selectable(FtWidget text_widget, int32_t selectable);
+int32_t ft_label_get_selectable(FtWidget text_widget);
 
 /* Selection & Clipboard Operations */
-const char* ft_text_get_selected_text(FtWidget text_widget);
-void ft_text_select_all(FtWidget text_widget);
-void ft_text_clear_selection(FtWidget text_widget);
-void ft_text_copy(FtWidget text_widget);
+const char* ft_label_get_selected_text(FtWidget text_widget);
+void ft_label_select_all(FtWidget text_widget);
+void ft_label_clear_selection(FtWidget text_widget);
+void ft_label_copy(FtWidget text_widget);
 
 /* Text Alignment & Color */
-void ft_text_set_alignment(FtWidget text_widget, int32_t alignment);
-int32_t ft_text_get_alignment(FtWidget text_widget);
-void ft_text_set_color(FtWidget text_widget, double r, double g, double b);
-void ft_text_reset_color(FtWidget text_widget);
-void ft_text_set_word_wrap(FtWidget text_widget, int32_t word_wrap);
-int32_t ft_text_get_word_wrap(FtWidget text_widget);
-void ft_text_set_wrap(FtWidget text_widget, int32_t wrap);
-int32_t ft_text_get_wrap(FtWidget text_widget);
+void ft_label_set_alignment(FtWidget text_widget, int32_t alignment);
+int32_t ft_label_get_alignment(FtWidget text_widget);
+void ft_label_set_color(FtWidget text_widget, double r, double g, double b);
+void ft_label_reset_color(FtWidget text_widget);
+void ft_label_set_word_wrap(FtWidget text_widget, int32_t word_wrap);
+int32_t ft_label_get_word_wrap(FtWidget text_widget);
+void ft_label_set_wrap(FtWidget text_widget, int32_t wrap);
+int32_t ft_label_get_wrap(FtWidget text_widget);
 
 /* System Clipboard */
 void ft_clipboard_set_text(const char* text);
@@ -435,26 +441,22 @@ void ft_url_entry_on_action_click(FtWidget url_entry, FtUrlEntryActionClickCallb
 FtWidget ft_url_entry_get_entry(FtWidget url_entry);
 
 /* Widgets: TextArea (Multi-Line Text Area / TextView) */
-FtWidget ft_textarea_create(FtWidget parent, int32_t x, int32_t y, int32_t w, int32_t h, const char* text);
-void ft_textarea_set_text(FtWidget textarea, const char* text);
-const char* ft_textarea_get_text(FtWidget textarea);
-void ft_textarea_set_placeholder(FtWidget textarea, const char* placeholder);
-const char* ft_textarea_get_placeholder(FtWidget textarea);
-void ft_textarea_set_readonly(FtWidget textarea, int32_t readonly_mode);
-int32_t ft_textarea_get_readonly(FtWidget textarea);
-void ft_textarea_on_change(FtWidget textarea, FtTextAreaChangeCallback callback, void* user_data);
-void ft_textarea_set_corner_radius(FtWidget textarea, double radius);
-double ft_textarea_get_corner_radius(FtWidget textarea);
-void ft_textarea_set_scrollbar_mode(FtWidget textarea, int32_t mode);
-int32_t ft_textarea_get_scrollbar_mode(FtWidget textarea);
-FtWidget ft_textarea_get_vscrollbar(FtWidget textarea);
-FtWidget ft_textarea_get_hscrollbar(FtWidget textarea);
+FtWidget ft_text_area_create(FtWidget parent, int32_t x, int32_t y, int32_t w, int32_t h, const char* text);
+void ft_text_area_set_text(FtWidget textarea, const char* text);
+const char* ft_text_area_get_text(FtWidget textarea);
+void ft_text_area_set_placeholder(FtWidget textarea, const char* placeholder);
+const char* ft_text_area_get_placeholder(FtWidget textarea);
+void ft_text_area_set_readonly(FtWidget textarea, int32_t readonly_mode);
+int32_t ft_text_area_get_readonly(FtWidget textarea);
+void ft_text_area_on_change(FtWidget textarea, FtTextAreaChangeCallback callback, void* user_data);
+void ft_text_area_set_corner_radius(FtWidget textarea, double radius);
+double ft_text_area_get_corner_radius(FtWidget textarea);
+void ft_text_area_set_scrollbar_mode(FtWidget textarea, int32_t mode);
+int32_t ft_text_area_get_scrollbar_mode(FtWidget textarea);
+FtWidget ft_text_area_get_vscrollbar(FtWidget textarea);
+FtWidget ft_text_area_get_hscrollbar(FtWidget textarea);
 
 /* ScrollBar Enums & Callbacks */
-typedef enum {
-    FT_SCROLLBAR_HORIZONTAL = 0,
-    FT_SCROLLBAR_VERTICAL = 1
-} FtScrollBarOrientation;
 
 typedef enum {
     FT_SCROLLBAR_MODE_NONE = 0,
@@ -466,19 +468,19 @@ typedef enum {
 typedef void (*FtScrollCallback)(FtWidget widget, double value, void* user_data);
 
 /* Widgets: ScrollBar */
-FtWidget ft_scrollbar_create(FtWidget parent, int32_t x, int32_t y, int32_t w, int32_t h, int32_t orientation);
-void ft_scrollbar_set_orientation(FtWidget scrollbar, int32_t orientation);
-int32_t ft_scrollbar_get_orientation(FtWidget scrollbar);
-void ft_scrollbar_set_range(FtWidget scrollbar, double min, double max, double page_size);
-void ft_scrollbar_set_value(FtWidget scrollbar, double value);
-double ft_scrollbar_get_value(FtWidget scrollbar);
-double ft_scrollbar_get_min(FtWidget scrollbar);
-double ft_scrollbar_get_max(FtWidget scrollbar);
-double ft_scrollbar_get_page_size(FtWidget scrollbar);
-void ft_scrollbar_set_step(FtWidget scrollbar, double step);
-double ft_scrollbar_get_step(FtWidget scrollbar);
-void ft_scrollbar_on_scroll(FtWidget scrollbar, FtScrollCallback callback, void* user_data);
-void ft_scrollbar_set_corner_radius(FtWidget scrollbar, double radius);
+FtWidget ft_scroll_bar_create(FtWidget parent, int32_t x, int32_t y, int32_t w, int32_t h, int32_t orientation);
+void ft_scroll_bar_set_orientation(FtWidget scrollbar, int32_t orientation);
+int32_t ft_scroll_bar_get_orientation(FtWidget scrollbar);
+void ft_scroll_bar_set_range(FtWidget scrollbar, double min, double max, double page_size);
+void ft_scroll_bar_set_value(FtWidget scrollbar, double value);
+double ft_scroll_bar_get_value(FtWidget scrollbar);
+double ft_scroll_bar_get_min(FtWidget scrollbar);
+double ft_scroll_bar_get_max(FtWidget scrollbar);
+double ft_scroll_bar_get_page_size(FtWidget scrollbar);
+void ft_scroll_bar_set_step(FtWidget scrollbar, double step);
+double ft_scroll_bar_get_step(FtWidget scrollbar);
+void ft_scroll_bar_on_scroll(FtWidget scrollbar, FtScrollCallback callback, void* user_data);
+void ft_scroll_bar_set_corner_radius(FtWidget scrollbar, double radius);
 
 /* Widgets: Container (Transparent Scrollable Box / Viewport) & Panel (Themed Surface Plate) */
 FtWidget ft_container_create(FtWidget parent, int32_t x, int32_t y, int32_t w, int32_t h);
@@ -538,7 +540,7 @@ typedef enum {
     FT_FLEX_WRAP_REVERSE = 2
 } FtFlexWrap;
 
-FtWidget ft_flexbox_create(FtWidget parent, int32_t x, int32_t y, int32_t w, int32_t h, int32_t direction);
+FtWidget ft_flex_box_create(FtWidget parent, int32_t x, int32_t y, int32_t w, int32_t h, int32_t direction);
 FtWidget ft_hbox_create(FtWidget parent, int32_t x, int32_t y, int32_t w, int32_t h);
 FtWidget ft_vbox_create(FtWidget parent, int32_t x, int32_t y, int32_t w, int32_t h);
 FtWidget ft_spacer_create(FtWidget parent);
@@ -564,20 +566,20 @@ void     ft_floating_bar_set_auto_anchor(FtWidget bar, int32_t auto_anchor);
 int32_t  ft_floating_bar_get_auto_anchor(FtWidget bar);
 void     ft_floating_bar_update_anchor(FtWidget bar);
 
-void ft_flexbox_set_direction(FtWidget flexbox, int32_t direction);
-int32_t ft_flexbox_get_direction(FtWidget flexbox);
-void ft_flexbox_set_wrap(FtWidget flexbox, int32_t wrap);
-int32_t ft_flexbox_get_wrap(FtWidget flexbox);
-void ft_flexbox_set_justify_content(FtWidget flexbox, int32_t justify);
-int32_t ft_flexbox_get_justify_content(FtWidget flexbox);
-void ft_flexbox_set_align_items(FtWidget flexbox, int32_t align);
-int32_t ft_flexbox_get_align_items(FtWidget flexbox);
-void ft_flexbox_set_gap(FtWidget flexbox, double gap);
-double ft_flexbox_get_gap(FtWidget flexbox);
-void ft_flexbox_update_layout(FtWidget flexbox);
+void ft_flex_box_set_direction(FtWidget flexbox, int32_t direction);
+int32_t ft_flex_box_get_direction(FtWidget flexbox);
+void ft_flex_box_set_wrap(FtWidget flexbox, int32_t wrap);
+int32_t ft_flex_box_get_wrap(FtWidget flexbox);
+void ft_flex_box_set_justify_content(FtWidget flexbox, int32_t justify);
+int32_t ft_flex_box_get_justify_content(FtWidget flexbox);
+void ft_flex_box_set_align_items(FtWidget flexbox, int32_t align);
+int32_t ft_flex_box_get_align_items(FtWidget flexbox);
+void ft_flex_box_set_gap(FtWidget flexbox, double gap);
+double ft_flex_box_get_gap(FtWidget flexbox);
+void ft_flex_box_update_layout(FtWidget flexbox);
 
 /* Flexbox Splitter & Subsystem */
-FtWidget ft_flexbox_add_splitter(FtWidget flexbox);
+FtWidget ft_flex_box_add_splitter(FtWidget flexbox);
 FtWidget ft_flex_splitter_create(FtWidget flexbox, double splitter_size);
 void ft_splitter_set_min_sizes(FtWidget splitter, double min_pane1, double min_pane2);
 
@@ -625,57 +627,53 @@ void ft_size_group_synchronize(FtSizeGroup group);
 typedef void (*FtCheckCallback)(FtWidget widget, int32_t checked, void* user_data);
 
 /* Widgets: CheckBox */
-FtWidget ft_checkbox_create(FtWidget parent, int32_t x, int32_t y, int32_t w, int32_t h, const char* caption);
-void ft_checkbox_set_checked(FtWidget checkbox, int32_t checked);
-int32_t ft_checkbox_get_checked(FtWidget checkbox);
-void ft_checkbox_toggle(FtWidget checkbox);
-void ft_checkbox_set_caption(FtWidget checkbox, const char* caption);
-const char* ft_checkbox_get_caption(FtWidget checkbox);
-void ft_checkbox_set_corner_radius(FtWidget checkbox, double radius);
-double ft_checkbox_get_corner_radius(FtWidget checkbox);
-void ft_checkbox_on_toggle(FtWidget checkbox, FtCheckCallback callback, void* user_data);
+FtWidget ft_check_box_create(FtWidget parent, int32_t x, int32_t y, int32_t w, int32_t h, const char* caption);
+void ft_check_box_set_checked(FtWidget checkbox, int32_t checked);
+int32_t ft_check_box_get_checked(FtWidget checkbox);
+void ft_check_box_toggle(FtWidget checkbox);
+void ft_check_box_set_text(FtWidget checkbox, const char* caption);
+const char* ft_check_box_get_text(FtWidget checkbox);
+void ft_check_box_set_corner_radius(FtWidget checkbox, double radius);
+double ft_check_box_get_corner_radius(FtWidget checkbox);
+void ft_check_box_on_change(FtWidget checkbox, FtCheckCallback callback, void* user_data);
 
 /* RadioButton Enums & Callbacks */
 typedef void (*FtRadioCallback)(FtWidget widget, int32_t checked, void* user_data);
 
 /* Widgets: RadioButton */
-FtWidget ft_radio_create(FtWidget parent, int32_t x, int32_t y, int32_t w, int32_t h, const char* caption);
-void ft_radio_set_checked(FtWidget radio, int32_t checked);
-int32_t ft_radio_get_checked(FtWidget radio);
-void ft_radio_set_group(FtWidget radio, int32_t group_id);
-int32_t ft_radio_get_group(FtWidget radio);
-void ft_radio_set_caption(FtWidget radio, const char* caption);
-const char* ft_radio_get_caption(FtWidget radio);
-void ft_radio_on_toggle(FtWidget radio, FtRadioCallback callback, void* user_data);
+FtWidget ft_radio_button_create(FtWidget parent, int32_t x, int32_t y, int32_t w, int32_t h, const char* caption);
+void ft_radio_button_set_checked(FtWidget radio, int32_t checked);
+int32_t ft_radio_button_get_checked(FtWidget radio);
+void ft_radio_button_set_group(FtWidget radio, int32_t group_id);
+int32_t ft_radio_button_get_group(FtWidget radio);
+void ft_radio_button_set_text(FtWidget radio, const char* caption);
+const char* ft_radio_button_get_text(FtWidget radio);
+void ft_radio_button_on_change(FtWidget radio, FtRadioCallback callback, void* user_data);
 
 /* ComboBox Enums & Callbacks */
 typedef void (*FtComboChangeCallback)(FtWidget widget, int32_t selected_index, const char* text, void* user_data);
 
 /* Widgets: ComboBox */
-FtWidget ft_combobox_create(FtWidget parent, int32_t x, int32_t y, int32_t w, int32_t h);
-int32_t ft_combobox_add_item(FtWidget combobox, const char* item);
-void ft_combobox_clear(FtWidget combobox);
-int32_t ft_combobox_get_item_count(FtWidget combobox);
-const char* ft_combobox_get_item(FtWidget combobox, int32_t index);
-void ft_combobox_set_selected(FtWidget combobox, int32_t index);
-int32_t ft_combobox_get_selected(FtWidget combobox);
-const char* ft_combobox_get_selected_text(FtWidget combobox);
-void ft_combobox_set_text(FtWidget combobox, const char* text);
-const char* ft_combobox_get_text(FtWidget combobox);
-void ft_combobox_set_placeholder(FtWidget combobox, const char* placeholder);
-const char* ft_combobox_get_placeholder(FtWidget combobox);
-void ft_combobox_set_editable(FtWidget combobox, int32_t editable);
-int32_t ft_combobox_get_editable(FtWidget combobox);
-void ft_combobox_set_corner_radius(FtWidget combobox, double radius);
-double ft_combobox_get_corner_radius(FtWidget combobox);
-void ft_combobox_popup(FtWidget combobox);
-void ft_combobox_on_change(FtWidget combobox, FtComboChangeCallback callback, void* user_data);
+FtWidget ft_combo_box_create(FtWidget parent, int32_t x, int32_t y, int32_t w, int32_t h);
+int32_t ft_combo_box_add_item(FtWidget combobox, const char* item);
+void ft_combo_box_clear(FtWidget combobox);
+int32_t ft_combo_box_get_item_count(FtWidget combobox);
+const char* ft_combo_box_get_item(FtWidget combobox, int32_t index);
+void ft_combo_box_set_selected(FtWidget combobox, int32_t index);
+int32_t ft_combo_box_get_selected(FtWidget combobox);
+const char* ft_combo_box_get_selected_text(FtWidget combobox);
+void ft_combo_box_set_text(FtWidget combobox, const char* text);
+const char* ft_combo_box_get_text(FtWidget combobox);
+void ft_combo_box_set_placeholder(FtWidget combobox, const char* placeholder);
+const char* ft_combo_box_get_placeholder(FtWidget combobox);
+void ft_combo_box_set_editable(FtWidget combobox, int32_t editable);
+int32_t ft_combo_box_get_editable(FtWidget combobox);
+void ft_combo_box_set_corner_radius(FtWidget combobox, double radius);
+double ft_combo_box_get_corner_radius(FtWidget combobox);
+void ft_combo_box_popup(FtWidget combobox);
+void ft_combo_box_on_change(FtWidget combobox, FtComboChangeCallback callback, void* user_data);
 
 /* Slider Enums & Callbacks */
-typedef enum {
-    FT_SLIDER_HORIZONTAL = 0,
-    FT_SLIDER_VERTICAL = 1
-} FtSliderOrientation;
 
 typedef void (*FtSliderChangeCallback)(FtWidget widget, double value, void* user_data);
 
@@ -695,28 +693,24 @@ double ft_slider_get_thumb_size(FtWidget slider);
 void ft_slider_on_change(FtWidget slider, FtSliderChangeCallback callback, void* user_data);
 
 /* ProgressBar Enums */
-typedef enum {
-    FT_PROGRESS_HORIZONTAL = 0,
-    FT_PROGRESS_VERTICAL = 1
-} FtProgressOrientation;
 
 /* Widgets: ProgressBar */
-FtWidget ft_progressbar_create(FtWidget parent, int32_t x, int32_t y, int32_t w, int32_t h, int32_t orientation);
-void ft_progressbar_set_orientation(FtWidget progressbar, int32_t orientation);
-int32_t ft_progressbar_get_orientation(FtWidget progressbar);
-void ft_progressbar_set_range(FtWidget progressbar, double min, double max);
-double ft_progressbar_get_min(FtWidget progressbar);
-double ft_progressbar_get_max(FtWidget progressbar);
-void ft_progressbar_set_value(FtWidget progressbar, double value);
-double ft_progressbar_get_value(FtWidget progressbar);
-void ft_progressbar_set_indeterminate(FtWidget progressbar, int32_t indeterminate);
-int32_t ft_progressbar_get_indeterminate(FtWidget progressbar);
-void ft_progressbar_set_show_text(FtWidget progressbar, int32_t show_text);
-int32_t ft_progressbar_get_show_text(FtWidget progressbar);
-void ft_progressbar_set_text_format(FtWidget progressbar, const char* format);
-const char* ft_progressbar_get_text_format(FtWidget progressbar);
-void ft_progressbar_set_corner_radius(FtWidget progressbar, double radius);
-double ft_progressbar_get_corner_radius(FtWidget progressbar);
+FtWidget ft_progress_bar_create(FtWidget parent, int32_t x, int32_t y, int32_t w, int32_t h, int32_t orientation);
+void ft_progress_bar_set_orientation(FtWidget progressbar, int32_t orientation);
+int32_t ft_progress_bar_get_orientation(FtWidget progressbar);
+void ft_progress_bar_set_range(FtWidget progressbar, double min, double max);
+double ft_progress_bar_get_min(FtWidget progressbar);
+double ft_progress_bar_get_max(FtWidget progressbar);
+void ft_progress_bar_set_value(FtWidget progressbar, double value);
+double ft_progress_bar_get_value(FtWidget progressbar);
+void ft_progress_bar_set_indeterminate(FtWidget progressbar, int32_t indeterminate);
+int32_t ft_progress_bar_get_indeterminate(FtWidget progressbar);
+void ft_progress_bar_set_show_text(FtWidget progressbar, int32_t show_text);
+int32_t ft_progress_bar_get_show_text(FtWidget progressbar);
+void ft_progress_bar_set_text_format(FtWidget progressbar, const char* format);
+const char* ft_progress_bar_get_text_format(FtWidget progressbar);
+void ft_progress_bar_set_corner_radius(FtWidget progressbar, double radius);
+double ft_progress_bar_get_corner_radius(FtWidget progressbar);
 
 /* Menus: Types and Callbacks */
 typedef void* FtMenuItem;
@@ -751,8 +745,8 @@ void ft_menu_separator_draw(void* canvas, double x, double y, double w, int32_t 
 void ft_theme_get_menu_color(int32_t color_kind, int32_t dark_mode, double* out_r, double* out_g, double* out_b);
 
 /* Menus: Items */
-void ft_menu_item_set_caption(FtMenuItem item, const char* caption);
-const char* ft_menu_item_get_caption(FtMenuItem item);
+void ft_menu_item_set_text(FtMenuItem item, const char* caption);
+const char* ft_menu_item_get_text(FtMenuItem item);
 void ft_menu_item_set_shortcut(FtMenuItem item, const char* shortcut);
 const char* ft_menu_item_get_shortcut(FtMenuItem item);
 void ft_menu_item_set_enabled(FtMenuItem item, int32_t enabled);
@@ -942,7 +936,7 @@ typedef void (*FtTabChangeCallback)(FtNotebook notebook, int32_t new_index, int3
 FtNotebook ft_notebook_create(FtWidget parent, int32_t x, int32_t y, int32_t w, int32_t h);
 FtTabPage ft_notebook_add_tab(FtNotebook notebook, const char* title, int32_t closeable);
 void ft_notebook_remove_tab(FtNotebook notebook, int32_t index);
-void ft_notebook_clear_tabs(FtNotebook notebook);
+void ft_notebook_clear(FtNotebook notebook);
 int32_t ft_notebook_get_page_count(FtNotebook notebook);
 FtTabPage ft_notebook_get_page(FtNotebook notebook, int32_t index);
 void ft_notebook_set_active_index(FtNotebook notebook, int32_t index);
@@ -963,11 +957,6 @@ FtBitmap ft_tab_page_get_icon(FtTabPage page);
 /* ========================================================================= */
 
 typedef void* FtSplitter;
-
-typedef enum {
-    FT_SPLITTER_HORIZONTAL = 0, /* Left and right panes */
-    FT_SPLITTER_VERTICAL = 1    /* Top and bottom panes */
-} FtSplitterOrientation;
 
 typedef void (*FtSplitterPositionCallback)(FtSplitter splitter, double position, void* user_data);
 
@@ -996,37 +985,37 @@ typedef void* FtTreeNode;
 
 typedef void (*FtTreeNodeSelectCallback)(FtTreeView treeview, FtTreeNode node, void* user_data);
 
-FtTreeView ft_treeview_create(FtWidget parent, int32_t x, int32_t y, int32_t w, int32_t h);
-FtTreeNode ft_treeview_add_node(FtTreeView treeview, const char* text, FtTreeNode parent_node);
-void ft_treeview_clear(FtTreeView treeview);
-FtTreeNode ft_treeview_get_root(FtTreeView treeview);
-FtTreeNode ft_treeview_get_selected_node(FtTreeView treeview);
-void ft_treeview_set_selected_node(FtTreeView treeview, FtTreeNode node);
-void ft_treeview_set_item_height(FtTreeView treeview, double height);
-double ft_treeview_get_item_height(FtTreeView treeview);
-void ft_treeview_set_indent_width(FtTreeView treeview, double width);
-double ft_treeview_get_indent_width(FtTreeView treeview);
-void ft_treeview_on_select(FtTreeView treeview, FtTreeNodeSelectCallback callback, void* user_data);
+FtTreeView ft_tree_view_create(FtWidget parent, int32_t x, int32_t y, int32_t w, int32_t h);
+FtTreeNode ft_tree_view_add_node(FtTreeView treeview, const char* text, FtTreeNode parent_node);
+void ft_tree_view_clear(FtTreeView treeview);
+FtTreeNode ft_tree_view_get_root(FtTreeView treeview);
+FtTreeNode ft_tree_view_get_selected_node(FtTreeView treeview);
+void ft_tree_view_set_selected_node(FtTreeView treeview, FtTreeNode node);
+void ft_tree_view_set_item_height(FtTreeView treeview, double height);
+double ft_tree_view_get_item_height(FtTreeView treeview);
+void ft_tree_view_set_indent_width(FtTreeView treeview, double width);
+double ft_tree_view_get_indent_width(FtTreeView treeview);
+void ft_tree_view_on_select(FtTreeView treeview, FtTreeNodeSelectCallback callback, void* user_data);
 
-FtTreeNode ft_treenode_add_child(FtTreeNode node, const char* text);
-void ft_treenode_delete_child(FtTreeNode node, int32_t index);
-int32_t ft_treenode_get_child_count(FtTreeNode node);
-FtTreeNode ft_treenode_get_child(FtTreeNode node, int32_t index);
-FtTreeNode ft_treenode_get_parent(FtTreeNode node);
-void ft_treenode_set_text(FtTreeNode node, const char* text);
-const char* ft_treenode_get_text(FtTreeNode node);
-void ft_treenode_set_expanded(FtTreeNode node, int32_t expanded);
-int32_t ft_treenode_get_expanded(FtTreeNode node);
-void ft_treenode_set_icon(FtTreeNode node, FtBitmap icon);
-FtBitmap ft_treenode_get_icon(FtTreeNode node);
-void ft_treenode_set_icon_selected(FtTreeNode node, FtBitmap icon);
-FtBitmap ft_treenode_get_icon_selected(FtTreeNode node);
-void ft_treenode_set_is_header(FtTreeNode node, int32_t is_header);
-int32_t ft_treenode_get_is_header(FtTreeNode node);
-void ft_treenode_set_data(FtTreeNode node, void* data);
-void* ft_treenode_get_data(FtTreeNode node);
-void ft_treenode_set_tag(FtTreeNode node, int32_t tag);
-int32_t ft_treenode_get_tag(FtTreeNode node);
+FtTreeNode ft_tree_node_add_child(FtTreeNode node, const char* text);
+void ft_tree_node_delete_child(FtTreeNode node, int32_t index);
+int32_t ft_tree_node_get_child_count(FtTreeNode node);
+FtTreeNode ft_tree_node_get_child(FtTreeNode node, int32_t index);
+FtTreeNode ft_tree_node_get_parent(FtTreeNode node);
+void ft_tree_node_set_text(FtTreeNode node, const char* text);
+const char* ft_tree_node_get_text(FtTreeNode node);
+void ft_tree_node_set_expanded(FtTreeNode node, int32_t expanded);
+int32_t ft_tree_node_get_expanded(FtTreeNode node);
+void ft_tree_node_set_icon(FtTreeNode node, FtBitmap icon);
+FtBitmap ft_tree_node_get_icon(FtTreeNode node);
+void ft_tree_node_set_icon_selected(FtTreeNode node, FtBitmap icon);
+FtBitmap ft_tree_node_get_icon_selected(FtTreeNode node);
+void ft_tree_node_set_is_header(FtTreeNode node, int32_t is_header);
+int32_t ft_tree_node_get_is_header(FtTreeNode node);
+void ft_tree_node_set_data(FtTreeNode node, void* data);
+void* ft_tree_node_get_data(FtTreeNode node);
+void ft_tree_node_set_tag(FtTreeNode node, int32_t tag);
+int32_t ft_tree_node_get_tag(FtTreeNode node);
 
 /* ========================================================================= */
 /* Table / DataGrid                                                          */
@@ -1053,14 +1042,14 @@ void ft_table_set_column_title(FtTable table, int32_t col_idx, const char* title
 const char* ft_table_get_column_title(FtTable table, int32_t col_idx);
 void ft_table_set_column_width(FtTable table, int32_t col_idx, double width);
 double ft_table_get_column_width(FtTable table, int32_t col_idx);
-void ft_table_set_column_align(FtTable table, int32_t col_idx, int32_t alignment);
-int32_t ft_table_get_column_align(FtTable table, int32_t col_idx);
+void ft_table_set_column_alignment(FtTable table, int32_t col_idx, int32_t alignment);
+int32_t ft_table_get_column_alignment(FtTable table, int32_t col_idx);
 void ft_table_set_column_icon(FtTable table, int32_t col_idx, FtBitmap icon);
 FtBitmap ft_table_get_column_icon(FtTable table, int32_t col_idx);
 
 int32_t ft_table_add_row(FtTable table);
 void ft_table_delete_row(FtTable table, int32_t row_idx);
-void ft_table_clear_rows(FtTable table);
+void ft_table_clear(FtTable table);
 void ft_table_clear_all(FtTable table);
 int32_t ft_table_get_row_count(FtTable table);
 
@@ -1090,8 +1079,8 @@ int32_t ft_table_get_show_gridlines(FtTable table);
 void ft_table_set_zebra_striping(FtTable table, int32_t enabled);
 int32_t ft_table_get_zebra_striping(FtTable table);
 
-void ft_table_on_select_row(FtTable table, FtTableRowSelectCallback callback, void* user_data);
-void ft_table_on_row_double_click(FtTable table, FtTableRowDoubleClickCallback callback, void* user_data);
+void ft_table_on_select(FtTable table, FtTableRowSelectCallback callback, void* user_data);
+void ft_table_on_activate(FtTable table, FtTableRowDoubleClickCallback callback, void* user_data);
 void ft_table_on_draw_header(FtTable table, FtTableDrawHeaderCallback callback, void* user_data);
 void ft_table_on_draw_cell(FtTable table, FtTableDrawCellCallback callback, void* user_data);
 void ft_table_set_allow_column_resize(FtTable table, int32_t allow);
@@ -1128,8 +1117,8 @@ int32_t ft_icon_view_insert_item(FtIconView icon_view, int32_t index, const char
 void ft_icon_view_delete_item(FtIconView icon_view, int32_t index);
 void ft_icon_view_clear(FtIconView icon_view);
 int32_t ft_icon_view_get_item_count(FtIconView icon_view);
-const char* ft_icon_view_get_item_caption(FtIconView icon_view, int32_t index);
-void ft_icon_view_set_item_caption(FtIconView icon_view, int32_t index, const char* caption);
+const char* ft_icon_view_get_item_text(FtIconView icon_view, int32_t index);
+void ft_icon_view_set_item_text(FtIconView icon_view, int32_t index, const char* caption);
 const char* ft_icon_view_get_item_subtext(FtIconView icon_view, int32_t index);
 void ft_icon_view_set_item_subtext(FtIconView icon_view, int32_t index, const char* subtext);
 FtBitmap ft_icon_view_get_item_icon(FtIconView icon_view, int32_t index);
@@ -1165,8 +1154,8 @@ void ft_icon_view_set_spacing_x(FtIconView icon_view, double spacing);
 double ft_icon_view_get_spacing_y(FtIconView icon_view);
 void ft_icon_view_set_spacing_y(FtIconView icon_view, double spacing);
 void ft_icon_view_scroll_into_view(FtIconView icon_view, int32_t index);
-void ft_icon_view_on_select_item(FtIconView icon_view, FtIconSelectCallback callback, void* user_data);
-void ft_icon_view_on_item_activate(FtIconView icon_view, FtIconActivateCallback callback, void* user_data);
+void ft_icon_view_on_select(FtIconView icon_view, FtIconSelectCallback callback, void* user_data);
+void ft_icon_view_on_activate(FtIconView icon_view, FtIconActivateCallback callback, void* user_data);
 void ft_icon_view_on_context_menu(FtIconView icon_view, FtIconContextMenuCallback callback, void* user_data);
 
 /* ─── File Dialogs ─────────────────────────────────────────────────────── */
@@ -1265,27 +1254,22 @@ typedef void (*FtDrawingWheelEvent)(FtWidget widget, int32_t x, int32_t y, int32
 typedef void (*FtDrawingKeyEvent)(FtWidget widget, uint32_t keysym, uint32_t state, void* user_data);
 typedef void (*FtDrawingResizeEvent)(FtWidget widget, int32_t new_width, int32_t new_height, void* user_data);
 
-FtWidget ft_drawingarea_create(FtWidget parent, int32_t x, int32_t y, int32_t w, int32_t h);
-void     ft_drawingarea_set_cursor(FtWidget area, int32_t cursor_type);
-int32_t  ft_drawingarea_get_cursor(FtWidget area);
-void     ft_drawingarea_set_clip_to_bounds(FtWidget area, int32_t clip);
-void     ft_drawingarea_on_paint(FtWidget area, FtDrawingPaintCallback callback, void* user_data);
-void     ft_drawingarea_on_mouse_down(FtWidget area, FtDrawingMouseEvent callback, void* user_data);
-void     ft_drawingarea_on_mouse_up(FtWidget area, FtDrawingMouseEvent callback, void* user_data);
-void     ft_drawingarea_on_mouse_move(FtWidget area, FtDrawingMouseMoveEvent callback, void* user_data);
-void     ft_drawingarea_on_mouse_wheel(FtWidget area, FtDrawingWheelEvent callback, void* user_data);
-void     ft_drawingarea_on_mouse_enter(FtWidget area, FtDrawingMouseMoveEvent callback, void* user_data);
-void     ft_drawingarea_on_mouse_leave(FtWidget area, FtDrawingMouseMoveEvent callback, void* user_data);
-void     ft_drawingarea_on_key_down(FtWidget area, FtDrawingKeyEvent callback, void* user_data);
-void     ft_drawingarea_on_key_up(FtWidget area, FtDrawingKeyEvent callback, void* user_data);
-void     ft_drawingarea_on_resize(FtWidget area, FtDrawingResizeEvent callback, void* user_data);
+FtWidget ft_drawing_area_create(FtWidget parent, int32_t x, int32_t y, int32_t w, int32_t h);
+void     ft_drawing_area_set_cursor(FtWidget area, int32_t cursor_type);
+int32_t  ft_drawing_area_get_cursor(FtWidget area);
+void     ft_drawing_area_set_clip_to_bounds(FtWidget area, int32_t clip);
+void     ft_drawing_area_on_paint(FtWidget area, FtDrawingPaintCallback callback, void* user_data);
+void     ft_drawing_area_on_mouse_down(FtWidget area, FtDrawingMouseEvent callback, void* user_data);
+void     ft_drawing_area_on_mouse_up(FtWidget area, FtDrawingMouseEvent callback, void* user_data);
+void     ft_drawing_area_on_mouse_move(FtWidget area, FtDrawingMouseMoveEvent callback, void* user_data);
+void     ft_drawing_area_on_mouse_wheel(FtWidget area, FtDrawingWheelEvent callback, void* user_data);
+void     ft_drawing_area_on_mouse_enter(FtWidget area, FtDrawingMouseMoveEvent callback, void* user_data);
+void     ft_drawing_area_on_mouse_leave(FtWidget area, FtDrawingMouseMoveEvent callback, void* user_data);
+void     ft_drawing_area_on_key_down(FtWidget area, FtDrawingKeyEvent callback, void* user_data);
+void     ft_drawing_area_on_key_up(FtWidget area, FtDrawingKeyEvent callback, void* user_data);
+void     ft_drawing_area_on_resize(FtWidget area, FtDrawingResizeEvent callback, void* user_data);
 
 /* ─── Measurement Ruler Widget ─────────────────────────────────────────── */
-
-enum {
-    FT_RULER_HORIZONTAL = 0,
-    FT_RULER_VERTICAL   = 1
-};
 
 enum {
     FT_RULER_UNIT_PIXELS      = 0,
@@ -1310,15 +1294,17 @@ void     ft_ruler_on_create_guide(FtWidget ruler, FtRulerGuideEvent callback, vo
 
 typedef void (*FtScrubberChangeEvent)(FtWidget widget, double new_value, void* user_data);
 
-FtWidget ft_numberscrubber_create(FtWidget parent, int32_t x, int32_t y, int32_t w, int32_t h, const char* label_text);
-void     ft_numberscrubber_set_value(FtWidget scrubber, double value);
-double   ft_numberscrubber_get_value(FtWidget scrubber);
-void     ft_numberscrubber_set_range(FtWidget scrubber, double min_val, double max_val);
-void     ft_numberscrubber_set_step(FtWidget scrubber, double step);
-void     ft_numberscrubber_set_decimals(FtWidget scrubber, int32_t decimals);
-void     ft_numberscrubber_set_suffix(FtWidget scrubber, const char* suffix);
-void     ft_numberscrubber_set_prefix(FtWidget scrubber, const char* prefix);
-void     ft_numberscrubber_on_change(FtWidget scrubber, FtScrubberChangeEvent callback, void* user_data);
+FtWidget ft_number_scrubber_create(FtWidget parent, int32_t x, int32_t y, int32_t w, int32_t h, const char* label_text);
+void     ft_number_scrubber_set_value(FtWidget scrubber, double value);
+double   ft_number_scrubber_get_value(FtWidget scrubber);
+void     ft_number_scrubber_set_range(FtWidget scrubber, double min_val, double max_val);
+double   ft_number_scrubber_get_min(FtWidget scrubber);
+double   ft_number_scrubber_get_max(FtWidget scrubber);
+void     ft_number_scrubber_set_step(FtWidget scrubber, double step);
+void     ft_number_scrubber_set_decimals(FtWidget scrubber, int32_t decimals);
+void     ft_number_scrubber_set_suffix(FtWidget scrubber, const char* suffix);
+void     ft_number_scrubber_set_prefix(FtWidget scrubber, const char* prefix);
+void     ft_number_scrubber_on_change(FtWidget scrubber, FtScrubberChangeEvent callback, void* user_data);
 
 /* ─── 2D Camera / Viewport Transform Engine ───────────────────────────── */
 

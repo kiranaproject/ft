@@ -89,7 +89,7 @@ static void on_top_tab_clicked(FtWidget btn, void* user_data)
     const char* names[] = { "Overview", "Documentation", "QML Engine" };
     char buf[128];
     snprintf(buf, sizeof(buf), "Active: Top -> %s", names[idx]);
-    ft_text_set_text(s_status_text, buf);
+    ft_label_set_text(s_status_text, buf);
 }
 
 static void on_bot_tab_clicked(FtWidget btn, void* user_data)
@@ -101,7 +101,7 @@ static void on_bot_tab_clicked(FtWidget btn, void* user_data)
     const char* names[] = { "Canvas View", "Component Tree", "Inspector" };
     char buf[128];
     snprintf(buf, sizeof(buf), "Active: Bottom -> %s", names[idx]);
-    ft_text_set_text(s_status_text, buf);
+    ft_label_set_text(s_status_text, buf);
 }
 
 static void on_dark_mode_toggle(FtWidget sw, int32_t checked, void* user_data)
@@ -123,7 +123,7 @@ static void on_window_resize(FtWidget window, int32_t w, int32_t h, void* user_d
         int top_x = (w - top_w) / 2;
         int top_y = 18;
         ft_widget_set_bounds(s_manual_top_bar, top_x, top_y, top_w, top_h);
-        ft_flexbox_update_layout(s_manual_top_bar);
+        ft_flex_box_update_layout(s_manual_top_bar);
     }
 
     /* Note: s_bottom_bar is built with ft_floating_bar_create and auto-recenters
@@ -225,7 +225,7 @@ static void on_mouse_down_canvas(FtWidget area, int32_t x, int32_t y, int32_t bu
         }
         char buf[128];
         snprintf(buf, sizeof(buf), "Canvas Clicked at (%d, %d) — Background Intercepted Event!", x, y);
-        ft_text_set_text(s_status_text, buf);
+        ft_label_set_text(s_status_text, buf);
         ft_widget_invalidate(area);
     }
 }
@@ -243,10 +243,10 @@ int main(int argc, char** argv)
     ft_window_set_layout(win, root);
 
     /* Canvas Drawing Area inside root layout (expands to fill the window) */
-    s_drawing_area = ft_drawingarea_create(root, 0, 0, 960, 640);
+    s_drawing_area = ft_drawing_area_create(root, 0, 0, 960, 640);
     ft_widget_set_flex_grow(s_drawing_area, 1.0);
-    ft_drawingarea_on_paint(s_drawing_area, on_paint_canvas, NULL);
-    ft_drawingarea_on_mouse_down(s_drawing_area, on_mouse_down_canvas, NULL);
+    ft_drawing_area_on_paint(s_drawing_area, on_paint_canvas, NULL);
+    ft_drawing_area_on_mouse_down(s_drawing_area, on_mouse_down_canvas, NULL);
 
     /* ───────────────────────────────────────────────────────────────────── */
     /* OPTION 1: Top Floating Capsule (WITHOUT ABSTRACTION)                  */
@@ -258,8 +258,8 @@ int main(int argc, char** argv)
     ft_container_set_corner_radius(s_manual_top_bar, 9999.0);
     ft_container_set_backdrop_blur(s_manual_top_bar, 16.0);
     ft_container_set_padding(s_manual_top_bar, 14.0, 5.0);
-    ft_flexbox_set_gap(s_manual_top_bar, 8.0);
-    ft_flexbox_set_align_items(s_manual_top_bar, FT_ALIGN_CENTER);
+    ft_flex_box_set_gap(s_manual_top_bar, 8.0);
+    ft_flex_box_set_align_items(s_manual_top_bar, FT_ALIGN_CENTER);
 
     /* Raw CSS styling: translucent background, subtle border, elevation drop shadow */
     ft_widget_set_style(s_manual_top_bar,
@@ -268,7 +268,7 @@ int main(int argc, char** argv)
         "box-shadow: 1;");
 
     /* Top Capsule Badge */
-    FtWidget badge = ft_text_create(s_manual_top_bar, 0, 0, 75, 26, "RAW HUD");
+    FtWidget badge = ft_label_create(s_manual_top_bar, 0, 0, 75, 26, "RAW HUD");
     ft_widget_set_style(badge, "font-size: 11px; font-weight: bold; color: #0284c7; text-align: center;");
 
     /* Top Tabs */
@@ -294,7 +294,7 @@ int main(int argc, char** argv)
     s_bottom_bar = ft_floating_bar_create(win, FT_ANCHOR_BOTTOM_CENTER, 390, 50);
     ft_floating_bar_set_margins(s_bottom_bar, 16.0, 20.0);
     ft_container_set_padding(s_bottom_bar, 14.0, 6.0);
-    ft_flexbox_set_gap(s_bottom_bar, 8.0);
+    ft_flex_box_set_gap(s_bottom_bar, 8.0);
 
     /* Bottom Navigation Tabs */
     const char* bot_tab_labels[] = { "Canvas", "Layers", "Inspector" };
@@ -306,25 +306,25 @@ int main(int argc, char** argv)
     ft_spacer_create(s_bottom_bar);
 
     /* Dark Mode Switch inside the Floating Bar */
-    FtWidget dark_lbl = ft_text_create(s_bottom_bar, 0, 0, 36, 24, "Dark");
+    FtWidget dark_lbl = ft_label_create(s_bottom_bar, 0, 0, 36, 24, "Dark");
     ft_widget_set_style(dark_lbl, "font-size: 11px; color: #64748b;");
     FtWidget dark_sw = ft_switch_create(s_bottom_bar, 0, 0, 42, 22, "");
     ft_switch_set_checked(dark_sw, ft_theme_get_dark_mode());
-    ft_switch_on_toggle(dark_sw, on_dark_mode_toggle, NULL);
+    ft_switch_on_change(dark_sw, on_dark_mode_toggle, NULL);
 
     /* ─── Floating Mini Status HUD at Bottom-Right ────────────────────── */
     FtWidget status_hud = ft_floating_bar_create(win, FT_ANCHOR_BOTTOM_RIGHT, 240, 32);
     ft_floating_bar_set_margins(status_hud, 18.0, 29.0);
     ft_container_set_padding(status_hud, 10.0, 4.0);
-    s_status_text = ft_text_create(status_hud, 0, 0, 220, 22, "Click anywhere on canvas to test!");
+    s_status_text = ft_label_create(status_hud, 0, 0, 220, 22, "Click anywhere on canvas to test!");
     ft_widget_set_style(s_status_text, "font-size: 11px; color: #64748b; text-align: center;");
 
     update_tab_styles();
 
-    ft_flexbox_update_layout(root);
-    ft_flexbox_update_layout(s_manual_top_bar);
-    ft_flexbox_update_layout(s_bottom_bar);
-    ft_flexbox_update_layout(status_hud);
+    ft_flex_box_update_layout(root);
+    ft_flex_box_update_layout(s_manual_top_bar);
+    ft_flex_box_update_layout(s_bottom_bar);
+    ft_flex_box_update_layout(status_hud);
     ft_widget_show(win);
 
     printf("[Floating NavBar Example] Entering event loop...\n");

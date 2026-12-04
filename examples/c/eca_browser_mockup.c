@@ -206,7 +206,7 @@ static void on_reload_click(FtWidget button, void* user_data) {
     (void)user_data;
     printf("[ECA Browser] Reloading current page: %s\n", s_tabs[s_active_tab].url);
     if (s_lbl_status) {
-        ft_text_set_text(s_lbl_status, "Page refreshed (200 OK — Cache validated)");
+        ft_label_set_text(s_lbl_status, "Page refreshed (200 OK — Cache validated)");
     }
 }
 
@@ -226,7 +226,7 @@ static void on_url_submitted(FtWidget url_entry, const char* url, void* user_dat
     if (s_lbl_status) {
         char buf[256];
         snprintf(buf, sizeof(buf), "Navigated to: %s", url ? url : "");
-        ft_text_set_text(s_lbl_status, buf);
+        ft_label_set_text(s_lbl_status, buf);
     }
 }
 
@@ -243,7 +243,7 @@ static void on_security_chip_click(FtWidget url_entry, int32_t security_state, v
     if (s_lbl_status) {
         char buf[256];
         snprintf(buf, sizeof(buf), "Security Certificate: %s", sec_str);
-        ft_text_set_text(s_lbl_status, buf);
+        ft_label_set_text(s_lbl_status, buf);
     }
 }
 
@@ -252,7 +252,7 @@ static void on_bookmark_star_click(FtWidget url_entry, int32_t bookmarked, void*
     (void)user_data;
     printf("[ECA Browser] Bookmark toggled -> %s\n", bookmarked ? "Starred (Saved to Bookmarks)" : "Unstarred");
     if (s_lbl_status) {
-        ft_text_set_text(s_lbl_status, bookmarked ? "Page added to Favorites" : "Page removed from Favorites");
+        ft_label_set_text(s_lbl_status, bookmarked ? "Page added to Favorites" : "Page removed from Favorites");
     }
 }
 
@@ -282,7 +282,7 @@ static void on_page_action_click(FtWidget button, void* user_data) {
     char buf[128];
     snprintf(buf, sizeof(buf), "Interactive Counter: %d clicks", s_page_action_count);
     if (s_lbl_page_counter) {
-        ft_text_set_text(s_lbl_page_counter, buf);
+        ft_label_set_text(s_lbl_page_counter, buf);
     }
     printf("[ECA Browser] %s\n", buf);
 }
@@ -302,7 +302,7 @@ static void reposition_tab_strip(void) {
         } else {
             snprintf(caption, sizeof(caption), "  %s", s_tabs[i].title);
         }
-        ft_button_set_caption(s_tab_buttons[i], caption);
+        ft_button_set_text(s_tab_buttons[i], caption);
     }
 
     // New Tab button right after the last tab
@@ -325,28 +325,28 @@ static void update_page_content(void) {
 
     // Update webpage headings
     if (s_lbl_heading) {
-        ft_text_set_text(s_lbl_heading, tab->page_heading);
+        ft_label_set_text(s_lbl_heading, tab->page_heading);
     }
     if (s_lbl_subheading) {
-        ft_text_set_text(s_lbl_subheading, tab->page_subheading);
+        ft_label_set_text(s_lbl_subheading, tab->page_subheading);
     }
 
     // Update feature cards
-    if (s_card1_title) ft_text_set_text(s_card1_title, tab->card1_title);
-    if (s_card1_body) ft_text_set_text(s_card1_body, tab->card1_body);
+    if (s_card1_title) ft_label_set_text(s_card1_title, tab->card1_title);
+    if (s_card1_body) ft_label_set_text(s_card1_body, tab->card1_body);
 
-    if (s_card2_title) ft_text_set_text(s_card2_title, tab->card2_title);
-    if (s_card2_body) ft_text_set_text(s_card2_body, tab->card2_body);
+    if (s_card2_title) ft_label_set_text(s_card2_title, tab->card2_title);
+    if (s_card2_body) ft_label_set_text(s_card2_body, tab->card2_body);
 
-    if (s_card3_title) ft_text_set_text(s_card3_title, tab->card3_title);
-    if (s_card3_body) ft_text_set_text(s_card3_body, tab->card3_body);
+    if (s_card3_title) ft_label_set_text(s_card3_title, tab->card3_title);
+    if (s_card3_body) ft_label_set_text(s_card3_body, tab->card3_body);
 }
 
 static void update_status_bar(void) {
     if (s_lbl_status) {
         char buf[256];
         snprintf(buf, sizeof(buf), "TLS 1.3 | Active Tab: %d/3 | Zoom: 100%% | Render: AggPas Vector Engine", s_active_tab + 1);
-        ft_text_set_text(s_lbl_status, buf);
+        ft_label_set_text(s_lbl_status, buf);
     }
     if (s_lbl_inset_info) {
         char buf[256];
@@ -354,7 +354,7 @@ static void update_status_bar(void) {
         snprintf(buf, sizeof(buf), "ECA: %s | Controls Inset: [L: %d, R: %d, T: %d, B: %d]",
                  is_eca ? "Active" : "Disabled",
                  s_controls_left, s_controls_right, s_controls_top, s_controls_bottom);
-        ft_text_set_text(s_lbl_inset_info, buf);
+        ft_label_set_text(s_lbl_inset_info, buf);
     }
 }
 
@@ -441,34 +441,34 @@ int main(void) {
     ft_widget_set_style_class(s_viewport_card, "browser-viewport");
 
     // Page Heading & Subheading
-    s_lbl_heading = ft_text_create(s_viewport_card, 24, 16, WIN_WIDTH - 80, 28, s_tabs[0].page_heading);
+    s_lbl_heading = ft_label_create(s_viewport_card, 24, 16, WIN_WIDTH - 80, 28, s_tabs[0].page_heading);
     ft_widget_set_font(s_lbl_heading, "Sans Bold 17");
 
-    s_lbl_subheading = ft_text_create(s_viewport_card, 24, 46, WIN_WIDTH - 80, 20, s_tabs[0].page_subheading);
+    s_lbl_subheading = ft_label_create(s_viewport_card, 24, 46, WIN_WIDTH - 80, 20, s_tabs[0].page_subheading);
     ft_widget_set_font(s_lbl_subheading, "Sans 10");
 
     // Feature Card 1
     s_card1 = ft_container_create(s_viewport_card, 24, 76, WIN_WIDTH - 80, 84);
     ft_container_set_corner_radius(s_card1, 6.0);
-    s_card1_title = ft_text_create(s_card1, 16, 10, WIN_WIDTH - 112, 20, s_tabs[0].card1_title);
+    s_card1_title = ft_label_create(s_card1, 16, 10, WIN_WIDTH - 112, 20, s_tabs[0].card1_title);
     ft_widget_set_font(s_card1_title, "Sans Bold 12");
-    s_card1_body = ft_text_create(s_card1, 16, 34, WIN_WIDTH - 112, 42, s_tabs[0].card1_body);
+    s_card1_body = ft_label_create(s_card1, 16, 34, WIN_WIDTH - 112, 42, s_tabs[0].card1_body);
     ft_widget_set_font(s_card1_body, "Sans 10");
 
     // Feature Card 2
     s_card2 = ft_container_create(s_viewport_card, 24, 168, WIN_WIDTH - 80, 84);
     ft_container_set_corner_radius(s_card2, 6.0);
-    s_card2_title = ft_text_create(s_card2, 16, 10, WIN_WIDTH - 112, 20, s_tabs[0].card2_title);
+    s_card2_title = ft_label_create(s_card2, 16, 10, WIN_WIDTH - 112, 20, s_tabs[0].card2_title);
     ft_widget_set_font(s_card2_title, "Sans Bold 12");
-    s_card2_body = ft_text_create(s_card2, 16, 34, WIN_WIDTH - 112, 42, s_tabs[0].card2_body);
+    s_card2_body = ft_label_create(s_card2, 16, 34, WIN_WIDTH - 112, 42, s_tabs[0].card2_body);
     ft_widget_set_font(s_card2_body, "Sans 10");
 
     // Feature Card 3
     s_card3 = ft_container_create(s_viewport_card, 24, 260, WIN_WIDTH - 80, 84);
     ft_container_set_corner_radius(s_card3, 6.0);
-    s_card3_title = ft_text_create(s_card3, 16, 10, WIN_WIDTH - 112, 20, s_tabs[0].card3_title);
+    s_card3_title = ft_label_create(s_card3, 16, 10, WIN_WIDTH - 112, 20, s_tabs[0].card3_title);
     ft_widget_set_font(s_card3_title, "Sans Bold 12");
-    s_card3_body = ft_text_create(s_card3, 16, 34, WIN_WIDTH - 112, 42, s_tabs[0].card3_body);
+    s_card3_body = ft_label_create(s_card3, 16, 34, WIN_WIDTH - 112, 42, s_tabs[0].card3_body);
     ft_widget_set_font(s_card3_body, "Sans 10");
 
     // Interactive Demo Area inside page
@@ -476,7 +476,7 @@ int main(void) {
     ft_button_set_corner_radius(s_btn_page_action, 6.0);
     ft_button_on_click(s_btn_page_action, on_page_action_click, NULL);
 
-    s_lbl_page_counter = ft_text_create(s_viewport_card, 218, 362, 400, 24, "Interactive Counter: 0 clicks");
+    s_lbl_page_counter = ft_label_create(s_viewport_card, 218, 362, 400, 24, "Interactive Counter: 0 clicks");
     ft_widget_set_font(s_lbl_page_counter, "Sans Italic 11");
 
     // =========================================================================
@@ -485,10 +485,10 @@ int main(void) {
     s_status_bar = ft_container_create(s_window, 0, WIN_HEIGHT - STATUS_HEIGHT, WIN_WIDTH, STATUS_HEIGHT);
     ft_widget_set_style_class(s_status_bar, "browser-status-bar");
 
-    s_lbl_status = ft_text_create(s_status_bar, 16, 5, 480, 18, "");
+    s_lbl_status = ft_label_create(s_status_bar, 16, 5, 480, 18, "");
     ft_widget_set_font(s_lbl_status, "Sans 9");
 
-    s_lbl_inset_info = ft_text_create(s_status_bar, 510, 5, 474, 18, "");
+    s_lbl_inset_info = ft_label_create(s_status_bar, 510, 5, 474, 18, "");
     ft_widget_set_font(s_lbl_inset_info, "Monospace 9");
 
     update_page_content();

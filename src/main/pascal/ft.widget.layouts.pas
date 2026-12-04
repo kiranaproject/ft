@@ -149,14 +149,14 @@ type
 
   { ── 2D Grid Layout Track Definitions ── }
   TFtGridTrackSize = (
-    gtsAuto = 0,    { Size to maximum preferred width/height of children }
-    gtsFixed = 1,   { Explicit pixel size }
-    gtsFlex = 2     { Fractional proportional expansion (like CSS fr) }
+    ftgtAuto = 0,    { Size to maximum preferred width/height of children }
+    ftgtFixed = 1,   { Explicit pixel size }
+    ftgtFlex = 2     { Fractional proportional expansion (like CSS fr) }
   );
 
   TFtGridTrackDef = record
     SizeMode: TFtGridTrackSize;
-    Value: Double;  { Pixel length for gtsFixed, weight (e.g. 1.0) for gtsFlex }
+    Value: Double;  { Pixel length for ftgtFixed, weight (e.g. 1.0) for ftgtFlex }
   end;
   TFtGridTrackDefArray = array of TFtGridTrackDef;
 
@@ -289,7 +289,7 @@ begin
   FDrawFrame := False;
   FDrawFocusRing := False;
   FCornerRadius := 0.0;
-  FScrollBarMode := ftSbModeNone;
+  FScrollBarMode := ftsbmNone;
   FAutoContentSize := False;
   if Assigned(FVScrollBar) then FVScrollBar.Visible := False;
   if Assigned(FHScrollBar) then FHScrollBar.Visible := False;
@@ -400,7 +400,7 @@ end;
 
 procedure TFtFlexBox.UpdateScrollBars();
 begin
-  if FScrollBarMode = ftSbModeNone then
+  if FScrollBarMode = ftsbmNone then
   begin
     if Assigned(FVScrollBar) then FVScrollBar.Visible := False;
     if Assigned(FHScrollBar) then FHScrollBar.Visible := False;
@@ -1117,23 +1117,23 @@ begin
               SetLength(Result, Length(Result) + 1);
               if repToken = 'auto' then
               begin
-                Result[High(Result)].SizeMode := gtsAuto;
+                Result[High(Result)].SizeMode := ftgtAuto;
                 Result[High(Result)].Value := 0.0;
               end
               else if (Copy(repToken, Length(repToken) - 1, 2) = 'fr') then
               begin
-                Result[High(Result)].SizeMode := gtsFlex;
+                Result[High(Result)].SizeMode := ftgtFlex;
                 Result[High(Result)].Value := StrToFloatDef(Copy(repToken, 1, Length(repToken) - 2), 1.0);
               end
               else if (repToken = 'flex') or (repToken = '*') then
               begin
-                Result[High(Result)].SizeMode := gtsFlex;
+                Result[High(Result)].SizeMode := ftgtFlex;
                 Result[High(Result)].Value := 1.0;
               end
               else
               begin
                 repToken := StringReplace(repToken, 'px', '', [rfIgnoreCase]);
-                Result[High(Result)].SizeMode := gtsFixed;
+                Result[High(Result)].SizeMode := ftgtFixed;
                 Result[High(Result)].Value := StrToFloatDef(repToken, 32.0);
               end;
             end;
@@ -1145,17 +1145,17 @@ begin
       SetLength(Result, Length(Result) + 1);
       if tok = 'auto' then
       begin
-        Result[High(Result)].SizeMode := gtsAuto;
+        Result[High(Result)].SizeMode := ftgtAuto;
         Result[High(Result)].Value := 0.0;
       end
       else if (Copy(tok, Length(tok) - 1, 2) = 'fr') then
       begin
-        Result[High(Result)].SizeMode := gtsFlex;
+        Result[High(Result)].SizeMode := ftgtFlex;
         Result[High(Result)].Value := StrToFloatDef(Copy(tok, 1, Length(tok) - 2), 1.0);
       end
       else if (tok = 'flex') or (tok = '*') then
       begin
-        Result[High(Result)].SizeMode := gtsFlex;
+        Result[High(Result)].SizeMode := ftgtFlex;
         Result[High(Result)].Value := 1.0;
       end
       else
@@ -1164,12 +1164,12 @@ begin
         val := StrToFloatDef(tok, 0.0);
         if val > 0.0 then
         begin
-          Result[High(Result)].SizeMode := gtsFixed;
+          Result[High(Result)].SizeMode := ftgtFixed;
           Result[High(Result)].Value := val;
         end
         else
         begin
-          Result[High(Result)].SizeMode := gtsAuto;
+          Result[High(Result)].SizeMode := ftgtAuto;
           Result[High(Result)].Value := 0.0;
         end;
       end;
@@ -1191,7 +1191,7 @@ begin
   FDrawFrame := False;
   FDrawFocusRing := False;
   FCornerRadius := 0.0;
-  FScrollBarMode := ftSbModeNone;
+  FScrollBarMode := ftsbmNone;
   FAutoContentSize := False;
   if Assigned(FVScrollBar) then FVScrollBar.Visible := False;
   if Assigned(FHScrollBar) then FHScrollBar.Visible := False;
@@ -1299,7 +1299,7 @@ begin
     SetLength(FColDefs, ACount);
     for i := oldLen to ACount - 1 do
     begin
-      FColDefs[i].SizeMode := gtsAuto;
+      FColDefs[i].SizeMode := ftgtAuto;
       FColDefs[i].Value := 0.0;
     end;
   end;
@@ -1316,7 +1316,7 @@ begin
     SetLength(FRowDefs, ACount);
     for i := oldLen to ACount - 1 do
     begin
-      FRowDefs[i].SizeMode := gtsAuto;
+      FRowDefs[i].SizeMode := ftgtAuto;
       FRowDefs[i].Value := 0.0;
     end;
   end;
@@ -1384,32 +1384,32 @@ end;
 
 procedure TFtGrid.SetColumnFixed(ACol: Integer; AWidth: Double);
 begin
-  SetColumn(ACol, gtsFixed, AWidth);
+  SetColumn(ACol, ftgtFixed, AWidth);
 end;
 
 procedure TFtGrid.SetColumnFlex(ACol: Integer; AWeight: Double);
 begin
-  SetColumn(ACol, gtsFlex, AWeight);
+  SetColumn(ACol, ftgtFlex, AWeight);
 end;
 
 procedure TFtGrid.SetColumnAuto(ACol: Integer);
 begin
-  SetColumn(ACol, gtsAuto, 0.0);
+  SetColumn(ACol, ftgtAuto, 0.0);
 end;
 
 procedure TFtGrid.SetRowFixed(ARow: Integer; AHeight: Double);
 begin
-  SetRow(ARow, gtsFixed, AHeight);
+  SetRow(ARow, ftgtFixed, AHeight);
 end;
 
 procedure TFtGrid.SetRowFlex(ARow: Integer; AWeight: Double);
 begin
-  SetRow(ARow, gtsFlex, AWeight);
+  SetRow(ARow, ftgtFlex, AWeight);
 end;
 
 procedure TFtGrid.SetRowAuto(ARow: Integer);
 begin
-  SetRow(ARow, gtsAuto, 0.0);
+  SetRow(ARow, ftgtAuto, 0.0);
 end;
 
 procedure TFtGrid.SetColumnTemplate(const ATemplate: string);
@@ -1527,9 +1527,9 @@ begin
   for c := 0 to numCols - 1 do
   begin
     case FColDefs[c].SizeMode of
-      gtsFixed:
+      ftgtFixed:
         colWidths[c] := FColDefs[c].Value;
-      gtsAuto:
+      ftgtAuto:
         begin
           colWidths[c] := 0.0;
           for i := 0 to Children.Count - 1 do
@@ -1544,7 +1544,7 @@ begin
             end;
           end;
         end;
-      gtsFlex:
+      ftgtFlex:
         colWidths[c] := 0.0;
     end;
   end;
@@ -1554,7 +1554,7 @@ begin
   totalColFlex := 0.0;
   for c := 0 to numCols - 1 do
   begin
-    if FColDefs[c].SizeMode = gtsFlex then
+    if FColDefs[c].SizeMode = ftgtFlex then
       totalColFlex := totalColFlex + Max(0.01, FColDefs[c].Value)
     else
       usedW := usedW + colWidths[c];
@@ -1565,7 +1565,7 @@ begin
   begin
     for c := 0 to numCols - 1 do
     begin
-      if FColDefs[c].SizeMode = gtsFlex then
+      if FColDefs[c].SizeMode = ftgtFlex then
         colWidths[c] := remW * (Max(0.01, FColDefs[c].Value) / totalColFlex);
     end;
   end;
@@ -1575,9 +1575,9 @@ begin
   for r := 0 to numRows - 1 do
   begin
     case FRowDefs[r].SizeMode of
-      gtsFixed:
+      ftgtFixed:
         rowHeights[r] := FRowDefs[r].Value;
-      gtsAuto:
+      ftgtAuto:
         begin
           rowHeights[r] := 0.0;
           for i := 0 to Children.Count - 1 do
@@ -1594,7 +1594,7 @@ begin
           if rowHeights[r] < 24.0 then
             rowHeights[r] := 24.0;
         end;
-      gtsFlex:
+      ftgtFlex:
         rowHeights[r] := 0.0;
     end;
   end;
@@ -1604,7 +1604,7 @@ begin
   totalRowFlex := 0.0;
   for r := 0 to numRows - 1 do
   begin
-    if FRowDefs[r].SizeMode = gtsFlex then
+    if FRowDefs[r].SizeMode = ftgtFlex then
       totalRowFlex := totalRowFlex + Max(0.01, FRowDefs[r].Value)
     else
       usedH := usedH + rowHeights[r];
@@ -1615,7 +1615,7 @@ begin
   begin
     for r := 0 to numRows - 1 do
     begin
-      if FRowDefs[r].SizeMode = gtsFlex then
+      if FRowDefs[r].SizeMode = ftgtFlex then
         rowHeights[r] := remH * (Max(0.01, FRowDefs[r].Value) / totalRowFlex);
     end;
   end;

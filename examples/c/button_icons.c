@@ -43,7 +43,7 @@ static void on_btn_click(FtWidget widget, void* user_data) {
     char buf[128];
     snprintf(buf, sizeof(buf), "Clicked: %s", name ? name : "Button");
     if (s_lbl_status)
-        ft_text_set_text(s_lbl_status, buf);
+        ft_label_set_text(s_lbl_status, buf);
     printf("[Button Icons] %s\n", buf);
 }
 
@@ -54,7 +54,7 @@ static void on_theme_cycle(FtWidget widget, void* user_data) {
     if (s_lbl_status) {
         char buf[128];
         snprintf(buf, sizeof(buf), "Active Theme: %s", ft_theme_get());
-        ft_text_set_text(s_lbl_status, buf);
+        ft_label_set_text(s_lbl_status, buf);
     }
 }
 
@@ -62,7 +62,7 @@ static void on_dark_mode_toggle(FtWidget widget, int32_t checked, void* user_dat
     (void)widget; (void)user_data;
     ft_theme_set_dark_mode(checked);
     if (s_lbl_status)
-        ft_text_set_text(s_lbl_status, checked ? "Dark Mode: ON" : "Dark Mode: OFF");
+        ft_label_set_text(s_lbl_status, checked ? "Dark Mode: ON" : "Dark Mode: OFF");
 }
 
 /* ========================================================================= */
@@ -134,12 +134,12 @@ int main(void) {
     FtWidget win = ft_window_create(820, 680, "Floria Toolkit — Button Icon & Custom Drawing Showcase");
 
     // Header Title & Subtitle
-    FtWidget title = ft_text_create(win, 24, 16, 770, 26, "Button Icons & Vector Custom Drawing");
-    ft_text_set_selectable(title, 0);
+    FtWidget title = ft_label_create(win, 24, 16, 770, 26, "Button Icons & Vector Custom Drawing");
+    ft_label_set_selectable(title, 0);
 
-    FtWidget sub = ft_text_create(win, 24, 42, 770, 20, 
+    FtWidget sub = ft_label_create(win, 24, 42, 770, 20, 
                                   "High-performance vector SVG icons, flexible alignment (Left/Right/Top/Only), and live custom painting.");
-    ft_text_set_selectable(sub, 0);
+    ft_label_set_selectable(sub, 0);
 
     // Controls Bar
     FtWidget btn_theme = ft_button_create(win, 24, 70, 130, 34, "Next Theme");
@@ -147,14 +147,14 @@ int main(void) {
 
     FtWidget sw_dark = ft_switch_create(win, 170, 74, 130, 26, "Dark Mode");
     ft_switch_set_checked(sw_dark, ft_theme_get_dark_mode());
-    ft_switch_on_toggle(sw_dark, on_dark_mode_toggle, NULL);
+    ft_switch_on_change(sw_dark, on_dark_mode_toggle, NULL);
 
-    s_lbl_status = ft_text_create(win, 320, 76, 470, 22, "Status: Ready");
-    ft_text_set_selectable(s_lbl_status, 1);
+    s_lbl_status = ft_label_create(win, 320, 76, 470, 22, "Status: Ready");
+    ft_label_set_selectable(s_lbl_status, 1);
 
     // Section 1: Standard Icons & Positions
-    FtWidget sec1 = ft_text_create(win, 24, 120, 770, 22, "1. Vector SVG Icons with Different Alignments:");
-    ft_text_set_selectable(sec1, 0);
+    FtWidget sec1 = ft_label_create(win, 24, 120, 770, 22, "1. Vector SVG Icons with Different Alignments:");
+    ft_label_set_selectable(sec1, 0);
 
     // 1A: Icon Left (Default)
     FtWidget btn_save = ft_button_create(win, 24, 150, 130, 38, "Save");
@@ -188,8 +188,8 @@ int main(void) {
     ft_button_on_click(btn_delete, on_btn_click, (void*)"Delete (Icon Left)");
 
     // Section 2: Custom Drawing on Buttons
-    FtWidget sec2 = ft_text_create(win, 24, 240, 770, 22, "2. Custom Canvas Drawing (Vector Icon Callbacks & Overlays):");
-    ft_text_set_selectable(sec2, 0);
+    FtWidget sec2 = ft_label_create(win, 24, 240, 770, 22, "2. Custom Canvas Drawing (Vector Icon Callbacks & Overlays):");
+    ft_label_set_selectable(sec2, 0);
 
     // 2A: Custom Vector Play Button (Drawn live with ft_canvas_draw_circle & lines)
     FtWidget btn_play = ft_button_create(win, 24, 270, 150, 42, "Play Media");
@@ -213,8 +213,8 @@ int main(void) {
     ft_button_on_click(btn_inbox, on_btn_click, (void*)"Inbox (Badge Overlay)");
 
     // Section 3: CSS-Themed Squircle & Pill Buttons with Icons
-    FtWidget sec3 = ft_text_create(win, 24, 340, 770, 22, "3. CSS Theming Integration & Pill Radii with Icons:");
-    ft_text_set_selectable(sec3, 0);
+    FtWidget sec3 = ft_label_create(win, 24, 340, 770, 22, "3. CSS Theming Integration & Pill Radii with Icons:");
+    ft_label_set_selectable(sec3, 0);
 
     FtWidget btn_pill = ft_button_create(win, 24, 370, 180, 40, "Pill Action");
     ft_button_set_icon_svg(btn_pill, SVG_REFRESH);
@@ -227,39 +227,39 @@ int main(void) {
     ft_button_on_click(btn_squircle, on_btn_click, (void*)"Settings Panel (Radius 10)");
 
     // Section 4: Button Alignment (Left / Center / Right) & Padding
-    FtWidget sec4 = ft_text_create(win, 24, 430, 770, 22, "4. Button Alignment (Left, Center, Right) & Custom Padding:");
-    ft_text_set_selectable(sec4, 0);
+    FtWidget sec4 = ft_label_create(win, 24, 430, 770, 22, "4. Button Alignment (Left, Center, Right) & Custom Padding:");
+    ft_label_set_selectable(sec4, 0);
 
     FtWidget btn_align_left = ft_button_create(win, 24, 460, 230, 38, "Left Aligned (Taskbar)");
     ft_button_set_icon_svg(btn_align_left, SVG_FOLDER);
-    ft_button_set_align(btn_align_left, FT_TEXT_ALIGN_LEFT);
+    ft_button_set_alignment(btn_align_left, FT_TEXT_ALIGN_LEFT);
     ft_button_set_padding_x(btn_align_left, 8.0);
     ft_button_on_click(btn_align_left, on_btn_click, (void*)"Left Aligned Button");
 
     FtWidget btn_align_center = ft_button_create(win, 270, 460, 230, 38, "Center Aligned (Default)");
     ft_button_set_icon_svg(btn_align_center, SVG_SETTINGS);
-    ft_button_set_align(btn_align_center, FT_TEXT_ALIGN_CENTER);
+    ft_button_set_alignment(btn_align_center, FT_TEXT_ALIGN_CENTER);
     ft_button_on_click(btn_align_center, on_btn_click, (void*)"Center Aligned Button");
 
     FtWidget btn_align_right = ft_button_create(win, 516, 460, 230, 38, "Right Aligned");
     ft_button_set_icon_svg(btn_align_right, SVG_SAVE);
-    ft_button_set_align(btn_align_right, FT_TEXT_ALIGN_RIGHT);
+    ft_button_set_alignment(btn_align_right, FT_TEXT_ALIGN_RIGHT);
     ft_button_set_padding_x(btn_align_right, 8.0);
     ft_button_on_click(btn_align_right, on_btn_click, (void*)"Right Aligned Button");
 
     // Description lines
-    FtWidget d0 = ft_text_create(win, 24, 520, 770, 20, "Icon & Custom Drawing Capabilities:");
-    ft_text_set_selectable(d0, 0);
-    FtWidget d1 = ft_text_create(win, 36, 542, 758, 20, "• Native SVG rendering with arbitrary viewports, scalable width/height, and opacity.");
-    ft_text_set_selectable(d1, 0);
-    FtWidget d2 = ft_text_create(win, 36, 564, 758, 20, "• 4 standard positions: Left, Right, Top (vertical layout), and Icon-Only (compact toolbars).");
-    ft_text_set_selectable(d2, 0);
-    FtWidget d3 = ft_text_create(win, 36, 586, 758, 20, "• Content alignment: Left, Center, Right with configurable paddingX (ideal for taskbars & menus).");
-    ft_text_set_selectable(d3, 0);
-    FtWidget d4 = ft_text_create(win, 36, 608, 758, 20, "• Tactile click shift: icons and custom vector drawing shift by 1px on click with text.");
-    ft_text_set_selectable(d4, 0);
-    FtWidget d5 = ft_text_create(win, 36, 630, 758, 20, "• Custom callbacks: paint custom vector icons or overlays using rich ft_canvas_* APIs.");
-    ft_text_set_selectable(d5, 0);
+    FtWidget d0 = ft_label_create(win, 24, 520, 770, 20, "Icon & Custom Drawing Capabilities:");
+    ft_label_set_selectable(d0, 0);
+    FtWidget d1 = ft_label_create(win, 36, 542, 758, 20, "• Native SVG rendering with arbitrary viewports, scalable width/height, and opacity.");
+    ft_label_set_selectable(d1, 0);
+    FtWidget d2 = ft_label_create(win, 36, 564, 758, 20, "• 4 standard positions: Left, Right, Top (vertical layout), and Icon-Only (compact toolbars).");
+    ft_label_set_selectable(d2, 0);
+    FtWidget d3 = ft_label_create(win, 36, 586, 758, 20, "• Content alignment: Left, Center, Right with configurable paddingX (ideal for taskbars & menus).");
+    ft_label_set_selectable(d3, 0);
+    FtWidget d4 = ft_label_create(win, 36, 608, 758, 20, "• Tactile click shift: icons and custom vector drawing shift by 1px on click with text.");
+    ft_label_set_selectable(d4, 0);
+    FtWidget d5 = ft_label_create(win, 36, 630, 758, 20, "• Custom callbacks: paint custom vector icons or overlays using rich ft_canvas_* APIs.");
+    ft_label_set_selectable(d5, 0);
 
     ft_widget_show(win);
     printf("[Button Icons] Running main loop...\n");

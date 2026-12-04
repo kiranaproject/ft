@@ -27,7 +27,7 @@ type
     FEffectiveDurationMs: Integer;
     FEffectiveTiming: string;
     FTransitionDurationMs: Integer;
-    FOnToggle: TFtSwitchCallback;
+    FOnChange: TFtSwitchCallback;
     FOnHover: TFtSwitchHoverCallback;
     FUserData: Pointer;
     procedure SetChecked(AValue: Boolean);
@@ -36,7 +36,7 @@ type
     procedure SetTransitionDuration(AValue: Integer);
     procedure StartThumbTransition(ATarget: Double);
   public
-    Caption: string;
+    Text: string;
     constructor Create(AParent: TFtWidget); override;
     destructor Destroy(); override;
 
@@ -63,7 +63,7 @@ type
     property TransitionDuration: Integer read FTransitionDurationMs write SetTransitionDuration;
     property CornerRadius: Double read FCornerRadius write SetCornerRadius;
     property EnableShadow: Integer read FEnableShadow write SetEnableShadow;
-    property OnToggle: TFtSwitchCallback read FOnToggle write FOnToggle;
+    property OnChange: TFtSwitchCallback read FOnChange write FOnChange;
     property OnHover: TFtSwitchHoverCallback read FOnHover write FOnHover;
     property UserData: Pointer read FUserData write FUserData;
   end;
@@ -77,7 +77,7 @@ begin
   inherited Create(AParent);
   FFocusable := True;
   FChecked := False;
-  FState := bsNormal;
+  FState := ftbsNormal;
   FIsMouseDown := False;
   FCornerRadius := -1.0;
   FEnableShadow := -1;
@@ -90,10 +90,10 @@ begin
   FEffectiveDurationMs := 200;
   FEffectiveTiming := 'ease';
   FTransitionDurationMs := 200;
-  FOnToggle := nil;
+  FOnChange := nil;
   FOnHover := nil;
   FUserData := nil;
-  Caption := '';
+  Text := '';
   Width := 48;
   Height := 24;
 end;
@@ -118,7 +118,7 @@ begin
       FTransitionActive := False;
       FtGetAnimator().UnregisterContinuous(Self);
     end;
-    FState := bsNormal;
+    FState := ftbsNormal;
     Invalidate();
   end;
 end;
@@ -208,12 +208,12 @@ begin
       StartThumbTransition(targetVal);
 
     Invalidate();
-    if Assigned(FOnToggle) then
+    if Assigned(FOnChange) then
     begin
       if FChecked then
-        FOnToggle(Self, 1, FUserData)
+        FOnChange(Self, 1, FUserData)
       else
-        FOnToggle(Self, 0, FUserData);
+        FOnChange(Self, 0, FUserData);
     end;
   end;
 end;
@@ -229,9 +229,9 @@ begin
     Result := ':disabled'
   else if FChecked then
     Result := ':checked'
-  else if FState = bsPressed then
+  else if FState = ftbsPressed then
     Result := ':active'
-  else if FState = bsHovered then
+  else if FState = ftbsHovered then
     Result := ':hover'
   else if FFocused then
     Result := ':focus'
@@ -246,11 +246,11 @@ var
 begin
   if FPreferredWidth > 0 then Exit(FPreferredWidth);
   reqW := 48; // switch track width + margins
-  if Caption <> '' then
+  if Text <> '' then
   begin
     fnt := GetFont();
     if Assigned(fnt) then
-      reqW := reqW + Round(fnt.GetTextWidth(Caption)) + 8;
+      reqW := reqW + Round(fnt.GetTextWidth(Text)) + 8;
   end;
   Result := reqW;
 end;
@@ -267,11 +267,11 @@ var
 begin
   if not FShowHint or not Visible then Exit('');
   if FHint <> '' then Exit(FHint);
-  if Caption = '' then Exit('');
+  if Text = '' then Exit('');
   f := GetFont();
   if not Assigned(f) then f := FtGetSystemFont();
-  if Assigned(f) and (Width > 0) and (f.GetTextWidth(Caption) > (Width - 52.0)) then
-    Result := Caption
+  if Assigned(f) and (Width > 0) and (f.GetTextWidth(Text) > (Width - 52.0)) then
+    Result := Text
   else
     Result := '';
 end;
@@ -284,9 +284,9 @@ end;
 procedure TFtSwitch.MouseEnter();
 begin
   if FIsMouseDown then
-    FState := bsPressed
+    FState := ftbsPressed
   else
-    FState := bsHovered;
+    FState := ftbsHovered;
   InvalidateStyle();
   Invalidate();
   if Assigned(FOnHover) then
@@ -295,7 +295,7 @@ end;
 
 procedure TFtSwitch.MouseLeave();
 begin
-  FState := bsNormal;
+  FState := ftbsNormal;
   InvalidateStyle();
   Invalidate();
   if Assigned(FOnHover) then
@@ -309,7 +309,7 @@ begin
   if AButton = 1 then
   begin
     FIsMouseDown := True;
-    FState := bsPressed;
+    FState := ftbsPressed;
     InvalidateStyle();
     Invalidate();
   end;
@@ -321,9 +321,9 @@ begin
   begin
     FIsMouseDown := False;
     if (AX >= X) and (AX < X + Width) and (AY >= Y) and (AY < Y + Height) then
-      FState := bsHovered
+      FState := ftbsHovered
     else
-      FState := bsNormal;
+      FState := ftbsNormal;
     InvalidateStyle();
     Invalidate();
   end;
@@ -391,13 +391,13 @@ begin
   if trackW < 36 then trackW := 36;
   trackY := Y + (Height - trackH) * 0.5;
 
-  if Caption <> '' then
+  if Text <> '' then
   begin
     actualFont := GetFont();
     if not Assigned(actualFont) then actualFont := FtGetSystemFont();
     if Assigned(actualFont) then
     begin
-      reqW := trackW + 8 + Round(actualFont.GetTextWidth(Caption));
+      reqW := trackW + 8 + Round(actualFont.GetTextWidth(Text));
       if Width < reqW then Width := reqW;
     end;
     labelX := X + trackW + 8;
@@ -467,8 +467,8 @@ begin
   Canvas.DrawRoundedRect(thumbX, thumbY, thumbD, thumbD, thumbD / 2.0, 1.0, 1.0, 1.0, 1.0);
   Canvas.DrawRoundedRectOutline(thumbX, thumbY, thumbD, thumbD, thumbD / 2.0, 0.5, 0.85, 0.87, 0.90, 1.0);
 
-  // 5. Caption label
-  if Caption <> '' then
+  // 5. Text label
+  if Text <> '' then
   begin
     actualFont := GetFont();
     if not Assigned(actualFont) then actualFont := FtGetSystemFont();
@@ -483,7 +483,7 @@ begin
       txtB := FtGetTheme().GetTextColor().B;
     end;
     labelY := Y + (Height - actualFont.Height) / 2.0 + actualFont.Ascent;
-    Canvas.DrawText(labelX, labelY, Caption, actualFont, txtR, txtG, txtB);
+    Canvas.DrawText(labelX, labelY, Text, actualFont, txtR, txtG, txtB);
   end;
 
   // 6. Focus ring

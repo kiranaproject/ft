@@ -72,10 +72,10 @@ ft.ft_widget_set_style_id.restype = None
 ft.ft_widget_set_style_class.argtypes = [ctypes.c_void_p, ctypes.c_char_p]
 ft.ft_widget_set_style_class.restype = None
 
-ft.ft_text_create.argtypes = [ctypes.c_void_p, ctypes.c_int32, ctypes.c_int32, ctypes.c_int32, ctypes.c_int32, ctypes.c_char_p]
-ft.ft_text_create.restype = ctypes.c_void_p
-ft.ft_text_set_text.argtypes = [ctypes.c_void_p, ctypes.c_char_p]
-ft.ft_text_set_text.restype = None
+ft.ft_label_create.argtypes = [ctypes.c_void_p, ctypes.c_int32, ctypes.c_int32, ctypes.c_int32, ctypes.c_int32, ctypes.c_char_p]
+ft.ft_label_create.restype = ctypes.c_void_p
+ft.ft_label_set_text.argtypes = [ctypes.c_void_p, ctypes.c_char_p]
+ft.ft_label_set_text.restype = None
 
 ft.ft_button_create.argtypes = [ctypes.c_void_p, ctypes.c_int32, ctypes.c_int32, ctypes.c_int32, ctypes.c_int32, ctypes.c_char_p]
 ft.ft_button_create.restype = ctypes.c_void_p
@@ -97,8 +97,8 @@ ft.ft_switch_create.argtypes = [ctypes.c_void_p, ctypes.c_int32, ctypes.c_int32,
 ft.ft_switch_create.restype = ctypes.c_void_p
 ft.ft_switch_set_checked.argtypes = [ctypes.c_void_p, ctypes.c_int32]
 ft.ft_switch_set_checked.restype = None
-ft.ft_switch_on_toggle.argtypes = [ctypes.c_void_p, TOGGLE_CB, ctypes.c_void_p]
-ft.ft_switch_on_toggle.restype = None
+ft.ft_switch_on_change.argtypes = [ctypes.c_void_p, TOGGLE_CB, ctypes.c_void_p]
+ft.ft_switch_on_change.restype = None
 
 ft.ft_container_create.argtypes = [ctypes.c_void_p, ctypes.c_int32, ctypes.c_int32, ctypes.c_int32, ctypes.c_int32]
 ft.ft_container_create.restype = ctypes.c_void_p
@@ -165,10 +165,10 @@ def main():
     rocket_png = os.path.join(assets_dir, "emoji_rocket.png")
 
     # Header section
-    title = ft.ft_text_create(win, 24, 20, 500, 32, to_bytes("Floria Toolkit: Window & Widget Opacity"))
+    title = ft.ft_label_create(win, 24, 20, 500, 32, to_bytes("Floria Toolkit: Window & Widget Opacity"))
     ft.ft_widget_set_style(title, to_bytes("font-size: 20px; font-weight: bold;"))
 
-    subtitle = ft.ft_text_create(win, 24, 54, 750, 22, to_bytes("Complete subpixel alpha modulation for X11 windows, containers, images & CSS transitions"))
+    subtitle = ft.ft_label_create(win, 24, 54, 750, 22, to_bytes("Complete subpixel alpha modulation for X11 windows, containers, images & CSS transitions"))
     ft.ft_widget_set_style(subtitle, to_bytes("color: #7f8c8d; font-size: 12px;"))
 
     # Theme toggle button in header
@@ -189,10 +189,10 @@ def main():
     ft.ft_container_set_padding(win_group, 16.0, 12.0)
     ft.ft_widget_set_style_class(win_group, to_bytes("banner"))
 
-    win_lbl = ft.ft_text_create(win_group, 0, 2, 420, 22, to_bytes("OS Window Opacity (_NET_WM_WINDOW_OPACITY): 100%"))
+    win_lbl = ft.ft_label_create(win_group, 0, 2, 420, 22, to_bytes("OS Window Opacity (_NET_WM_WINDOW_OPACITY): 100%"))
     ft.ft_widget_set_style(win_lbl, to_bytes("font-weight: bold; font-size: 13px;"))
 
-    win_hint = ft.ft_text_create(win_group, 0, 26, 480, 20, to_bytes("Controls X11 compositor transparency. Desktop wallpaper shows through!"))
+    win_hint = ft.ft_label_create(win_group, 0, 26, 480, 20, to_bytes("Controls X11 compositor transparency. Desktop wallpaper shows through!"))
     ft.ft_widget_set_style(win_hint, to_bytes("color: #64748b; font-size: 11px;"))
 
     win_slider = ft.ft_slider_create(win_group, 510, 12, 290, 28, 0)
@@ -202,7 +202,7 @@ def main():
     def on_win_slider(slider, val, ud):
         norm = val / 100.0
         ft.ft_window_set_opacity(win, norm)
-        ft.ft_text_set_text(win_lbl, to_bytes(f"OS Window Opacity (_NET_WM_WINDOW_OPACITY): {int(val)}%"))
+        ft.ft_label_set_text(win_lbl, to_bytes(f"OS Window Opacity (_NET_WM_WINDOW_OPACITY): {int(val)}%"))
     cb_win_slider = SLIDER_CB(on_win_slider)
     g_callbacks.append(cb_win_slider)
     ft.ft_slider_on_change(win_slider, cb_win_slider, None)
@@ -217,14 +217,14 @@ def main():
     ft.ft_container_set_padding(card, 16.0, 14.0)
     ft.ft_widget_set_style_class(card, to_bytes("card"))
 
-    card_title = ft.ft_text_create(card, 0, 0, 380, 24, to_bytes("Container Alpha Stack (Hierarchical)"))
+    card_title = ft.ft_label_create(card, 0, 0, 380, 24, to_bytes("Container Alpha Stack (Hierarchical)"))
     ft.ft_widget_set_style(card_title, to_bytes("font-weight: bold; font-size: 14px;"))
 
-    card_desc = ft.ft_text_create(card, 0, 24, 380, 42, to_bytes("Container opacity modulates all nested children: background, borders, buttons, text, and images."))
+    card_desc = ft.ft_label_create(card, 0, 24, 380, 42, to_bytes("Container opacity modulates all nested children: background, borders, buttons, text, and images."))
     ft.ft_widget_set_style(card_desc, to_bytes("color: #64748b; font-size: 11px;"))
 
     # Slider controlling the card container's opacity
-    card_slider_lbl = ft.ft_text_create(card, 0, 72, 250, 20, to_bytes("Container Opacity: 100%"))
+    card_slider_lbl = ft.ft_label_create(card, 0, 72, 250, 20, to_bytes("Container Opacity: 100%"))
     ft.ft_widget_set_style(card_slider_lbl, to_bytes("font-weight: bold; font-size: 12px;"))
 
     card_slider = ft.ft_slider_create(card, 0, 94, 380, 26, 0)
@@ -234,7 +234,7 @@ def main():
     def on_card_slider(slider, val, ud):
         norm = val / 100.0
         ft.ft_widget_set_opacity(card, norm)
-        ft.ft_text_set_text(card_slider_lbl, to_bytes(f"Container Opacity: {int(val)}%"))
+        ft.ft_label_set_text(card_slider_lbl, to_bytes(f"Container Opacity: {int(val)}%"))
     cb_card_slider = SLIDER_CB(on_card_slider)
     g_callbacks.append(cb_card_slider)
     ft.ft_slider_on_change(card_slider, cb_card_slider, None)
@@ -247,13 +247,13 @@ def main():
     elif os.path.exists(rocket_png):
         img_widget = ft.ft_image_create(card, 0, 140, 64, 64, to_bytes(rocket_png))
 
-    img_info = ft.ft_text_create(card, 80, 146, 290, 22, to_bytes("Nested 32-bit PNG Image"))
+    img_info = ft.ft_label_create(card, 80, 146, 290, 22, to_bytes("Nested 32-bit PNG Image"))
     ft.ft_widget_set_style(img_info, to_bytes("font-weight: bold; font-size: 13px;"))
-    img_sub = ft.ft_text_create(card, 80, 172, 290, 20, to_bytes("Subpixel alpha blended into canvas"))
+    img_sub = ft.ft_label_create(card, 80, 172, 290, 20, to_bytes("Subpixel alpha blended into canvas"))
     ft.ft_widget_set_style(img_sub, to_bytes("color: #64748b; font-size: 11px;"))
 
     # 2. Individual image opacity slider
-    img_slider_lbl = ft.ft_text_create(card, 0, 220, 250, 20, to_bytes("Image Child Opacity: 100%"))
+    img_slider_lbl = ft.ft_label_create(card, 0, 220, 250, 20, to_bytes("Image Child Opacity: 100%"))
     ft.ft_widget_set_style(img_slider_lbl, to_bytes("font-weight: bold; font-size: 12px;"))
 
     img_slider = ft.ft_slider_create(card, 0, 242, 380, 26, 0)
@@ -264,7 +264,7 @@ def main():
         norm = val / 100.0
         if img_widget:
             ft.ft_widget_set_opacity(img_widget, norm)
-        ft.ft_text_set_text(img_slider_lbl, to_bytes(f"Image Child Opacity: {int(val)}%"))
+        ft.ft_label_set_text(img_slider_lbl, to_bytes(f"Image Child Opacity: {int(val)}%"))
     cb_img_slider = SLIDER_CB(on_img_slider)
     g_callbacks.append(cb_img_slider)
     ft.ft_slider_on_change(img_slider, cb_img_slider, None)
@@ -286,14 +286,14 @@ def main():
     ft.ft_container_set_padding(card_css, 16.0, 14.0)
     ft.ft_widget_set_style_class(card_css, to_bytes("card"))
 
-    css_title = ft.ft_text_create(card_css, 0, 0, 380, 24, to_bytes("CSS Opacity & Transitions"))
+    css_title = ft.ft_label_create(card_css, 0, 0, 380, 24, to_bytes("CSS Opacity & Transitions"))
     ft.ft_widget_set_style(css_title, to_bytes("font-weight: bold; font-size: 14px;"))
 
-    css_desc = ft.ft_text_create(card_css, 0, 24, 380, 42, to_bytes("CSS 'opacity' with smooth 60 FPS transitions. Hover or click to trigger animated alpha interpolation."))
+    css_desc = ft.ft_label_create(card_css, 0, 24, 380, 42, to_bytes("CSS 'opacity' with smooth 60 FPS transitions. Hover or click to trigger animated alpha interpolation."))
     ft.ft_widget_set_style(css_desc, to_bytes("color: #64748b; font-size: 11px;"))
 
     # Demo 1: CSS Hover Fade Button
-    css_b1_lbl = ft.ft_text_create(card_css, 0, 72, 380, 20, to_bytes("1. Hover Fade Button (CSS :hover transition):"))
+    css_b1_lbl = ft.ft_label_create(card_css, 0, 72, 380, 20, to_bytes("1. Hover Fade Button (CSS :hover transition):"))
     ft.ft_widget_set_style(css_b1_lbl, to_bytes("font-weight: bold; font-size: 12px;"))
 
     ghost_btn = ft.ft_button_create(card_css, 0, 96, 380, 42, to_bytes("Hover Me! (Fades 45% -> 100%)"))
@@ -301,7 +301,7 @@ def main():
     ft.ft_button_set_corner_radius(ghost_btn, 6.0)
 
     # Demo 2: Dynamic CSS Style Change with Transition
-    css_b2_lbl = ft.ft_text_create(card_css, 0, 156, 380, 20, to_bytes("2. Dynamic CSS Opacity Animation (30% <-> 100%):"))
+    css_b2_lbl = ft.ft_label_create(card_css, 0, 156, 380, 20, to_bytes("2. Dynamic CSS Opacity Animation (30% <-> 100%):"))
     ft.ft_widget_set_style(css_b2_lbl, to_bytes("font-weight: bold; font-size: 12px;"))
 
     anim_box = ft.ft_container_create(card_css, 0, 182, 380, 90)
@@ -311,9 +311,9 @@ def main():
     ft.ft_widget_set_style_id(anim_box, to_bytes("toggle-card"))
     ft.ft_widget_set_style(anim_box, to_bytes("background: #3b82f6; opacity: 1.0;"))
 
-    anim_inner_text = ft.ft_text_create(anim_box, 0, 4, 340, 22, to_bytes("Fading Container Card"))
+    anim_inner_text = ft.ft_label_create(anim_box, 0, 4, 340, 22, to_bytes("Fading Container Card"))
     ft.ft_widget_set_style(anim_inner_text, to_bytes("color: #ffffff; font-weight: bold; font-size: 13px;"))
-    anim_inner_sub = ft.ft_text_create(anim_box, 0, 28, 340, 20, to_bytes("Click button below to animate opacity"))
+    anim_inner_sub = ft.ft_label_create(anim_box, 0, 28, 340, 20, to_bytes("Click button below to animate opacity"))
     ft.ft_widget_set_style(anim_inner_sub, to_bytes("color: #dbeafe; font-size: 11px;"))
 
     fade_state = {"faded": False}
@@ -329,7 +329,7 @@ def main():
     ft.ft_button_on_click(fade_btn, cb_toggle_fade, None)
 
     # Demo 3: Discrete Opacity Presets
-    preset_lbl = ft.ft_text_create(card_css, 0, 334, 380, 20, to_bytes("3. Quick Opacity Presets:"))
+    preset_lbl = ft.ft_label_create(card_css, 0, 334, 380, 20, to_bytes("3. Quick Opacity Presets:"))
     ft.ft_widget_set_style(preset_lbl, to_bytes("font-weight: bold; font-size: 12px;"))
 
     preset_25 = ft.ft_button_create(card_css, 0, 358, 86, 32, to_bytes("25%"))
@@ -342,7 +342,7 @@ def main():
             norm = pct / 100.0
             ft.ft_slider_set_value(card_slider, pct)
             ft.ft_widget_set_opacity(card, norm)
-            ft.ft_text_set_text(card_slider_lbl, to_bytes(f"Container Opacity: {int(pct)}%"))
+            ft.ft_label_set_text(card_slider_lbl, to_bytes(f"Container Opacity: {int(pct)}%"))
         return CLICK_CB(cb)
 
     cb25 = make_preset_cb(25.0)

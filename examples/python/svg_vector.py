@@ -57,8 +57,8 @@ ft.ft_widget_show.restype = None
 ft.ft_container_create.argtypes = [ctypes.c_void_p, ctypes.c_int32, ctypes.c_int32, ctypes.c_int32, ctypes.c_int32]
 ft.ft_container_create.restype = ctypes.c_void_p
 
-ft.ft_text_create.argtypes = [ctypes.c_void_p, ctypes.c_int32, ctypes.c_int32, ctypes.c_int32, ctypes.c_int32, ctypes.c_char_p]
-ft.ft_text_create.restype = ctypes.c_void_p
+ft.ft_label_create.argtypes = [ctypes.c_void_p, ctypes.c_int32, ctypes.c_int32, ctypes.c_int32, ctypes.c_int32, ctypes.c_char_p]
+ft.ft_label_create.restype = ctypes.c_void_p
 
 ft.ft_button_create.argtypes = [ctypes.c_void_p, ctypes.c_int32, ctypes.c_int32, ctypes.c_int32, ctypes.c_int32, ctypes.c_char_p]
 ft.ft_button_create.restype = ctypes.c_void_p
@@ -121,10 +121,10 @@ def main():
     header = ft.ft_container_create(win, 20, 15, 800, 75)
     ft.ft_widget_set_style(header, to_bytes("background-color: #282a36; border-radius: 12px; border: 1px solid #44475a;"))
 
-    title = ft.ft_text_create(header, 20, 10, 760, 26, to_bytes("Native Vector SVG Renderer"))
+    title = ft.ft_label_create(header, 20, 10, 760, 26, to_bytes("Native Vector SVG Renderer"))
     ft.ft_widget_set_style(title, to_bytes("color: #50fa7b; font-size: 18px; font-weight: bold;"))
 
-    subtitle = ft.ft_text_create(header, 20, 38, 760, 22, to_bytes("Zero-dependency SVG 1.1 DOM, affine transforms, arc decomposition & AggPas rasterization"))
+    subtitle = ft.ft_label_create(header, 20, 38, 760, 22, to_bytes("Zero-dependency SVG 1.1 DOM, affine transforms, arc decomposition & AggPas rasterization"))
     ft.ft_widget_set_style(subtitle, to_bytes("color: #f8f8f2; font-size: 12px;"))
 
     # Left Container: SVG Display Viewport
@@ -140,7 +140,7 @@ def main():
     ctrl_panel = ft.ft_container_create(win, 560, 100, 260, 500)
     ft.ft_widget_set_style(ctrl_panel, to_bytes("background-color: #282a36; border-radius: 12px; border: 1px solid #44475a;"))
 
-    lbl_source = ft.ft_text_create(ctrl_panel, 20, 20, 220, 20, to_bytes("Vector Source:"))
+    lbl_source = ft.ft_label_create(ctrl_panel, 20, 20, 220, 20, to_bytes("Vector Source:"))
     ft.ft_widget_set_style(lbl_source, to_bytes("color: #bd93f9; font-weight: bold; font-size: 13px;"))
 
     # Button: Full Showcase SVG Asset
@@ -174,7 +174,7 @@ def main():
     ft.ft_button_on_click(btn_geom, cb_geom, None)
 
     # Scale Modes
-    lbl_mode = ft.ft_text_create(ctrl_panel, 20, 195, 220, 20, to_bytes("Scale Mode:"))
+    lbl_mode = ft.ft_label_create(ctrl_panel, 20, 195, 220, 20, to_bytes("Scale Mode:"))
     ft.ft_widget_set_style(lbl_mode, to_bytes("color: #bd93f9; font-weight: bold; font-size: 13px;"))
 
     btn_fit = ft.ft_button_create(ctrl_panel, 20, 220, 105, 34, to_bytes("Aspect Fit"))
@@ -210,7 +210,7 @@ def main():
     ft.ft_button_on_click(btn_none, cb_none, None)
 
     # Opacity Slider
-    lbl_opacity = ft.ft_text_create(ctrl_panel, 20, 320, 220, 20, to_bytes("Vector Opacity: 100%"))
+    lbl_opacity = ft.ft_label_create(ctrl_panel, 20, 320, 220, 20, to_bytes("Vector Opacity: 100%"))
     ft.ft_widget_set_style(lbl_opacity, to_bytes("color: #bd93f9; font-weight: bold; font-size: 13px;"))
 
     slider_opacity = ft.ft_slider_create(ctrl_panel, 20, 345, 220, 28, 0)
@@ -228,7 +228,7 @@ def main():
     specs_box = ft.ft_container_create(ctrl_panel, 15, 395, 230, 85)
     ft.ft_widget_set_style(specs_box, to_bytes("background-color: #191a21; border-radius: 8px; border: 1px solid #44475a;"))
 
-    specs_txt = ft.ft_text_create(specs_box, 10, 10, 210, 65, to_bytes("• Free Pascal AggPas Backend\n• Pure Math Bézier Decomposition\n• Zero LibRsvg or Cairo Overhead"))
+    specs_txt = ft.ft_label_create(specs_box, 10, 10, 210, 65, to_bytes("• Free Pascal AggPas Backend\n• Pure Math Bézier Decomposition\n• Zero LibRsvg or Cairo Overhead"))
     ft.ft_widget_set_style(specs_txt, to_bytes("color: #8be9fd; font-size: 10px;"))
 
     ft.ft_widget_show(win)

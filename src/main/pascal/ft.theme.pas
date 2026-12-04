@@ -9,10 +9,10 @@ uses
 
 type
   { Button interactive states }
-  TFtButtonState = (bsNormal, bsHovered, bsPressed);
+  TFtButtonState = (ftbsNormal = 0, ftbsHovered = 1, ftbsPressed = 2);
 
   { ScrollBar orientation }
-  TFtScrollBarOrientation = (ftSbHorizontal, ftSbVertical);
+  TFtOrientation = (ftoHorizontal = 0, ftoVertical = 1);
 
   { RGB Color representation (0.0 .. 1.0) }
   TFtRgbColor = record
@@ -92,7 +92,7 @@ type
     function GetScrollBarTrackColor(): TFtRgbColor; virtual;
     function GetScrollBarThumbColor(): TFtRgbColor; virtual;
     procedure DrawScrollBar(Canvas: TFtCanvas; X, Y, W, H: Double; 
-                            Orientation: TFtScrollBarOrientation; 
+                            Orientation: TFtOrientation; 
                             ThumbX, ThumbY, ThumbW, ThumbH: Double;
                             Hovered, Dragging: Boolean;
                             CustomRadius: Double = -1.0); virtual;
@@ -707,20 +707,20 @@ begin
   if FDarkMode then
   begin
     case State of
-      bsNormal:
+      ftbsNormal:
       begin
         plateR := 0.22; plateG := 0.24; plateB := 0.26;
         borderR := 0.32; borderG := 0.35; borderB := 0.38;
         textR := 0.85; textG := 0.87; textB := 0.90;
       end;
-      bsHovered:
+      ftbsHovered:
       begin
         plateR := 0.28; plateG := 0.31; plateB := 0.34;
         borderR := 0.38; borderG := 0.65; borderB := 0.98;
         textR := 1.00; textG := 1.00; textB := 1.00;
         haloR := 0.38; haloG := 0.65; haloB := 0.98;
       end;
-      bsPressed:
+      ftbsPressed:
       begin
         plateR := 0.16; plateG := 0.18; plateB := 0.20;
         borderR := 0.23; borderG := 0.51; borderB := 0.96;
@@ -731,20 +731,20 @@ begin
   else
   begin
     case State of
-      bsNormal:
+      ftbsNormal:
       begin
         plateR := 0.96; plateG := 0.97; plateB := 0.98;
         borderR := 0.80; borderG := 0.82; borderB := 0.85;
         textR := 0.20; textG := 0.25; textB := 0.33;
       end;
-      bsHovered:
+      ftbsHovered:
       begin
         plateR := 1.00; plateG := 1.00; plateB := 1.00;
         borderR := 0.23; borderG := 0.51; borderB := 0.96;
         textR := 0.11; textG := 0.30; textB := 0.85;
         haloR := 0.23; haloG := 0.51; haloB := 0.96;
       end;
-      bsPressed:
+      ftbsPressed:
       begin
         plateR := 0.88; plateG := 0.91; plateB := 0.94;
         borderR := 0.15; borderG := 0.39; borderB := 0.92;
@@ -761,24 +761,24 @@ begin
   end;
 
   // 1. Signature Floria squircle hover halo bloom
-  if not Flat and (State = bsHovered) and (rad > 0.0) then
+  if not Flat and (State = ftbsHovered) and (rad > 0.0) then
     Canvas.DrawRoundedRect(X - 1.5, Y - 1.5, W + 3.0, H + 3.0, rad + 1.0, haloR, haloG, haloB, 0.20);
 
   // 2. Drop shadow
-  if not Flat and hasShadow and (State <> bsPressed) then
+  if not Flat and hasShadow and (State <> ftbsPressed) then
     Canvas.DrawShadow(X, Y, W, H, rad, 0.0, shOffY, shBlur, 0.0, 0.0, 0.0, shOpac);
 
   // 3. Button plate
   if not Flat or Toggled then
     Canvas.DrawRoundedRect(X, Y, W, H, rad, plateR, plateG, plateB)
-  else if State = bsHovered then
+  else if State = ftbsHovered then
   begin
     if FDarkMode then
       Canvas.DrawRoundedRect(X, Y, W, H, rad, 1.0, 1.0, 1.0, 0.08)
     else
       Canvas.DrawRoundedRect(X, Y, W, H, rad, 0.0, 0.0, 0.0, 0.06);
   end
-  else if State = bsPressed then
+  else if State = ftbsPressed then
   begin
     if FDarkMode then
       Canvas.DrawRoundedRect(X, Y, W, H, rad, 1.0, 1.0, 1.0, 0.14)
@@ -798,7 +798,7 @@ begin
     else
       actualFont := Font;
     textY := Y;
-    if State = bsPressed then
+    if State = ftbsPressed then
       Inc(textY);
 
     Canvas.PushClipRect(X + 2, Y + 1, W - 4, H - 2);
@@ -1004,7 +1004,7 @@ begin
 end;
 
 procedure TFtTheme.DrawScrollBar(Canvas: TFtCanvas; X, Y, W, H: Double; 
-                                Orientation: TFtScrollBarOrientation; 
+                                Orientation: TFtOrientation; 
                                 ThumbX, ThumbY, ThumbW, ThumbH: Double;
                                 Hovered, Dragging: Boolean;
                                 CustomRadius: Double);

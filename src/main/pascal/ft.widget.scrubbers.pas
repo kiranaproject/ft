@@ -74,8 +74,8 @@ type
 
     property LabelText: string read FLabelText write FLabelText;
     property Value: Double read FValue write SetValue;
-    property MinValue: Double read FMinValue write FMinValue;
-    property MaxValue: Double read FMaxValue write FMaxValue;
+    property Min: Double read FMinValue write FMinValue;
+    property Max: Double read FMaxValue write FMaxValue;
     property Step: Double read FStep write FStep;
     property Decimals: Integer read FDecimals write FDecimals;
     property Suffix: string read FSuffix write FSuffix;
@@ -331,11 +331,11 @@ begin
     if FIsEditingText then
     begin
       dispStr := FEditText;
-      Canvas.DrawText(X + Max(24.0, labelW), valY, dispStr, fntVal, valR, valG, valB);
+      Canvas.DrawText(X + Math.Max(24.0, labelW), valY, dispStr, fntVal, valR, valG, valB);
       // Blinking or static caret line
       valW := fntVal.GetTextWidth(Copy(dispStr, 1, FCaretPos));
-      Canvas.DrawLine(X + Max(24.0, labelW) + valW + 1.0, Y + 5.0,
-                      X + Max(24.0, labelW) + valW + 1.0, Y + Height - 5.0,
+      Canvas.DrawLine(X + Math.Max(24.0, labelW) + valW + 1.0, Y + 5.0,
+                      X + Math.Max(24.0, labelW) + valW + 1.0, Y + Height - 5.0,
                       1.5, bdR, bdG, bdB, 1.0);
     end
     else

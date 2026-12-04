@@ -56,10 +56,10 @@ ft.ft_window_create.argtypes = [ctypes.c_int32, ctypes.c_int32, ctypes.c_char_p]
 ft.ft_window_create.restype = ctypes.c_void_p
 ft.ft_widget_show.argtypes = [ctypes.c_void_p]
 ft.ft_widget_show.restype = None
-ft.ft_text_create.argtypes = [ctypes.c_void_p, ctypes.c_int32, ctypes.c_int32, ctypes.c_int32, ctypes.c_int32, ctypes.c_char_p]
-ft.ft_text_create.restype = ctypes.c_void_p
-ft.ft_text_set_text.argtypes = [ctypes.c_void_p, ctypes.c_char_p]
-ft.ft_text_set_text.restype = None
+ft.ft_label_create.argtypes = [ctypes.c_void_p, ctypes.c_int32, ctypes.c_int32, ctypes.c_int32, ctypes.c_int32, ctypes.c_char_p]
+ft.ft_label_create.restype = ctypes.c_void_p
+ft.ft_label_set_text.argtypes = [ctypes.c_void_p, ctypes.c_char_p]
+ft.ft_label_set_text.restype = None
 ft.ft_widget_set_font.argtypes = [ctypes.c_void_p, ctypes.c_char_p]
 ft.ft_widget_set_font.restype = None
 ft.ft_button_create.argtypes = [ctypes.c_void_p, ctypes.c_int32, ctypes.c_int32, ctypes.c_int32, ctypes.c_int32, ctypes.c_char_p]
@@ -166,10 +166,10 @@ def main():
     win = ft.ft_window_create(win_w, win_h, b"Floria Toolkit - Image & Emoji Drawing Showcase")
 
     # Header
-    title = ft.ft_text_create(win, 24, 20, 500, 30, b"Image & Emoji Rendering Showcase")
+    title = ft.ft_label_create(win, 24, 20, 500, 30, b"Image & Emoji Rendering Showcase")
     ft.ft_widget_set_font(title, b"Inter-Bold-18")
 
-    sub = ft.ft_text_create(win, 24, 52, 500, 20, b"High-performance alpha blitting and bilinear scaling via AggPas")
+    sub = ft.ft_label_create(win, 24, 52, 500, 20, b"High-performance alpha blitting and bilinear scaling via AggPas")
     ft.ft_widget_set_font(sub, b"Inter-Regular-11")
 
     # Dark Mode & Theme Toggle
@@ -207,32 +207,32 @@ def main():
     card1 = ft.ft_container_create(win, x1, y1, 390, 340)
     ft.ft_widget_set_style(card1, b"background-color: rgba(128, 128, 128, 0.08); border-radius: 10px;")
 
-    c1_title = ft.ft_text_create(card1, 16, 14, 350, 22, b"1. PNG Emoji Assets from Disk")
+    c1_title = ft.ft_label_create(card1, 16, 14, 350, 22, b"1. PNG Emoji Assets from Disk")
     ft.ft_widget_set_font(c1_title, b"Inter-Bold-13")
 
     # Smile Image
     img_smile = ft.ft_image_create(card1, 16, 46, 100, 100, to_bytes(smile_path))
     ft.ft_image_set_scale_mode(img_smile, FT_IMAGE_SCALE_FIT)
     ft.ft_widget_set_style(img_smile, b"background-color: rgba(255, 255, 255, 0.12); border-radius: 8px;")
-    lbl_s = ft.ft_text_create(card1, 16, 152, 100, 18, b"Smile (100x100)")
+    lbl_s = ft.ft_label_create(card1, 16, 152, 100, 18, b"Smile (100x100)")
     ft.ft_widget_set_font(lbl_s, b"Inter-Medium-10")
 
     # Rocket Image (Scaled down)
     img_rocket = ft.ft_image_create(card1, 140, 46, 100, 100, to_bytes(rocket_path))
     ft.ft_image_set_scale_mode(img_rocket, FT_IMAGE_SCALE_FIT)
     ft.ft_widget_set_style(img_rocket, b"background-color: rgba(255, 255, 255, 0.12); border-radius: 8px;")
-    lbl_r = ft.ft_text_create(card1, 140, 152, 100, 18, b"Rocket (100x100)")
+    lbl_r = ft.ft_label_create(card1, 140, 152, 100, 18, b"Rocket (100x100)")
     ft.ft_widget_set_font(lbl_r, b"Inter-Medium-10")
 
     # Star Image
     img_star = ft.ft_image_create(card1, 264, 46, 100, 100, to_bytes(star_path))
     ft.ft_image_set_scale_mode(img_star, FT_IMAGE_SCALE_FIT)
     ft.ft_widget_set_style(img_star, b"background-color: rgba(255, 255, 255, 0.12); border-radius: 8px;")
-    lbl_st = ft.ft_text_create(card1, 264, 152, 100, 18, b"Star (100x100)")
+    lbl_st = ft.ft_label_create(card1, 264, 152, 100, 18, b"Star (100x100)")
     ft.ft_widget_set_font(lbl_st, b"Inter-Medium-10")
 
     # Card 1 bottom: Row of smaller inline emoji icons (32x32)
-    row_title = ft.ft_text_create(card1, 16, 185, 350, 20, b"Inline Mini Emojis (32x32):")
+    row_title = ft.ft_label_create(card1, 16, 185, 350, 20, b"Inline Mini Emojis (32x32):")
     ft.ft_widget_set_font(row_title, b"Inter-SemiBold-11")
 
     img_s_mini = ft.ft_image_create(card1, 16, 215, 36, 36, to_bytes(smile_path))
@@ -246,9 +246,9 @@ def main():
     img_heart = ft.ft_image_create(card1, 166, 215, 36, 36, None)
     ft.ft_image_set_bitmap(img_heart, bmp_heart, 1)
 
-    desc_lbl1 = ft.ft_text_create(card1, 16, 265, 350, 18, b"Icons maintain subpixel clarity and alpha")
+    desc_lbl1 = ft.ft_label_create(card1, 16, 265, 350, 18, b"Icons maintain subpixel clarity and alpha")
     ft.ft_widget_set_font(desc_lbl1, b"Inter-Regular-10")
-    desc_lbl2 = ft.ft_text_create(card1, 16, 285, 350, 18, b"transparency across any theme background.")
+    desc_lbl2 = ft.ft_label_create(card1, 16, 285, 350, 18, b"transparency across any theme background.")
     ft.ft_widget_set_font(desc_lbl2, b"Inter-Regular-10")
 
     # Card 2: Interactive Scaling & Opacity
@@ -256,7 +256,7 @@ def main():
     card2 = ft.ft_container_create(win, x2, y2, 402, 340)
     ft.ft_widget_set_style(card2, b"background-color: rgba(128, 128, 128, 0.08); border-radius: 10px;")
 
-    c2_title = ft.ft_text_create(card2, 16, 14, 360, 22, b"2. Dynamic Scaling & Opacity")
+    c2_title = ft.ft_label_create(card2, 16, 14, 360, 22, b"2. Dynamic Scaling & Opacity")
     ft.ft_widget_set_font(c2_title, b"Inter-Bold-13")
 
     # Preview Frame
@@ -294,7 +294,7 @@ def main():
     ft.ft_button_on_click(btn_sw, cb_sw, None)
 
     # Opacity Slider
-    lbl_op = ft.ft_text_create(card2, 16, 222, 220, 18, b"Opacity: 100%")
+    lbl_op = ft.ft_label_create(card2, 16, 222, 220, 18, b"Opacity: 100%")
     ft.ft_widget_set_font(lbl_op, b"Inter-Medium-11")
 
     sl_opacity = ft.ft_slider_create(card2, 16, 246, 370, 24, 0)
@@ -305,13 +305,13 @@ def main():
         ft.ft_image_set_opacity(target_img, val)
         pct = int(val * 100)
         txt = f"Opacity: {pct}%".encode("utf-8")
-        ft.ft_text_set_text(lbl_op, txt)
+        ft.ft_label_set_text(lbl_op, txt)
     cb_op = SLIDER_CB(on_opacity_change)
     g_callbacks.append(cb_op)
     ft.ft_slider_on_change(sl_opacity, cb_op, None)
 
     # Bottom Status Bar
-    status_bar = ft.ft_text_create(win, 24, 580, 810, 24, b"[Status] Ready - PNG image decoding and alpha-blended vector blitting active.")
+    status_bar = ft.ft_label_create(win, 24, 580, 810, 24, b"[Status] Ready - PNG image decoding and alpha-blended vector blitting active.")
     ft.ft_widget_set_font(status_bar, b"Inter-Medium-11")
 
     ft.ft_widget_show(win)

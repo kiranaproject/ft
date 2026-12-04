@@ -14,7 +14,7 @@ static void on_insets_changed(FtWidget window, int32_t left, int32_t right, int3
     snprintf(buf, sizeof(buf), "Controls Inset: [L: %d, R: %d, T: %d, B: %d]", left, right, top, bottom);
     printf("[ECA Demo] %s\n", buf);
     if (s_inset_label) {
-        ft_text_set_text(s_inset_label, buf);
+        ft_label_set_text(s_inset_label, buf);
     }
     if (s_title_label) {
         int32_t title_x = (left > 0) ? (left + 12) : 16;
@@ -57,7 +57,7 @@ int main(void) {
     ft_widget_set_style_class(s_header_container, "eca-header");
 
     // Header label (offset to avoid window control buttons on the left)
-    s_title_label = ft_text_create(s_header_container, 95, 14, 300, 24, "Floria Browser - Extended Client Area");
+    s_title_label = ft_label_create(s_header_container, 95, 14, 300, 24, "Floria Browser - Extended Client Area");
 
     // Header mouse down hook for dragging
     ft_window_on_mouse_down(s_window, on_header_mouse_down, NULL);
@@ -65,13 +65,13 @@ int main(void) {
     // Content container below header
     FtWidget content = ft_container_create(s_window, 20, 68, 780, 450);
 
-    FtWidget desc = ft_text_create(content, 20, 20, 740, 60,
+    FtWidget desc = ft_label_create(content, 20, 20, 740, 60,
         "This window uses the Extended Client Area (ECA) protocol.\n"
         "The exterior titlebar is eliminated so client pixels extend to Y = 0.\n"
         "The Window Manager (wmsama) draws control buttons directly on top of the client canvas.");
     (void)desc;
 
-    s_inset_label = ft_text_create(content, 20, 90, 740, 30, "Controls Inset: [L: 0, R: 0, T: 0, B: 0]");
+    s_inset_label = ft_label_create(content, 20, 90, 740, 30, "Controls Inset: [L: 0, R: 0, T: 0, B: 0]");
 
     FtWidget toggle_btn = ft_button_create(content, 20, 140, 220, 36, "Toggle Extended Client Area");
     ft_button_on_click(toggle_btn, on_toggle_eca_click, NULL);

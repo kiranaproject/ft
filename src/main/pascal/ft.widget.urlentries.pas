@@ -10,15 +10,15 @@ uses
 
 type
   TFtUrlSecurityState = (
-    ussSecure,      { HTTPS / padlock icon }
-    ussInsecure,    { HTTP / warning triangle }
-    ussInternal,    { floria:// or chrome:// page icon }
-    ussFile,        { file:/// document icon }
-    ussCustom       { custom badge }
+    ftussSecure,      { HTTPS / padlock icon }
+    ftussInsecure,    { HTTP / warning triangle }
+    ftussInternal,    { floria:// or chrome:// page icon }
+    ftussFile,        { file:/// document icon }
+    ftussCustom       { custom badge }
   );
 
   TFtUrlActionId = (
-    uaBookmark = 1
+    ftuaBookmark = 1
   );
 
   TFtUrlEntrySubmitCallback = procedure(Sender: Pointer; const AUrl: PChar; UserData: Pointer); cdecl;
@@ -140,7 +140,7 @@ begin
   FUrlEntry := AUrlEntry;
   DrawFrame := False;
   DrawFocusRing := False;
-  ScrollBarMode := ftSbModeNone;
+  ScrollBarMode := ftsbmNone;
   Visible := False;
 end;
 
@@ -203,9 +203,9 @@ begin
   FPaddingY := 3;
   FDrawFrame := True;
   FDrawFocusRing := True;
-  ScrollBarMode := ftSbModeNone;
+  ScrollBarMode := ftsbmNone;
 
-  FSecurityState := ussSecure;
+  FSecurityState := ftussSecure;
   FShowSecurityChip := True;
   FShowSecurityBadgeText := False;
   FBookmarked := False;
@@ -332,11 +332,11 @@ begin
   FParts.Scheme := '';
   FParts.Host := '';
   FParts.PathEtc := '';
-  FParts.SecurityState := ussInsecure;
+  FParts.SecurityState := ftussInsecure;
 
   if AUrl = '' then
   begin
-    FSecurityState := ussSecure;
+    FSecurityState := ftussSecure;
     Exit;
   end;
 
@@ -347,13 +347,13 @@ begin
     remaining := Copy(AUrl, colonPos + 3, Length(AUrl));
 
     if LowerCase(Copy(AUrl, 1, colonPos - 1)) = 'https' then
-      FParts.SecurityState := ussSecure
+      FParts.SecurityState := ftussSecure
     else if LowerCase(Copy(AUrl, 1, colonPos - 1)) = 'http' then
-      FParts.SecurityState := ussInsecure
+      FParts.SecurityState := ftussInsecure
     else if LowerCase(Copy(AUrl, 1, colonPos - 1)) = 'file' then
-      FParts.SecurityState := ussFile
+      FParts.SecurityState := ftussFile
     else
-      FParts.SecurityState := ussInternal;
+      FParts.SecurityState := ftussInternal;
   end
   else
   begin
@@ -363,14 +363,14 @@ begin
       FParts.Scheme := Copy(AUrl, 1, colonPos);
       remaining := Copy(AUrl, colonPos + 1, Length(AUrl));
       if (LowerCase(FParts.Scheme) = 'about:') or (LowerCase(FParts.Scheme) = 'floria:') then
-        FParts.SecurityState := ussInternal
+        FParts.SecurityState := ftussInternal
       else
-        FParts.SecurityState := ussCustom;
+        FParts.SecurityState := ftussCustom;
     end
     else
     begin
       remaining := AUrl;
-      FParts.SecurityState := ussSecure;
+      FParts.SecurityState := ftussSecure;
     end;
   end;
 
@@ -416,7 +416,7 @@ begin
   AY := Y + (Height - (Height - (FPaddingY * 2.0))) / 2.0;
   AH := Math.Max(16.0, Height - (FPaddingY * 2.0));
 
-  if FShowSecurityBadgeText and (FSecurityState = ussInsecure) then
+  if FShowSecurityBadgeText and (FSecurityState = ftussInsecure) then
   begin
     fnt := GetFont();
     if not Assigned(fnt) then fnt := FtGetSystemFont();
@@ -604,7 +604,7 @@ begin
     if Assigned(FOnBookmarkClick) then
       FOnBookmarkClick(Self, cint32(Ord(FBookmarked)), FUserData);
     if Assigned(FOnActionClick) then
-      FOnActionClick(Self, cint32(Ord(uaBookmark)), FUserData);
+      FOnActionClick(Self, cint32(Ord(ftuaBookmark)), FUserData);
     Invalidate();
     Exit;
   end;
@@ -686,7 +686,7 @@ begin
   midY := cY + (cH / 2.0);
 
   case FSecurityState of
-    ussSecure:
+    ftussSecure:
     begin
       // Padlock icon: shackle (curved arch) + body
       Canvas.DrawRoundedRectOutline(midX - 3.5, midY - 6.0, 7.0, 6.0, 3.5, 3.5, txtCol.R, txtCol.G, txtCol.B, 0.85);
@@ -704,7 +704,7 @@ begin
       end;
     end;
 
-    ussInsecure:
+    ftussInsecure:
     begin
       if FShowSecurityBadgeText then
         triX := cX + 12.0
@@ -729,7 +729,7 @@ begin
       end;
     end;
 
-    ussInternal, ussFile:
+    ftussInternal, ftussFile:
     begin
       // Document sheet icon with text lines
       Canvas.DrawRoundedRectOutline(midX - 4.5, midY - 6.0, 9.0, 12.0, 1.2, 1.2, txtCol.R, txtCol.G, txtCol.B, 0.80);
@@ -738,7 +738,7 @@ begin
       Canvas.DrawLine(midX - 2.5, midY + 3.5, midX + 1.0, midY + 3.5, 1.0, txtCol.R, txtCol.G, txtCol.B, 0.60);
     end;
 
-    ussCustom:
+    ftussCustom:
     begin
       Canvas.DrawCircle(midX, midY, 4.0, accentCol.R, accentCol.G, accentCol.B, 0.80);
     end;

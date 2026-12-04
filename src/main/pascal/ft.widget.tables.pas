@@ -9,20 +9,19 @@ uses
   Floria.Image.Core, Ft.Canvas, Floria.Font, Ft.Widget, Ft.Widget.Containers, Ft.Widget.ScrollBars, Ft.Widget.Texts, Ft.Theme, Ft.Css;
 
 type
-  TFtTextAlign = TFtTextAlignment;
-  TFtSortOrder = (soNone, soAscending, soDescending);
+    TFtSortOrder = (ftsoNone = 0, ftsoAscending = 1, ftsoDescending = 2);
 
   TFtTableColumn = class
   public
     Title: string;
     Width: Double;
-    Alignment: TFtTextAlign;
+    Alignment: TFtTextAlignment;
     SortOrder: TFtSortOrder;
     Icon: TFloriaImage;
     Resizable: Boolean;
     MinWidth: Double;
     MaxWidth: Double;
-    constructor Create(const ATitle: string; AWidth: Double = 100.0; AAlign: TFtTextAlign = taLeft);
+    constructor Create(const ATitle: string; AWidth: Double = 100.0; AAlign: TFtTextAlignment = fttaLeft);
   end;
 
   TFtTableRow = class
@@ -40,14 +39,14 @@ type
     property Selected: Boolean read FSelected write FSelected;
   end;
 
-  TFtTableRowSelectEvent = procedure(Sender: TObject; RowIndex: Integer) of object;
+  TFtTableSelectEvent = procedure(Sender: TObject; RowIndex: Integer) of object;
   TFtTableColumnClickEvent = procedure(Sender: TObject; ColumnIndex: Integer) of object;
   TFtTableColumnClickCallback = procedure(Sender: Pointer; ColumnIndex: Integer; UserData: Pointer); cdecl;
   TFtTableColumnResizeEvent = procedure(Sender: TObject; ColumnIndex: Integer; NewWidth: Double) of object;
-  TFtTableRowSelectCallback = procedure(Sender: Pointer; RowIndex: Integer; UserData: Pointer); cdecl;
+  TFtTableSelectCallback = procedure(Sender: Pointer; RowIndex: Integer; UserData: Pointer); cdecl;
   TFtTableColumnResizeCallback = procedure(Sender: Pointer; ColumnIndex: Integer; NewWidth: Double; UserData: Pointer); cdecl;
-  TFtTableRowDoubleClickEvent = procedure(Sender: TObject; RowIndex: Integer) of object;
-  TFtTableRowDoubleClickCallback = procedure(Sender: Pointer; RowIndex: Integer; UserData: Pointer); cdecl;
+  TFtTableActivateEvent = procedure(Sender: TObject; RowIndex: Integer) of object;
+  TFtTableActivateCallback = procedure(Sender: Pointer; RowIndex: Integer; UserData: Pointer); cdecl;
 
   TFtTableDrawHeaderEvent = function(Sender: TObject; Canvas: TFtCanvas; ColumnIndex: Integer;
     AX, AY, AW, AH: Double; ASortOrder: TFtSortOrder): Boolean of object;
@@ -93,15 +92,15 @@ type
     FPressedHeaderCol: Integer;
     FLastMouseX: Integer;
     FLastMouseY: Integer;
-    FOnSelectRow: TFtTableRowSelectEvent;
-    FOnRowDoubleClick: TFtTableRowDoubleClickEvent;
+    FOnSelect: TFtTableSelectEvent;
+    FOnActivate: TFtTableActivateEvent;
     FOnColumnClick: TFtTableColumnClickEvent;
     FOnColumnResize: TFtTableColumnResizeEvent;
-    FOnSelectRowCb: TFtTableRowSelectCallback;
+    FOnSelectCb: TFtTableSelectCallback;
     FOnColumnResizeCb: TFtTableColumnResizeCallback;
     FOnColumnResizeUserData: Pointer;
-    FOnRowDoubleClickCb: TFtTableRowDoubleClickCallback;
-    FOnRowDoubleClickUserData: Pointer;
+    FOnActivateCb: TFtTableActivateCallback;
+    FOnActivateUserData: Pointer;
     FOnColumnClickCb: TFtTableColumnClickCallback;
     FOnColumnClickUserData: Pointer;
     FOnDrawHeader: TFtTableDrawHeaderEvent;
@@ -124,14 +123,13 @@ type
     procedure DrawContent(Canvas: TFtCanvas); override;
     procedure DrawHeader(Canvas: TFtCanvas); virtual;
     procedure GetRenderArea(out AX, AY, AW, AH, ARadius: Double); override;
-    procedure SetScrollX(AValue: Double); override;
-    procedure SetScrollY(AValue: Double); override;
   public
     constructor Create(AParent: TFtWidget); override;
     destructor Destroy(); override;
     function GetElementType(): string; override;
     function GetCursor(): Integer; override;
     function GetEffectiveHint(): string; override;
+    function GetScrollViewportHeight(): Double; override;
     function RowAtPosition(AY: Integer): Integer;
     function ItemAtPosition(AX, AY: Integer): Integer;
     function ColumnAtPosition(AX: Integer): Integer;
@@ -140,7 +138,7 @@ type
     procedure RecalculateMetrics();
     procedure UpdateScrollBars(); override;
     procedure ScrollIntoView(ARow: Integer);
-    function AddColumn(const ATitle: string; AWidth: Double = 100.0; AAlign: TFtTextAlign = taLeft): Integer;
+    function AddColumn(const ATitle: string; AWidth: Double = 100.0; AAlign: TFtTextAlignment = fttaLeft): Integer;
     function AddRow(const AValues: array of string): Integer;
     procedure SetCell(ARow, ACol: Integer; const AValue: string);
     function GetCell(ARow, ACol: Integer): string;
@@ -152,11 +150,11 @@ type
     procedure AutoFitColumns();
     procedure SetOnDrawHeaderCb(ACallback: TFtTableDrawHeaderCallback; AUserData: Pointer);
     procedure SetOnDrawCellCb(ACallback: TFtTableDrawCellCallback; AUserData: Pointer);
-    procedure SetOnRowDoubleClickCb(ACallback: TFtTableRowDoubleClickCallback; AUserData: Pointer);
+    procedure SetOnActivateCb(ACallback: TFtTableActivateCallback; AUserData: Pointer);
     procedure SetOnColumnResizeCb(ACallback: TFtTableColumnResizeCallback; AUserData: Pointer);
     procedure SetOnColumnClickCb(ACallback: TFtTableColumnClickCallback; AUserData: Pointer);
     procedure DeleteRow(AIndex: Integer);
-    procedure ClearRows();
+    procedure Clear();
     procedure ClearAll();
 
     procedure SelectAll();
@@ -184,14 +182,14 @@ type
     property RowHeight: Double read FRowHeight write SetRowHeight;
     property ShowGridLines: Boolean read FShowGridLines write FShowGridLines;
     property ZebraStriping: Boolean read FZebraStriping write FZebraStriping;
-    property OnSelectRow: TFtTableRowSelectEvent read FOnSelectRow write FOnSelectRow;
-    property OnRowDoubleClick: TFtTableRowDoubleClickEvent read FOnRowDoubleClick write FOnRowDoubleClick;
+    property OnSelect: TFtTableSelectEvent read FOnSelect write FOnSelect;
+    property OnActivate: TFtTableActivateEvent read FOnActivate write FOnActivate;
     property OnColumnClick: TFtTableColumnClickEvent read FOnColumnClick write FOnColumnClick;
     property OnColumnResize: TFtTableColumnResizeEvent read FOnColumnResize write FOnColumnResize;
-    property OnSelectRowCb: TFtTableRowSelectCallback read FOnSelectRowCb write FOnSelectRowCb;
+    property OnSelectCb: TFtTableSelectCallback read FOnSelectCb write FOnSelectCb;
     property OnColumnResizeCb: TFtTableColumnResizeCallback read FOnColumnResizeCb write FOnColumnResizeCb;
-    property OnRowDoubleClickCb: TFtTableRowDoubleClickCallback read FOnRowDoubleClickCb write FOnRowDoubleClickCb;
-    property OnRowDoubleClickUserData: Pointer read FOnRowDoubleClickUserData write FOnRowDoubleClickUserData;
+    property OnActivateCb: TFtTableActivateCallback read FOnActivateCb write FOnActivateCb;
+    property OnRowDoubleClickUserData: Pointer read FOnActivateUserData write FOnActivateUserData;
     property OnDrawHeader: TFtTableDrawHeaderEvent read FOnDrawHeader write FOnDrawHeader;
     property OnDrawHeaderCb: TFtTableDrawHeaderCallback read FOnDrawHeaderCb write FOnDrawHeaderCb;
     property OnDrawCell: TFtTableDrawCellEvent read FOnDrawCell write FOnDrawCell;
@@ -202,13 +200,13 @@ implementation
 
 { TFtTableColumn }
 
-constructor TFtTableColumn.Create(const ATitle: string; AWidth: Double = 100.0; AAlign: TFtTextAlign = taLeft);
+constructor TFtTableColumn.Create(const ATitle: string; AWidth: Double = 100.0; AAlign: TFtTextAlignment = fttaLeft);
 begin
   inherited Create();
   Title := ATitle;
   Width := AWidth;
   Alignment := AAlign;
-  SortOrder := soNone;
+  SortOrder := ftsoNone;
   Icon := nil;
   Resizable := True;
   MinWidth := 30.0;
@@ -274,7 +272,8 @@ begin
   FPressStartY := 0;
   FFocusable := True;
   FDrawFrame := True;
-  FScrollBarMode := ftSbModeAutoBoth;
+  FScrollBarMode := ftsbmAutoBoth;
+  FAutoContentSize := False;
   FAllowColumnResize := True;
   FResizingCol := -1;
   FResizeStartX := 0;
@@ -297,9 +296,9 @@ begin
   FOnDrawCellUserData := nil;
   FLastClickTime := 0;
   FLastClickRow := -1;
-  FOnRowDoubleClick := nil;
-  FOnRowDoubleClickCb := nil;
-  FOnRowDoubleClickUserData := nil;
+  FOnActivate := nil;
+  FOnActivateCb := nil;
+  FOnActivateUserData := nil;
 end;
 
 destructor TFtTable.Destroy();
@@ -350,8 +349,7 @@ begin
   for i := 0 to FColumns.Count - 1 do
     totW := totW + TFtTableColumn(FColumns[i]).Width;
 
-  ContentWidth := totW;
-  ContentHeight := FRows.Count * FRowHeight;
+  SetContentSize(totW, FRows.Count * FRowHeight);
   Invalidate();
 end;
 
@@ -375,7 +373,7 @@ begin
   end;
 end;
 
-function TFtTable.AddColumn(const ATitle: string; AWidth: Double = 100.0; AAlign: TFtTextAlign = taLeft): Integer;
+function TFtTable.AddColumn(const ATitle: string; AWidth: Double = 100.0; AAlign: TFtTextAlignment = fttaLeft): Integer;
 var
   col: TFtTableColumn;
 begin
@@ -478,10 +476,10 @@ begin
   FOnDrawCellUserData := AUserData;
 end;
 
-procedure TFtTable.SetOnRowDoubleClickCb(ACallback: TFtTableRowDoubleClickCallback; AUserData: Pointer);
+procedure TFtTable.SetOnActivateCb(ACallback: TFtTableActivateCallback; AUserData: Pointer);
 begin
-  FOnRowDoubleClickCb := ACallback;
-  FOnRowDoubleClickUserData := AUserData;
+  FOnActivateCb := ACallback;
+  FOnActivateUserData := AUserData;
 end;
 
 procedure TFtTable.SetOnColumnResizeCb(ACallback: TFtTableColumnResizeCallback; AUserData: Pointer);
@@ -526,7 +524,7 @@ begin
     iconW := (col.Icon.Width / col.Icon.Height) * iconH;
     titleW := titleW + iconW + 6.0;
   end;
-  if col.SortOrder <> soNone then
+  if col.SortOrder <> ftsoNone then
     titleW := titleW + 16.0;
 
   if titleW > maxW then maxW := titleW;
@@ -628,7 +626,7 @@ begin
   RecalculateMetrics();
 end;
 
-procedure TFtTable.ClearRows();
+procedure TFtTable.Clear();
 var
   i: Integer;
 begin
@@ -645,7 +643,7 @@ procedure TFtTable.ClearAll();
 var
   i: Integer;
 begin
-  ClearRows();
+  Clear();
   SetLength(FPreMarqueeSelection, 0);
   for i := 0 to FColumns.Count - 1 do
     TFtTableColumn(FColumns[i]).Free();
@@ -674,10 +672,10 @@ begin
 
   if changed then
   begin
-    if (FSelectedRow >= 0) and Assigned(FOnSelectRow) then
-      FOnSelectRow(Self, FSelectedRow);
-    if (FSelectedRow >= 0) and Assigned(FOnSelectRowCb) then
-      FOnSelectRowCb(Pointer(Self), FSelectedRow, FUserData);
+    if (FSelectedRow >= 0) and Assigned(FOnSelect) then
+      FOnSelect(Self, FSelectedRow);
+    if (FSelectedRow >= 0) and Assigned(FOnSelectCb) then
+      FOnSelectCb(Pointer(Self), FSelectedRow, FUserData);
   end;
 end;
 
@@ -725,10 +723,10 @@ begin
   if FSelAnchorRow < 0 then
     FSelAnchorRow := 0;
   Invalidate();
-  if Assigned(FOnSelectRow) then
-    FOnSelectRow(Self, FSelectedRow);
-  if Assigned(FOnSelectRowCb) then
-    FOnSelectRowCb(Pointer(Self), FSelectedRow, FUserData);
+  if Assigned(FOnSelect) then
+    FOnSelect(Self, FSelectedRow);
+  if Assigned(FOnSelectCb) then
+    FOnSelectCb(Pointer(Self), FSelectedRow, FUserData);
 end;
 
 procedure TFtTable.ClearSelection();
@@ -750,10 +748,10 @@ begin
     FSelectedRow := -1;
     FSelAnchorRow := -1;
     Invalidate();
-    if Assigned(FOnSelectRow) then
-      FOnSelectRow(Self, -1);
-    if Assigned(FOnSelectRowCb) then
-      FOnSelectRowCb(Pointer(Self), -1, FUserData);
+    if Assigned(FOnSelect) then
+      FOnSelect(Self, -1);
+    if Assigned(FOnSelectCb) then
+      FOnSelectCb(Pointer(Self), -1, FUserData);
   end;
 end;
 
@@ -812,10 +810,10 @@ begin
         FSelAnchorRow := FSelectedRow;
     end;
     Invalidate();
-    if Assigned(FOnSelectRow) then
-      FOnSelectRow(Self, FSelectedRow);
-    if Assigned(FOnSelectRowCb) then
-      FOnSelectRowCb(Pointer(Self), FSelectedRow, FUserData);
+    if Assigned(FOnSelect) then
+      FOnSelect(Self, FSelectedRow);
+    if Assigned(FOnSelectCb) then
+      FOnSelectCb(Pointer(Self), FSelectedRow, FUserData);
   end;
 end;
 
@@ -956,7 +954,7 @@ begin
         iconW := (col.Icon.Width / col.Icon.Height) * iconH;
         textAvailW := textAvailW - (iconW + 6.0);
       end;
-      if col.SortOrder <> soNone then
+      if col.SortOrder <> ftsoNone then
         textAvailW := textAvailW - 16.0;
 
       f := Font;
@@ -1030,29 +1028,11 @@ begin
   ARadius := Math.Max(0.0, GetEffectiveCornerRadius() - bw);
 end;
 
-procedure TFtTable.SetScrollX(AValue: Double);
-var
-  maxScroll, viewW, barThickness: Double;
+function TFtTable.GetScrollViewportHeight(): Double;
 begin
-  barThickness := 9.0;
-  viewW := Math.Max(0.0, Width - (FPaddingX * 2.0));
-  if Assigned(FVScrollBar) and FVScrollBar.Visible then
-    viewW := Math.Max(0.0, viewW - barThickness - 2.0);
-  maxScroll := Math.Max(0.0, FContentWidth - viewW);
-  if AValue > maxScroll then AValue := maxScroll;
-  if AValue < 0.0 then AValue := 0.0;
-  inherited SetScrollX(AValue);
-end;
-
-procedure TFtTable.SetScrollY(AValue: Double);
-var
-  maxScroll, viewH: Double;
-begin
-  viewH := Math.Max(0.0, Height - FHeaderHeight - (FPaddingY * 2.0));
-  maxScroll := Math.Max(0.0, FContentHeight - viewH);
-  if AValue > maxScroll then AValue := maxScroll;
-  if AValue < 0.0 then AValue := 0.0;
-  inherited SetScrollY(AValue);
+  Result := Math.Max(0.0, Height - FHeaderHeight - (FPaddingY * 2.0));
+  if Assigned(FHScrollBar) and FHScrollBar.Visible then
+    Result := Math.Max(0.0, Result - FHScrollBar.Height - 2.0);
 end;
 
 procedure TFtTable.ScrollIntoView(ARow: Integer);
@@ -1062,7 +1042,7 @@ begin
   if (ARow < 0) or (ARow >= FRows.Count) then Exit;
   rowTop := ARow * FRowHeight;
   rowBottom := rowTop + FRowHeight;
-  viewH := Math.Max(0.0, Height - FHeaderHeight - (FPaddingY * 2.0));
+  viewH := GetScrollViewportHeight();
 
   if rowTop < FScrollY then
     SetScrollY(rowTop)
@@ -1086,20 +1066,20 @@ begin
   hNeeded := False;
 
   case FScrollBarMode of
-    ftSbModeNone:
+    ftsbmNone:
     begin
       vNeeded := False;
       hNeeded := False;
     end;
-    ftSbModeHorizontalOnly:
+    ftsbmHorizontalOnly:
     begin
       hNeeded := FContentWidth > viewW;
     end;
-    ftSbModeVerticalOnly:
+    ftsbmVerticalOnly:
     begin
       vNeeded := FContentHeight > viewH;
     end;
-    ftSbModeAutoBoth:
+    ftsbmAutoBoth:
     begin
       vNeeded := FContentHeight > viewH;
       if vNeeded then
@@ -1116,6 +1096,38 @@ begin
     viewW := Math.Max(0.0, viewW - barThickness - 2.0);
   if hNeeded then
     viewH := Math.Max(0.0, viewH - barThickness - 2.0);
+
+  // Configure scrollbars before clamping so SetScrollX/SetScrollY see updated visibility
+  if FVScrollBar.Visible <> vNeeded then
+    FVScrollBar.Visible := vNeeded;
+  if FHScrollBar.Visible <> hNeeded then
+    FHScrollBar.Visible := hNeeded;
+
+  if vNeeded then
+  begin
+    FVScrollBar.X := X + Width - Round(barThickness) - 3;
+    FVScrollBar.Y := Round(Y + FHeaderHeight + 2.0);
+    FVScrollBar.Width := Round(barThickness);
+    if hNeeded then
+      FVScrollBar.Height := Round(Height - FHeaderHeight - 4.0 - barThickness - 2.0)
+    else
+      FVScrollBar.Height := Round(Height - FHeaderHeight - 5.0);
+    FVScrollBar.SetRange(0.0, Math.Max(0.0, FContentHeight - viewH), viewH);
+    FVScrollBar.Step := FRowHeight;
+  end;
+
+  if hNeeded then
+  begin
+    FHScrollBar.X := X + 3;
+    FHScrollBar.Y := Y + Height - Round(barThickness) - 3;
+    if vNeeded then
+      FHScrollBar.Width := Width - 6 - Round(barThickness) - 2
+    else
+      FHScrollBar.Width := Width - 6;
+    FHScrollBar.Height := Round(barThickness);
+    FHScrollBar.SetRange(0.0, Math.Max(0.0, FContentWidth - viewW), viewW);
+    FHScrollBar.Step := 25.0;
+  end;
 
   // Clamp scroll positions
   if FContentHeight > viewH then
@@ -1134,41 +1146,10 @@ begin
   else
     SetScrollX(0.0);
 
-  // Configure VScrollBar
-  if FVScrollBar.Visible <> vNeeded then
-    FVScrollBar.Visible := vNeeded;
-  if vNeeded then
-  begin
-    FVScrollBar.X := X + Width - Round(barThickness) - 3;
-    FVScrollBar.Y := Round(Y + FHeaderHeight + 2.0);
-    FVScrollBar.Width := Round(barThickness);
-    if hNeeded then
-      FVScrollBar.Height := Round(Height - FHeaderHeight - 4.0 - barThickness - 2.0)
-    else
-      FVScrollBar.Height := Round(Height - FHeaderHeight - 5.0);
-    FVScrollBar.SetRange(0.0, Math.Max(0.0, FContentHeight - viewH), viewH);
-    if Abs(FVScrollBar.Value - FScrollY) > 1e-4 then
-      FVScrollBar.Value := FScrollY;
-    FVScrollBar.Step := FRowHeight;
-  end;
-
-  // Configure HScrollBar
-  if FHScrollBar.Visible <> hNeeded then
-    FHScrollBar.Visible := hNeeded;
-  if hNeeded then
-  begin
-    FHScrollBar.X := X + 3;
-    FHScrollBar.Y := Y + Height - Round(barThickness) - 3;
-    if vNeeded then
-      FHScrollBar.Width := Width - 6 - Round(barThickness) - 2
-    else
-      FHScrollBar.Width := Width - 6;
-    FHScrollBar.Height := Round(barThickness);
-    FHScrollBar.SetRange(0.0, Math.Max(0.0, FContentWidth - viewW), viewW);
-    if Abs(FHScrollBar.Value - FScrollX) > 1e-4 then
-      FHScrollBar.Value := FScrollX;
-    FHScrollBar.Step := 25.0;
-  end;
+  if vNeeded and (Abs(FVScrollBar.Value - FScrollY) > 1e-4) then
+    FVScrollBar.Value := FScrollY;
+  if hNeeded and (Abs(FHScrollBar.Value - FScrollX) > 1e-4) then
+    FHScrollBar.Value := FScrollX;
 end;
 
 procedure TFtTable.DrawBackground(Canvas: TFtCanvas);
@@ -1247,9 +1228,9 @@ begin
         begin
           fitTitle := FtFitTextWithEllipsis(col.Title, Font, textAvailW);
           case col.Alignment of
-            taCenter:
+            fttaCenter:
               Canvas.DrawTextCentered(Round(textStartX), Round(hy), Round(textAvailW), Round(hh), fitTitle, Font, textR, textG, textB);
-            taRight:
+            fttaRight:
             begin
               curW := 0.0;
               if Assigned(Font) then curW := Font.GetTextWidth(fitTitle);
@@ -1262,11 +1243,11 @@ begin
         end;
 
         // Sort order indicator
-        if col.SortOrder <> soNone then
+        if col.SortOrder <> ftsoNone then
         begin
           arrowX := colX + col.Width - 14.0;
           arrowY := hy + hh * 0.5;
-          if col.SortOrder = soAscending then
+          if col.SortOrder = ftsoAscending then
           begin
             Canvas.DrawLine(arrowX - 4.0, arrowY + 2.0, arrowX, arrowY - 3.0, 1.5, textR, textG, textB, 0.9);
             Canvas.DrawLine(arrowX, arrowY - 3.0, arrowX + 4.0, arrowY + 2.0, 1.5, textR, textG, textB, 0.9);
@@ -1316,7 +1297,8 @@ var
   cellIcon: TFloriaImage;
   handled: Boolean;
   textStartX, textAvailW, iconW, iconH, iconY: Double;
-  vBarW: Double;
+  vBarW, hBarH: Double;
+  clipMargin: Double;
   fitText: string;
   curW, curX: Double;
 begin
@@ -1328,8 +1310,21 @@ begin
   if Assigned(FVScrollBar) and FVScrollBar.Visible then
     vBarW := FVScrollBar.Width + 2.0;
 
+  hBarH := 0.0;
+  if Assigned(FHScrollBar) and FHScrollBar.Visible then
+    hBarH := FHScrollBar.Height + 2.0;
+
+  if FDrawFrame then
+    clipMargin := 1.0
+  else
+    clipMargin := 0.0;
+
   // Clip content to table body area below header
-  Canvas.PushClipRect(Round(X + 1.0), Round(bodyY), Round(Width - 2.0), Round(Height - FHeaderHeight - 1.0));
+  Canvas.PushClipRect(
+    Round(X + clipMargin),
+    Round(bodyY),
+    Round(Math.Max(0.0, Width - (clipMargin * 2.0))),
+    Round(Math.Max(0.0, Height - FHeaderHeight - clipMargin - hBarH)));
   try
     for r := 0 to FRows.Count - 1 do
     begin
@@ -1414,9 +1409,9 @@ begin
           begin
             fitText := FtFitTextWithEllipsis(cellText, Font, textAvailW);
             case col.Alignment of
-              taCenter:
+              fttaCenter:
                 Canvas.DrawTextCentered(Round(textStartX), Round(rowY), Round(textAvailW), Round(FRowHeight), fitText, Font, textR, textG, textB);
-              taRight:
+              fttaRight:
               begin
                 curW := 0.0;
                 if Assigned(Font) then curW := Font.GetTextWidth(fitText);
@@ -1620,10 +1615,10 @@ begin
 
             FSelectedRow := rowIdx;
             Invalidate();
-            if Assigned(FOnSelectRow) then
-              FOnSelectRow(Self, FSelectedRow);
-            if Assigned(FOnSelectRowCb) then
-              FOnSelectRowCb(Pointer(Self), FSelectedRow, FUserData);
+            if Assigned(FOnSelect) then
+              FOnSelect(Self, FSelectedRow);
+            if Assigned(FOnSelectCb) then
+              FOnSelectCb(Pointer(Self), FSelectedRow, FUserData);
           end
           else if hasCtrl then
           begin
@@ -1631,10 +1626,10 @@ begin
             FSelectedRow := rowIdx;
             FSelAnchorRow := rowIdx;
             Invalidate();
-            if Assigned(FOnSelectRow) then
-              FOnSelectRow(Self, FSelectedRow);
-            if Assigned(FOnSelectRowCb) then
-              FOnSelectRowCb(Pointer(Self), FSelectedRow, FUserData);
+            if Assigned(FOnSelect) then
+              FOnSelect(Self, FSelectedRow);
+            if Assigned(FOnSelectCb) then
+              FOnSelectCb(Pointer(Self), FSelectedRow, FUserData);
           end
           else
           begin
@@ -1645,10 +1640,10 @@ begin
               FSelectedRow := rowIdx;
               FSelAnchorRow := rowIdx;
               Invalidate();
-              if Assigned(FOnSelectRow) then
-                FOnSelectRow(Self, FSelectedRow);
-              if Assigned(FOnSelectRowCb) then
-                FOnSelectRowCb(Pointer(Self), FSelectedRow, FUserData);
+              if Assigned(FOnSelect) then
+                FOnSelect(Self, FSelectedRow);
+              if Assigned(FOnSelectCb) then
+                FOnSelectCb(Pointer(Self), FSelectedRow, FUserData);
             end
             else
             begin
@@ -1660,10 +1655,10 @@ begin
 
         if isDblClick then
         begin
-          if Assigned(FOnRowDoubleClick) then
-            FOnRowDoubleClick(Self, rowIdx);
-          if Assigned(FOnRowDoubleClickCb) then
-            FOnRowDoubleClickCb(Pointer(Self), rowIdx, FOnRowDoubleClickUserData);
+          if Assigned(FOnActivate) then
+            FOnActivate(Self, rowIdx);
+          if Assigned(FOnActivateCb) then
+            FOnActivateCb(Pointer(Self), rowIdx, FOnActivateUserData);
         end;
       end
       else
@@ -1843,10 +1838,10 @@ begin
       SetLength(FPreMarqueeSelection, 0);
       Invalidate();
 
-      if Assigned(FOnSelectRow) then
-        FOnSelectRow(Self, FSelectedRow);
-      if Assigned(FOnSelectRowCb) then
-        FOnSelectRowCb(Pointer(Self), FSelectedRow, FUserData);
+      if Assigned(FOnSelect) then
+        FOnSelect(Self, FSelectedRow);
+      if Assigned(FOnSelectCb) then
+        FOnSelectCb(Pointer(Self), FSelectedRow, FUserData);
       Exit;
     end;
 
@@ -1866,10 +1861,10 @@ begin
           FSelectedRow := relRow;
           FSelAnchorRow := relRow;
           Invalidate();
-          if Assigned(FOnSelectRow) then
-            FOnSelectRow(Self, FSelectedRow);
-          if Assigned(FOnSelectRowCb) then
-            FOnSelectRowCb(Pointer(Self), FSelectedRow, FUserData);
+          if Assigned(FOnSelect) then
+            FOnSelect(Self, FSelectedRow);
+          if Assigned(FOnSelectCb) then
+            FOnSelectCb(Pointer(Self), FSelectedRow, FUserData);
         end;
       end;
       FPressedRow := -1;
@@ -1909,10 +1904,10 @@ begin
   // Return / Enter ($FF0D, $FF8D): Trigger double-click on selected row
   if ((AKeySym = $FF0D) or (AKeySym = $FF8D)) and (FSelectedRow >= 0) and (FSelectedRow < FRows.Count) then
   begin
-    if Assigned(FOnRowDoubleClick) then
-      FOnRowDoubleClick(Self, FSelectedRow);
-    if Assigned(FOnRowDoubleClickCb) then
-      FOnRowDoubleClickCb(Pointer(Self), FSelectedRow, FOnRowDoubleClickUserData);
+    if Assigned(FOnActivate) then
+      FOnActivate(Self, FSelectedRow);
+    if Assigned(FOnActivateCb) then
+      FOnActivateCb(Pointer(Self), FSelectedRow, FOnActivateUserData);
     Exit;
   end;
 
@@ -1924,10 +1919,10 @@ begin
     else
       TFtTableRow(FRows[FSelectedRow]).Selected := True;
     Invalidate();
-    if Assigned(FOnSelectRow) then
-      FOnSelectRow(Self, FSelectedRow);
-    if Assigned(FOnSelectRowCb) then
-      FOnSelectRowCb(Pointer(Self), FSelectedRow, FUserData);
+    if Assigned(FOnSelect) then
+      FOnSelect(Self, FSelectedRow);
+    if Assigned(FOnSelectCb) then
+      FOnSelectCb(Pointer(Self), FSelectedRow, FUserData);
     Exit;
   end;
 
@@ -1994,10 +1989,10 @@ begin
     FSelectedRow := targetRow;
     ScrollIntoView(targetRow);
     Invalidate();
-    if Assigned(FOnSelectRow) then
-      FOnSelectRow(Self, FSelectedRow);
-    if Assigned(FOnSelectRowCb) then
-      FOnSelectRowCb(Pointer(Self), FSelectedRow, FUserData);
+    if Assigned(FOnSelect) then
+      FOnSelect(Self, FSelectedRow);
+    if Assigned(FOnSelectCb) then
+      FOnSelectCb(Pointer(Self), FSelectedRow, FUserData);
   end
   else if FMultiSelect and hasCtrl then
   begin

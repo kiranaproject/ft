@@ -13,11 +13,11 @@ uses
   Ft.Widget.ScrollBars, Ft.Theme, Ft.Css, Ft.Icons;
 
 type
-  TFtIconZoomLevel = (izlSmall, izlNormal, izlLarge, izlHuge);
+  TFtIconZoomLevel = (ftizSmall = 0, ftizNormal = 1, ftizLarge = 2, ftizHuge = 3);
 
   TFtIconViewItem = class
   private
-    FCaption: string;
+    FText: string;
     FSubText: string;
     FIcon: TFloriaImage;
     FIconName: string;
@@ -28,7 +28,7 @@ type
     constructor Create(const ACaption: string = ''; AIcon: TFloriaImage = nil; const AIconName: string = '');
     destructor Destroy(); override;
 
-    property Caption: string read FCaption write FCaption;
+    property Text: string read FText write FText;
     property SubText: string read FSubText write FSubText;
     property Icon: TFloriaImage read FIcon write FIcon;
     property IconName: string read FIconName write FIconName;
@@ -85,14 +85,14 @@ type
     FPressStartY: Integer;
 
     // Callbacks & Events
-    FOnSelectItem: TFtIconSelectEvent;
-    FOnSelectItemCb: TFtIconSelectCallback;
-    FOnItemActivate: TFtIconActivateEvent;
-    FOnItemActivateCb: TFtIconActivateCallback;
+    FOnSelect: TFtIconSelectEvent;
+    FOnSelectCb: TFtIconSelectCallback;
+    FOnActivate: TFtIconActivateEvent;
+    FOnActivateCb: TFtIconActivateCallback;
     FOnContextMenu: TFtIconContextMenuEvent;
     FOnContextMenuCb: TFtIconContextMenuCallback;
     FOnContextMenuUserData: Pointer;
-    FOnItemActivateUserData: Pointer;
+    FOnActivateUserData: Pointer;
 
     procedure SetSelectedIndex(AValue: Integer);
     procedure SetMultiSelect(AValue: Boolean);
@@ -110,7 +110,6 @@ type
     procedure DrawContent(Canvas: TFtCanvas); override;
     procedure GetRenderArea(out AX, AY, AW, AH, ARadius: Double); override;
     procedure SetScrollX(AValue: Double); override;
-    procedure SetScrollY(AValue: Double); override;
   public
     constructor Create(AParent: TFtWidget); override;
     destructor Destroy(); override;
@@ -159,11 +158,11 @@ type
     property SpacingY: Double read FSpacingY write SetSpacingY;
     property Columns: Integer read FCols;
 
-    property OnSelectItem: TFtIconSelectEvent read FOnSelectItem write FOnSelectItem;
-    property OnSelectItemCb: TFtIconSelectCallback read FOnSelectItemCb write FOnSelectItemCb;
-    property OnItemActivate: TFtIconActivateEvent read FOnItemActivate write FOnItemActivate;
-    property OnItemActivateCb: TFtIconActivateCallback read FOnItemActivateCb write FOnItemActivateCb;
-    property OnItemActivateUserData: Pointer read FOnItemActivateUserData write FOnItemActivateUserData;
+    property OnSelect: TFtIconSelectEvent read FOnSelect write FOnSelect;
+    property OnSelectCb: TFtIconSelectCallback read FOnSelectCb write FOnSelectCb;
+    property OnActivate: TFtIconActivateEvent read FOnActivate write FOnActivate;
+    property OnActivateCb: TFtIconActivateCallback read FOnActivateCb write FOnActivateCb;
+    property OnActivateUserData: Pointer read FOnActivateUserData write FOnActivateUserData;
     property OnContextMenu: TFtIconContextMenuEvent read FOnContextMenu write FOnContextMenu;
     property OnContextMenuCb: TFtIconContextMenuCallback read FOnContextMenuCb write FOnContextMenuCb;
     property OnContextMenuUserData: Pointer read FOnContextMenuUserData write FOnContextMenuUserData;
@@ -194,7 +193,7 @@ end;
 constructor TFtIconViewItem.Create(const ACaption: string = ''; AIcon: TFloriaImage = nil; const AIconName: string = '');
 begin
   inherited Create();
-  FCaption := ACaption;
+  FText := ACaption;
   FSubText := '';
   FIcon := AIcon;
   FIconName := AIconName;
@@ -223,7 +222,7 @@ begin
   FLastClickIndex := -1;
   FMultiSelect := False;
 
-  FZoomLevel := izlNormal;
+  FZoomLevel := ftizNormal;
   FIconSize := 48;
   FItemWidth := 96.0;
   FItemHeight := 104.0;
@@ -235,7 +234,8 @@ begin
 
   FFocusable := True;
   FDrawFrame := True;
-  FScrollBarMode := ftSbModeVerticalOnly;
+  FScrollBarMode := ftsbmVerticalOnly;
+  FAutoContentSize := False;
   FCornerRadius := -1.0;
 end;
 
@@ -303,10 +303,10 @@ begin
 
   if changed then
   begin
-    if Assigned(FOnSelectItem) then
-      FOnSelectItem(Self, FSelectedIndex);
-    if Assigned(FOnSelectItemCb) then
-      FOnSelectItemCb(Pointer(Self), FSelectedIndex, FUserData);
+    if Assigned(FOnSelect) then
+      FOnSelect(Self, FSelectedIndex);
+    if Assigned(FOnSelectCb) then
+      FOnSelectCb(Pointer(Self), FSelectedIndex, FUserData);
   end;
 end;
 
@@ -346,25 +346,25 @@ procedure TFtIconView.SetZoomLevel(AValue: TFtIconZoomLevel);
 begin
   FZoomLevel := AValue;
   case AValue of
-    izlSmall:
+    ftizSmall:
     begin
       FIconSize := 32;
       FItemWidth := 80.0;
       FItemHeight := 88.0;
     end;
-    izlNormal:
+    ftizNormal:
     begin
       FIconSize := 48;
       FItemWidth := 96.0;
       FItemHeight := 104.0;
     end;
-    izlLarge:
+    ftizLarge:
     begin
       FIconSize := 64;
       FItemWidth := 112.0;
       FItemHeight := 120.0;
     end;
-    izlHuge:
+    ftizHuge:
     begin
       FIconSize := 96;
       FItemWidth := 144.0;
@@ -377,20 +377,20 @@ end;
 procedure TFtIconView.ZoomIn();
 begin
   case FZoomLevel of
-    izlSmall: SetZoomLevel(izlNormal);
-    izlNormal: SetZoomLevel(izlLarge);
-    izlLarge: SetZoomLevel(izlHuge);
-    izlHuge: ; // already maximum
+    ftizSmall: SetZoomLevel(ftizNormal);
+    ftizNormal: SetZoomLevel(ftizLarge);
+    ftizLarge: SetZoomLevel(ftizHuge);
+    ftizHuge: ; // already maximum
   end;
 end;
 
 procedure TFtIconView.ZoomOut();
 begin
   case FZoomLevel of
-    izlHuge: SetZoomLevel(izlLarge);
-    izlLarge: SetZoomLevel(izlNormal);
-    izlNormal: SetZoomLevel(izlSmall);
-    izlSmall: ; // already minimum
+    ftizHuge: SetZoomLevel(ftizLarge);
+    ftizLarge: SetZoomLevel(ftizNormal);
+    ftizNormal: SetZoomLevel(ftizSmall);
+    ftizSmall: ; // already minimum
   end;
 end;
 
@@ -484,7 +484,7 @@ end;
 procedure TFtIconView.RecalculateLayout();
 var
   availW, totalH: Double;
-  rows: Integer;
+  rows, newCols: Integer;
   vBarW: Double;
 begin
   vBarW := 0.0;
@@ -502,9 +502,27 @@ begin
   else
     totalH := 0.0;
 
-  ContentHeight := totalH;
-  ContentWidth := Width;
-  UpdateScrollBars();
+  SetContentSize(Width, totalH);
+
+  // If scrollbar visibility toggled and narrowed width across a column boundary, recompute once
+  vBarW := 0.0;
+  if Assigned(FVScrollBar) and FVScrollBar.Visible then
+    vBarW := FVScrollBar.Width + 2.0;
+  availW := Math.Max(FItemWidth, Width - (FPaddingX * 2.0) - vBarW);
+  newCols := Math.Max(1, Trunc((availW + FSpacingX) / (FItemWidth + FSpacingX)));
+  if newCols <> FCols then
+  begin
+    FCols := newCols;
+    if FItems.Count > 0 then
+    begin
+      rows := (FItems.Count + FCols - 1) div FCols;
+      totalH := (FPaddingY * 2.0) + (rows * FItemHeight) + Math.Max(0, rows - 1) * FSpacingY;
+    end
+    else
+      totalH := 0.0;
+    SetContentSize(Width, totalH);
+  end;
+
   Invalidate();
 end;
 
@@ -541,17 +559,6 @@ begin
   inherited SetScrollX(0.0);
 end;
 
-procedure TFtIconView.SetScrollY(AValue: Double);
-var
-  maxScroll, viewH: Double;
-begin
-  viewH := Math.Max(0.0, Height - (FPaddingY * 2.0));
-  maxScroll := Math.Max(0.0, FContentHeight - viewH);
-  if AValue > maxScroll then AValue := maxScroll;
-  if AValue < 0.0 then AValue := 0.0;
-  inherited SetScrollY(AValue);
-end;
-
 procedure TFtIconView.ScrollIntoView(AIndex: Integer);
 var
   row: Integer;
@@ -562,7 +569,7 @@ begin
   row := AIndex div FCols;
   itemTop := FPaddingY + (row * (FItemHeight + FSpacingY));
   itemBottom := itemTop + FItemHeight;
-  viewH := Math.Max(0.0, Height - (FPaddingY * 2.0));
+  viewH := GetScrollViewportHeight();
 
   if itemTop < FScrollY then
     SetScrollY(Math.Max(0.0, itemTop - FPaddingY))
@@ -697,10 +704,10 @@ begin
   if FSelAnchorIndex < 0 then
     FSelAnchorIndex := 0;
   Invalidate();
-  if Assigned(FOnSelectItem) then
-    FOnSelectItem(Self, FSelectedIndex);
-  if Assigned(FOnSelectItemCb) then
-    FOnSelectItemCb(Pointer(Self), FSelectedIndex, FUserData);
+  if Assigned(FOnSelect) then
+    FOnSelect(Self, FSelectedIndex);
+  if Assigned(FOnSelectCb) then
+    FOnSelectCb(Pointer(Self), FSelectedIndex, FUserData);
 end;
 
 procedure TFtIconView.ClearSelection();
@@ -722,10 +729,10 @@ begin
     FSelectedIndex := -1;
     FSelAnchorIndex := -1;
     Invalidate();
-    if Assigned(FOnSelectItem) then
-      FOnSelectItem(Self, -1);
-    if Assigned(FOnSelectItemCb) then
-      FOnSelectItemCb(Pointer(Self), -1, FUserData);
+    if Assigned(FOnSelect) then
+      FOnSelect(Self, -1);
+    if Assigned(FOnSelectCb) then
+      FOnSelectCb(Pointer(Self), -1, FUserData);
   end;
 end;
 
@@ -883,10 +890,10 @@ begin
 
           FSelectedIndex := hitIdx;
           Invalidate();
-          if Assigned(FOnSelectItem) then
-            FOnSelectItem(Self, FSelectedIndex);
-          if Assigned(FOnSelectItemCb) then
-            FOnSelectItemCb(Pointer(Self), FSelectedIndex, FUserData);
+          if Assigned(FOnSelect) then
+            FOnSelect(Self, FSelectedIndex);
+          if Assigned(FOnSelectCb) then
+            FOnSelectCb(Pointer(Self), FSelectedIndex, FUserData);
         end
         else if hasCtrl then
         begin
@@ -894,10 +901,10 @@ begin
           FSelectedIndex := hitIdx;
           FSelAnchorIndex := hitIdx;
           Invalidate();
-          if Assigned(FOnSelectItem) then
-            FOnSelectItem(Self, FSelectedIndex);
-          if Assigned(FOnSelectItemCb) then
-            FOnSelectItemCb(Pointer(Self), FSelectedIndex, FUserData);
+          if Assigned(FOnSelect) then
+            FOnSelect(Self, FSelectedIndex);
+          if Assigned(FOnSelectCb) then
+            FOnSelectCb(Pointer(Self), FSelectedIndex, FUserData);
         end
         else
         begin
@@ -908,20 +915,20 @@ begin
             FSelectedIndex := hitIdx;
             FSelAnchorIndex := hitIdx;
             Invalidate();
-            if Assigned(FOnSelectItem) then
-              FOnSelectItem(Self, FSelectedIndex);
-            if Assigned(FOnSelectItemCb) then
-              FOnSelectItemCb(Pointer(Self), FSelectedIndex, FUserData);
+            if Assigned(FOnSelect) then
+              FOnSelect(Self, FSelectedIndex);
+            if Assigned(FOnSelectCb) then
+              FOnSelectCb(Pointer(Self), FSelectedIndex, FUserData);
           end;
         end;
       end;
 
       if isDblClick then
       begin
-        if Assigned(FOnItemActivate) then
-          FOnItemActivate(Self, hitIdx);
-        if Assigned(FOnItemActivateCb) then
-          FOnItemActivateCb(Pointer(Self), hitIdx, FOnItemActivateUserData);
+        if Assigned(FOnActivate) then
+          FOnActivate(Self, hitIdx);
+        if Assigned(FOnActivateCb) then
+          FOnActivateCb(Pointer(Self), hitIdx, FOnActivateUserData);
       end;
     end
     else
@@ -1051,10 +1058,10 @@ begin
           Invalidate();
         end;
 
-        if Assigned(FOnSelectItem) then
-          FOnSelectItem(Self, FSelectedIndex);
-        if Assigned(FOnSelectItemCb) then
-          FOnSelectItemCb(Pointer(Self), FSelectedIndex, FUserData);
+        if Assigned(FOnSelect) then
+          FOnSelect(Self, FSelectedIndex);
+        if Assigned(FOnSelectCb) then
+          FOnSelectCb(Pointer(Self), FSelectedIndex, FUserData);
       end;
       FPressedIndex := -1;
     end;
@@ -1085,10 +1092,10 @@ begin
   // Return / Enter ($FF0D, $FF8D): Activate selected item
   if ((AKeySym = $FF0D) or (AKeySym = $FF8D)) and (FSelectedIndex >= 0) and (FSelectedIndex < FItems.Count) then
   begin
-    if Assigned(FOnItemActivate) then
-      FOnItemActivate(Self, FSelectedIndex);
-    if Assigned(FOnItemActivateCb) then
-      FOnItemActivateCb(Pointer(Self), FSelectedIndex, FOnItemActivateUserData);
+    if Assigned(FOnActivate) then
+      FOnActivate(Self, FSelectedIndex);
+    if Assigned(FOnActivateCb) then
+      FOnActivateCb(Pointer(Self), FSelectedIndex, FOnActivateUserData);
     Exit;
   end;
 
@@ -1134,7 +1141,7 @@ begin
   // Ctrl + 0: Reset Zoom
   if hasCtrl and ((AKeySym = $0030) or (AKeySym = $FFB0)) then
   begin
-    SetZoomLevel(izlNormal);
+    SetZoomLevel(ftizNormal);
     Exit;
   end;
 
@@ -1201,10 +1208,10 @@ begin
     FSelectedIndex := targetIdx;
     ScrollIntoView(targetIdx);
     Invalidate();
-    if Assigned(FOnSelectItem) then
-      FOnSelectItem(Self, FSelectedIndex);
-    if Assigned(FOnSelectItemCb) then
-      FOnSelectItemCb(Pointer(Self), FSelectedIndex, FUserData);
+    if Assigned(FOnSelect) then
+      FOnSelect(Self, FSelectedIndex);
+    if Assigned(FOnSelectCb) then
+      FOnSelectCb(Pointer(Self), FSelectedIndex, FUserData);
   end
   else if FMultiSelect and hasCtrl then
   begin
@@ -1421,13 +1428,13 @@ begin
     if Assigned(iconImg) and (iconImg.Width > 0) and (iconImg.Height > 0) then
       Canvas.DrawImageScaled(iconX, iconY, FIconSize, FIconSize, iconImg, 1.0);
 
-    // Draw Caption text
+    // Draw Text text
     textX := cellX + 4.0;
     capW := cellW - 8.0;
     textY := iconY + FIconSize + 6.0;
     lineH := 16.0;
 
-    WrapTwoLines(item.Caption, fnt, capW, line1, line2);
+    WrapTwoLines(item.Text, fnt, capW, line1, line2);
 
     if line2 = '' then
     begin

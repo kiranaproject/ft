@@ -88,7 +88,7 @@ type
     function GetPage(AIndex: Integer): TFtTabPage;
     function AddTab(const ATitle: string; ACloseable: Boolean = False): TFtTabPage;
     procedure RemoveTab(AIndex: Integer; FreePage: Boolean = True);
-    procedure ClearTabs();
+    procedure Clear();
 
     procedure Draw(Canvas: TFtCanvas); override;
     function HitTest(AX, AY: Integer): TFtWidget; override;
@@ -187,7 +187,7 @@ end;
 
 destructor TFtNotebook.Destroy();
 begin
-  ClearTabs();
+  Clear();
   FPages.Free();
   inherited Destroy();
 end;
@@ -577,7 +577,7 @@ begin
     EnsureTabVisible(FActiveIndex);
 end;
 
-procedure TFtNotebook.ClearTabs();
+procedure TFtNotebook.Clear();
 var
   i: Integer;
 begin
@@ -711,17 +711,17 @@ begin
       begin
         isCloseHover := (i = FHoveredIndex) and FHoveredClose;
         isClosePressed := isCloseHover and (i = FPressedCloseIndex);
-        btnState := bsNormal;
+        btnState := ftbsNormal;
         if isClosePressed then
-          btnState := bsPressed
+          btnState := ftbsPressed
         else if isCloseHover then
-          btnState := bsHovered;
+          btnState := ftbsHovered;
 
         TFtWindowButton.DrawWindowButton(
           Canvas,
           cx, cy, cw, ch,
-          wbkClose,
-          wbsCircle,
+          ftwbClose,
+          ftwsCircle,
           btnState,
           theme.DarkMode,
           2.5
@@ -792,17 +792,17 @@ begin
         begin
           isCloseHover := (i = FHoveredIndex) and FHoveredClose;
           isClosePressed := isCloseHover and (i = FPressedCloseIndex);
-          btnState := bsNormal;
+          btnState := ftbsNormal;
           if isClosePressed then
-            btnState := bsPressed
+            btnState := ftbsPressed
           else if isCloseHover then
-            btnState := bsHovered;
+            btnState := ftbsHovered;
 
           TFtWindowButton.DrawWindowButton(
             Canvas,
             cx, cy, cw, ch,
-            wbkClose,
-            wbsCircle,
+            ftwbClose,
+            ftwsCircle,
             btnState,
             theme.DarkMode,
             2.5

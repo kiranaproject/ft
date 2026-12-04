@@ -14,7 +14,7 @@ static void on_url_submitted(FtWidget url_entry, const char* url, void* user_dat
     char buf[512];
     snprintf(buf, sizeof(buf), "Submitted URL: %s", url ? url : "");
     if (s_lbl_submit)
-        ft_text_set_text(s_lbl_submit, buf);
+        ft_label_set_text(s_lbl_submit, buf);
     printf("[UrlEntry] %s\n", buf);
 }
 
@@ -31,7 +31,7 @@ static void on_security_clicked(FtWidget url_entry, int32_t security_state, void
     char buf[256];
     snprintf(buf, sizeof(buf), "Event: Security Chip Clicked (%s)", state_str);
     if (s_lbl_event)
-        ft_text_set_text(s_lbl_event, buf);
+        ft_label_set_text(s_lbl_event, buf);
     printf("[UrlEntry] %s\n", buf);
 }
 
@@ -40,7 +40,7 @@ static void on_bookmark_clicked(FtWidget url_entry, int32_t bookmarked, void* us
     char buf[256];
     snprintf(buf, sizeof(buf), "Event: Bookmark Toggled -> %s", bookmarked ? "★ Starred" : "☆ Unstarred");
     if (s_lbl_event)
-        ft_text_set_text(s_lbl_event, buf);
+        ft_label_set_text(s_lbl_event, buf);
     printf("[UrlEntry] %s\n", buf);
 }
 
@@ -53,7 +53,7 @@ static void on_action_clicked(FtWidget url_entry, int32_t action_id, void* user_
     char buf[256];
     snprintf(buf, sizeof(buf), "Event: Action Clicked -> %s", act_name);
     if (s_lbl_event)
-        ft_text_set_text(s_lbl_event, buf);
+        ft_label_set_text(s_lbl_event, buf);
     printf("[UrlEntry] %s\n", buf);
 }
 
@@ -100,19 +100,19 @@ int main(int argc, char* argv[]) {
     }
 
     /* Header */
-    FtWidget title = ft_text_create(win, 24, 18, 672, 26, "Chrome-Style Omnibox URL Entry (TFtUrlEntry)");
+    FtWidget title = ft_label_create(win, 24, 18, 672, 26, "Chrome-Style Omnibox URL Entry (TFtUrlEntry)");
     ft_widget_set_font(title, "Sans Bold 16");
 
-    FtWidget desc1 = ft_text_create(win, 24, 46, 672, 18, 
+    FtWidget desc1 = ft_label_create(win, 24, 46, 672, 18, 
         "Domain-contrast highlighting: domain pops in full contrast while scheme and path are dimmed.");
     ft_widget_set_font(desc1, "Sans 10");
 
-    FtWidget desc2 = ft_text_create(win, 24, 66, 672, 18, 
+    FtWidget desc2 = ft_label_create(win, 24, 66, 672, 18, 
         "Click the URL to edit with inline selection, or click the lock chip or trailing bookmark star.");
     ft_widget_set_font(desc2, "Sans 10");
 
     /* 1. Main Secure HTTPS URL Bar */
-    FtWidget lbl1 = ft_text_create(win, 24, 96, 672, 20, "1. Secure HTTPS URL (Notice high-contrast host vs dimmed scheme/path):");
+    FtWidget lbl1 = ft_label_create(win, 24, 96, 672, 20, "1. Secure HTTPS URL (Notice high-contrast host vs dimmed scheme/path):");
     ft_widget_set_font(lbl1, "Sans Bold 11");
 
     s_url_main = ft_url_entry_create(win, 24, 120, 672, 38, 
@@ -123,15 +123,15 @@ int main(int argc, char* argv[]) {
     ft_url_entry_on_action_click(s_url_main, on_action_clicked, NULL);
 
     /* Event status indicators */
-    s_lbl_submit = ft_text_create(win, 24, 164, 672, 18, 
+    s_lbl_submit = ft_label_create(win, 24, 164, 672, 18, 
         "Submitted URL: https://github.com/floria/floria-toolkit?tab=readme-ov-file#installation");
     ft_widget_set_font(s_lbl_submit, "Monospace 9");
 
-    s_lbl_event = ft_text_create(win, 24, 184, 672, 18, "Event: Ready (Click chip or action buttons)");
+    s_lbl_event = ft_label_create(win, 24, 184, 672, 18, "Event: Ready (Click chip or action buttons)");
     ft_widget_set_font(s_lbl_event, "Sans Italic 9");
 
     /* Quick Preset Navigation Buttons */
-    FtWidget lbl_presets = ft_text_create(win, 24, 212, 672, 20, "Quick Presets & Actions:");
+    FtWidget lbl_presets = ft_label_create(win, 24, 212, 672, 20, "Quick Presets & Actions:");
     ft_widget_set_font(lbl_presets, "Sans Bold 11");
 
     FtWidget btn_gh = ft_button_create(win, 24, 236, 115, 32, "GitHub Repo");
@@ -147,7 +147,7 @@ int main(int argc, char* argv[]) {
     ft_button_on_click(btn_theme, on_theme_toggle, NULL);
 
     /* 2. Insecure HTTP URL Bar (Warning Triangle + 'Not secure' badge) */
-    FtWidget lbl2 = ft_text_create(win, 24, 286, 672, 20, "2. Insecure HTTP URL (Warning Triangle & 'Not secure' Security Chip):");
+    FtWidget lbl2 = ft_label_create(win, 24, 286, 672, 20, "2. Insecure HTTP URL (Warning Triangle & 'Not secure' Security Chip):");
     ft_widget_set_font(lbl2, "Sans Bold 11");
 
     s_url_insecure = ft_url_entry_create(win, 24, 310, 540, 38, 
@@ -157,7 +157,7 @@ int main(int argc, char* argv[]) {
     ft_url_entry_on_security_click(s_url_insecure, on_security_clicked, NULL);
 
     /* 3. Internal Browser Page */
-    FtWidget lbl3 = ft_text_create(win, 24, 366, 672, 20, "3. Internal Floria Page (File/Document Security Chip):");
+    FtWidget lbl3 = ft_label_create(win, 24, 366, 672, 20, "3. Internal Floria Page (File/Document Security Chip):");
     ft_widget_set_font(lbl3, "Sans Bold 11");
 
     s_url_internal = ft_url_entry_create(win, 24, 390, 420, 38, "floria://settings/security/passwords");
@@ -169,18 +169,18 @@ int main(int argc, char* argv[]) {
     ft_container_set_corner_radius(note_card, 8.0);
     ft_container_set_scrollbar_mode(note_card, FT_SCROLLBAR_MODE_NONE);
 
-    FtWidget tip_title = ft_text_create(note_card, 16, 8, 640, 18, "Omnibox Interactive Features:");
+    FtWidget tip_title = ft_label_create(note_card, 16, 8, 640, 18, "Omnibox Interactive Features:");
     ft_widget_set_font(tip_title, "Sans Bold 10");
 
-    FtWidget tip1 = ft_text_create(note_card, 16, 28, 640, 18,
+    FtWidget tip1 = ft_label_create(note_card, 16, 28, 640, 18,
         "• Unfocused state: Scheme & path parameters are subtly dimmed (~60%) so the host domain stands out.");
     ft_widget_set_font(tip1, "Sans 9");
 
-    FtWidget tip2 = ft_text_create(note_card, 16, 46, 640, 18,
+    FtWidget tip2 = ft_label_create(note_card, 16, 46, 640, 18,
         "• Click into URL: instantly focuses and selects all text for quick replacement or editing.");
     ft_widget_set_font(tip2, "Sans 9");
 
-    FtWidget tip3 = ft_text_create(note_card, 16, 64, 640, 18,
+    FtWidget tip3 = ft_label_create(note_card, 16, 64, 640, 18,
         "• Action buttons: Leading lock chip (site info/security) and trailing bookmark star.");
     ft_widget_set_font(tip3, "Sans 9");
 
