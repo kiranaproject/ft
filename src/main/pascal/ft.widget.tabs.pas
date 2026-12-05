@@ -15,6 +15,7 @@ type
   TFtTabChangeEvent = procedure(Sender: TObject; NewIndex, OldIndex: Integer) of object;
   TFtTabCloseEvent = procedure(Sender: TObject; TabIndex: Integer; var CanClose: Boolean) of object;
   TFtTabClickCallback = procedure(Sender: Pointer; NewIndex, OldIndex: Integer; UserData: Pointer); cdecl;
+  TFtTabCloseCallback = procedure(Sender: Pointer; TabIndex: Integer; CanClose: PInteger; UserData: Pointer); cdecl;
 
   TFtTabPage = class(TFtContainer)
   private
@@ -50,11 +51,15 @@ type
     FHoveredIndex: Integer;
     FHoveredClose: Boolean;
     FPressedCloseIndex: Integer;
+    FDropHighlightIndex: Integer;
     FOnTabChange: TFtTabChangeEvent;
     FOnTabClose: TFtTabCloseEvent;
     FOnTabChangeCb: TFtTabClickCallback;
+    FOnTabCloseCb: TFtTabCloseCallback;
+    FOnTabCloseUserData: Pointer;
     FUserData: Pointer;
 
+    procedure SetDropHighlightIndex(AValue: Integer);
     procedure SetActiveIndex(AValue: Integer);
     procedure SetTabHeight(AValue: Double);
     procedure SetMaxTabWidth(AValue: Double);
@@ -107,9 +112,12 @@ type
     property ScrollOffset: Double read FScrollOffset write SetScrollOffset;
     property MaxScrollOffset: Double read FMaxScrollOffset;
     property ScrollButtonsVisible: Boolean read FScrollButtonsVisible;
+    property DropHighlightIndex: Integer read FDropHighlightIndex write SetDropHighlightIndex;
     property OnTabChange: TFtTabChangeEvent read FOnTabChange write FOnTabChange;
     property OnTabClose: TFtTabCloseEvent read FOnTabClose write FOnTabClose;
     property OnTabChangeCb: TFtTabClickCallback read FOnTabChangeCb write FOnTabChangeCb;
+    property OnTabCloseCb: TFtTabCloseCallback read FOnTabCloseCb write FOnTabCloseCb;
+    property OnTabCloseUserData: Pointer read FOnTabCloseUserData write FOnTabCloseUserData;
     property UserData: Pointer read FUserData write FUserData;
   end;
 
@@ -182,7 +190,19 @@ begin
   FHoveredIndex := -1;
   FHoveredClose := False;
   FPressedCloseIndex := -1;
+  FDropHighlightIndex := -1;
+  FOnTabCloseCb := nil;
+  FOnTabCloseUserData := nil;
   FFocusable := True;
+end;
+
+procedure TFtNotebook.SetDropHighlightIndex(AValue: Integer);
+begin
+  if FDropHighlightIndex <> AValue then
+  begin
+    FDropHighlightIndex := AValue;
+    Invalidate();
+  end;
 end;
 
 destructor TFtNotebook.Destroy();
@@ -597,34 +617,58 @@ var
   i: Integer;
   page: TFtTabPage;
   tx, ty, tw, th, cx, cy, cw, ch: Double;
-  isHovered, isCloseHover, isClosePressed: Boolean;
-  tabR, tabG, tabB: Double;
+  isActive, isHovered, isCloseHover, isClosePressed: Boolean;
+  pillR, pillG, pillB, pillAlpha: Double;
   textR, textG, textB: Double;
-  borderR, borderG, borderB: Double;
-  baseY, rad: Double;
+  rad: Double;
   btnState: TFtButtonState;
   textStartX, textAvailW, iconW, iconH, iconY: Double;
   tabsAreaX, tabsAreaW: Double;
   fitTitle: string;
-  bx, by, bw, bh, bgR, bgG, bgB, fgR, fgG, fgB, btnAlpha, arrowCX, arrowCY: Double;
-  canScrollLeft, canScrollRight, btnHover, btnPress: Boolean;
-begin
-  theme := FtGetTheme();
-  rad := 6.0;
-  baseY := Y + FTabHeight - 1.0;
+  bx, by, bw, bh: Double;
 
-  // Resolve border palette
-  if theme.DarkMode then
+  procedure DrawScrollButton(IsLeft, CanScroll, BtnHover, BtnPress: Boolean; AX, AY, AW, AH: Double);
+  var
+    bgR, bgG, bgB, bgAlpha: Double;
+    fgR, fgG, fgB, fgAlpha: Double;
+    arrowCX, arrowCY, dir: Double;
   begin
-    borderR := 0.20; borderG := 0.25; borderB := 0.33; // #334155
-  end
-  else
-  begin
-    borderR := 0.80; borderG := 0.84; borderB := 0.88; // #CBD5E1
+    if CanScroll and (BtnPress or BtnHover) then
+    begin
+      if theme.DarkMode then
+      begin
+        if BtnPress then
+        begin bgR := 0.28; bgG := 0.30; bgB := 0.38; bgAlpha := 0.85; end
+        else
+        begin bgR := 0.25; bgG := 0.26; bgB := 0.32; bgAlpha := 0.55; end;
+      end
+      else
+      begin
+        if BtnPress then
+        begin bgR := 0.80; bgG := 0.83; bgB := 0.88; bgAlpha := 0.85; end
+        else
+        begin bgR := 0.86; bgG := 0.88; bgB := 0.93; bgAlpha := 0.55; end;
+      end;
+      Canvas.DrawRoundedRect(AX, AY, AW, AH, 6.0, bgR, bgG, bgB, bgAlpha);
+    end;
+
+    if theme.DarkMode then
+    begin fgR := 0.85; fgG := 0.85; fgB := 0.85; end
+    else
+    begin fgR := 0.20; fgG := 0.25; fgB := 0.35; end;
+
+    if CanScroll then fgAlpha := 1.0 else fgAlpha := 0.3;
+    if IsLeft then dir := -1.0 else dir := 1.0;
+
+    arrowCX := AX + AW * 0.5 - dir * 1.0;
+    arrowCY := AY + AH * 0.5;
+    Canvas.DrawLine(arrowCX - dir * 2.0, arrowCY - 4.5, arrowCX + dir * 2.5, arrowCY, 1.6, fgR, fgG, fgB, fgAlpha);
+    Canvas.DrawLine(arrowCX + dir * 2.5, arrowCY, arrowCX - dir * 2.0, arrowCY + 4.5, 1.6, fgR, fgG, fgB, fgAlpha);
   end;
 
-  // 1. Draw continuous baseline divider line across the entire tab strip
-  Canvas.DrawLine(X, baseY, X + Width, baseY, 1.0, borderR, borderG, borderB, 1.0);
+begin
+  theme := FtGetTheme();
+  rad := 8.0;
 
   UpdateScrollLimits();
   GetTabsArea(tabsAreaX, tabsAreaW);
@@ -632,56 +676,68 @@ begin
   // Clip the tab strip to tabsArea to prevent tabs spilling into scroll buttons or window edges
   Canvas.PushClipRect(Round(tabsAreaX), Round(Y), Round(tabsAreaW), Round(FTabHeight + 2.0));
   try
-    // 2. Pass 1: Draw Inactive Tabs (sits flush on top of the baseline)
+    // Draw floating pill tabs (neutral pill with higher opacity when active)
     for i := 0 to FPages.Count - 1 do
     begin
-      if i = FActiveIndex then Continue;
       page := TFtTabPage(FPages[i]);
       if not GetTabRect(i, tx, ty, tw, th) then Continue;
 
       // Cull completely invisible tabs
       if (tx + tw < tabsAreaX) or (tx > tabsAreaX + tabsAreaW) then Continue;
 
-      isHovered := (i = FHoveredIndex) and not FHoveredClose;
+      isActive := (i = FActiveIndex);
+      isHovered := (not isActive) and (i = FHoveredIndex) and not FHoveredClose;
 
-      // Inactive tab geometry: sits on baseline
+      // Floating pill vertical geometry centered within FTabHeight
       ty := Y + 2.0;
-      th := FTabHeight - 3.0;
+      th := FTabHeight - 4.0;
 
       if theme.DarkMode then
       begin
-        if isHovered then
+        pillR := 0.25; pillG := 0.26; pillB := 0.32;
+        if isActive then
         begin
-          tabR := 0.18; tabG := 0.20; tabB := 0.26;
-          textR := 0.95; textG := 0.96; textB := 0.98;
+          pillAlpha := 1.0;
+          textR := 0.98; textG := 0.98; textB := 0.99;
+        end
+        else if isHovered then
+        begin
+          pillAlpha := 0.55;
+          textR := 0.90; textG := 0.90; textB := 0.90;
         end
         else
         begin
-          tabR := 0.13; tabG := 0.14; tabB := 0.18;
-          textR := 0.58; textG := 0.64; textB := 0.72;
+          pillAlpha := 0.0;
+          textR := 0.72; textG := 0.75; textB := 0.80;
         end;
       end
       else
       begin
-        if isHovered then
+        pillR := 0.86; pillG := 0.88; pillB := 0.93;
+        if isActive then
         begin
-          tabR := 0.93; tabG := 0.95; tabB := 0.97; // #EDF2F7
-          textR := 0.10; textG := 0.15; textB := 0.25; // #1E293B
+          pillAlpha := 1.0;
+          textR := 0.08; textG := 0.10; textB := 0.15;
+        end
+        else if isHovered then
+        begin
+          pillAlpha := 0.55;
+          textR := 0.12; textG := 0.14; textB := 0.18;
         end
         else
         begin
-          tabR := 0.89; tabG := 0.91; tabB := 0.94; // #E2E8F0
-          textR := 0.28; textG := 0.35; textB := 0.44; // #475569
+          pillAlpha := 0.0;
+          textR := 0.28; textG := 0.32; textB := 0.38;
         end;
       end;
 
-      // Top-rounded tab body clipped at the bottom
-      Canvas.PushClipRect(Round(tx - 1), Round(ty - 1), Round(tw + 2), Round(th + 1));
-      Canvas.DrawRoundedRect(tx, ty, tw, th + rad, rad, tabR, tabG, tabB, 1.0);
-      Canvas.DrawRoundedRectOutline(tx, ty, tw, th + rad, rad, 1.0, borderR, borderG, borderB, 1.0);
-      Canvas.PopClipRect();
+      if pillAlpha > 0.0 then
+        Canvas.DrawRoundedRect(tx, ty, tw, th, rad, pillR, pillG, pillB, pillAlpha);
+      if i = FDropHighlightIndex then
+        Canvas.DrawRoundedRectOutline(tx, ty, tw, th, rad, 1.5,
+          theme.GetAccentColor().R, theme.GetAccentColor().G, theme.GetAccentColor().B, 0.90);
 
-      // Inactive Tab Title Text & Icon
+      // Tab Title Text & Icon
       textStartX := tx + 12.0;
       textAvailW := tw - 24.0;
       if page.Closeable then
@@ -701,12 +757,12 @@ begin
       begin
         fitTitle := FtFitTextWithEllipsis(page.Title, Font, textAvailW);
         if (not page.Closeable) and not Assigned(page.Icon) and (fitTitle = page.Title) then
-          Canvas.DrawTextCentered(Round(tx), Round(ty + 1.0), Round(tw), Round(th), fitTitle, Font, textR, textG, textB)
+          Canvas.DrawTextCentered(Round(tx), Round(ty), Round(tw), Round(th), fitTitle, Font, textR, textG, textB)
         else
-          Canvas.DrawTextLeft(textStartX, ty + 1.0, textAvailW, th, fitTitle, Font, textR, textG, textB);
+          Canvas.DrawTextLeft(textStartX, ty, textAvailW, th, fitTitle, Font, textR, textG, textB);
       end;
 
-      // Inactive Tab Close Button
+      // Tab Close Button
       if page.Closeable and GetCloseButtonRect(i, cx, cy, cw, ch) then
       begin
         isCloseHover := (i = FHoveredIndex) and FHoveredClose;
@@ -728,178 +784,18 @@ begin
         );
       end;
     end;
-
-    // 3. Pass 2: Draw Active Tab (covers baseline divider, open bottom merges into page)
-    if (FActiveIndex >= 0) and (FActiveIndex < FPages.Count) then
-    begin
-      i := FActiveIndex;
-      page := TFtTabPage(FPages[i]);
-      if GetTabRect(i, tx, ty, tw, th) then
-      begin
-        // Active tab extends down 1px over baseline
-        ty := Y + 1.0;
-        th := FTabHeight - 1.0;
-
-        if theme.DarkMode then
-        begin
-          tabR := 0.10; tabG := 0.11; tabB := 0.15;
-          textR := 0.97; textG := 0.98; textB := 0.99;
-        end
-        else
-        begin
-          tabR := 1.0; tabG := 1.0; tabB := 1.0; // Pure white
-          textR := 0.06; textG := 0.09; textB := 0.16; // #0F172A
-        end;
-
-        // Active tab body fill (covers the baseline)
-        Canvas.PushClipRect(Round(tx - 1), Round(ty - 1), Round(tw + 2), Round(th + 2));
-        Canvas.DrawRoundedRect(tx, ty, tw, th + rad, rad, tabR, tabG, tabB, 1.0);
-
-        // Active tab outline (bottom border clipped away -> open bottom!)
-        Canvas.DrawRoundedRectOutline(tx, ty, tw, th + rad, rad, 1.0, borderR, borderG, borderB, 1.0);
-        Canvas.PopClipRect();
-
-        // Clear any remaining baseline line across active tab span to guarantee seamless merge
-        Canvas.DrawLine(tx + 1.0, baseY, tx + tw - 1.0, baseY, 1.5, tabR, tabG, tabB, 1.0);
-
-        // Active Tab Title Text & Icon
-        textStartX := tx + 12.0;
-        textAvailW := tw - 24.0;
-        if page.Closeable then
-          textAvailW := tw - 38.0;
-
-        if Assigned(page.Icon) and (page.Icon.Width > 0) and (page.Icon.Height > 0) then
-        begin
-          iconH := Min(th - 6.0, 16.0);
-          iconW := (page.Icon.Width / page.Icon.Height) * iconH;
-          iconY := Round(ty + (th - iconH) * 0.5);
-          Canvas.DrawImageScaled(Round(textStartX), iconY, Round(iconW), Round(iconH), page.Icon, 1.0);
-          textStartX := Round(textStartX + iconW + 6.0);
-          textAvailW := textAvailW - (iconW + 6.0);
-        end;
-
-        if textAvailW > 0.0 then
-        begin
-          fitTitle := FtFitTextWithEllipsis(page.Title, Font, textAvailW);
-          if (not page.Closeable) and not Assigned(page.Icon) and (fitTitle = page.Title) then
-            Canvas.DrawTextCentered(Round(tx), Round(ty + 1.0), Round(tw), Round(th), fitTitle, Font, textR, textG, textB)
-          else
-            Canvas.DrawTextLeft(textStartX, ty + 1.0, textAvailW, th, fitTitle, Font, textR, textG, textB);
-        end;
-
-        // Active Tab Close Button
-        if page.Closeable and GetCloseButtonRect(i, cx, cy, cw, ch) then
-        begin
-          isCloseHover := (i = FHoveredIndex) and FHoveredClose;
-          isClosePressed := isCloseHover and (i = FPressedCloseIndex);
-          btnState := ftbsNormal;
-          if isClosePressed then
-            btnState := ftbsPressed
-          else if isCloseHover then
-            btnState := ftbsHovered;
-
-          TFtWindowButton.DrawWindowButton(
-            Canvas,
-            cx, cy, cw, ch,
-            ftwbClose,
-            ftwsCircle,
-            btnState,
-            theme.DarkMode,
-            2.5
-          );
-        end;
-      end;
-    end;
   finally
     Canvas.PopClipRect();
   end;
 
-  // 4. Draw Scroll Navigation Buttons if overflow occurs
+  // Draw Scroll Navigation Buttons if overflow occurs
   if FScrollButtonsVisible then
   begin
-    // Left Scroll Button
     if GetLeftScrollButtonRect(bx, by, bw, bh) then
-    begin
-      canScrollLeft := (FScrollOffset > 1.0);
-      btnHover := (FHoveredScrollButton = 1);
-      btnPress := (FPressedScrollButton = 1);
+      DrawScrollButton(True, FScrollOffset > 1.0, FHoveredScrollButton = 1, FPressedScrollButton = 1, bx, by, bw, bh);
 
-      if theme.DarkMode then
-      begin
-        if btnPress then
-        begin bgR := 0.22; bgG := 0.25; bgB := 0.32; end
-        else if btnHover then
-        begin bgR := 0.18; bgG := 0.20; bgB := 0.26; end
-        else
-        begin bgR := 0.13; bgG := 0.14; bgB := 0.18; end;
-        fgR := 0.90; fgG := 0.92; fgB := 0.96;
-      end
-      else
-      begin
-        if btnPress then
-        begin bgR := 0.82; bgG := 0.85; bgB := 0.89; end
-        else if btnHover then
-        begin bgR := 0.89; bgG := 0.92; bgB := 0.95; end
-        else
-        begin bgR := 0.94; bgG := 0.95; bgB := 0.97; end;
-        fgR := 0.20; fgG := 0.25; fgB := 0.35;
-      end;
-
-      if not canScrollLeft then
-        btnAlpha := 0.3
-      else
-        btnAlpha := 1.0;
-
-      Canvas.DrawRoundedRect(bx, by, bw, bh, 4.0, bgR, bgG, bgB, btnAlpha);
-      Canvas.DrawRoundedRectOutline(bx, by, bw, bh, 4.0, 1.0, borderR, borderG, borderB, btnAlpha * 0.7);
-
-      arrowCX := bx + bw * 0.5 + 1.0;
-      arrowCY := by + bh * 0.5;
-      Canvas.DrawLine(arrowCX + 2.0, arrowCY - 4.5, arrowCX - 2.5, arrowCY, 1.6, fgR, fgG, fgB, btnAlpha);
-      Canvas.DrawLine(arrowCX - 2.5, arrowCY, arrowCX + 2.0, arrowCY + 4.5, 1.6, fgR, fgG, fgB, btnAlpha);
-    end;
-
-    // Right Scroll Button
     if GetRightScrollButtonRect(bx, by, bw, bh) then
-    begin
-      canScrollRight := (FScrollOffset < FMaxScrollOffset - 1.0);
-      btnHover := (FHoveredScrollButton = 2);
-      btnPress := (FPressedScrollButton = 2);
-
-      if theme.DarkMode then
-      begin
-        if btnPress then
-        begin bgR := 0.22; bgG := 0.25; bgB := 0.32; end
-        else if btnHover then
-        begin bgR := 0.18; bgG := 0.20; bgB := 0.26; end
-        else
-        begin bgR := 0.13; bgG := 0.14; bgB := 0.18; end;
-        fgR := 0.90; fgG := 0.92; fgB := 0.96;
-      end
-      else
-      begin
-        if btnPress then
-        begin bgR := 0.82; bgG := 0.85; bgB := 0.89; end
-        else if btnHover then
-        begin bgR := 0.89; bgG := 0.92; bgB := 0.95; end
-        else
-        begin bgR := 0.94; bgG := 0.95; bgB := 0.97; end;
-        fgR := 0.20; fgG := 0.25; fgB := 0.35;
-      end;
-
-      if not canScrollRight then
-        btnAlpha := 0.3
-      else
-        btnAlpha := 1.0;
-
-      Canvas.DrawRoundedRect(bx, by, bw, bh, 4.0, bgR, bgG, bgB, btnAlpha);
-      Canvas.DrawRoundedRectOutline(bx, by, bw, bh, 4.0, 1.0, borderR, borderG, borderB, btnAlpha * 0.7);
-
-      arrowCX := bx + bw * 0.5 - 1.0;
-      arrowCY := by + bh * 0.5;
-      Canvas.DrawLine(arrowCX - 2.0, arrowCY - 4.5, arrowCX + 2.5, arrowCY, 1.6, fgR, fgG, fgB, btnAlpha);
-      Canvas.DrawLine(arrowCX + 2.5, arrowCY, arrowCX - 2.0, arrowCY + 4.5, 1.6, fgR, fgG, fgB, btnAlpha);
-    end;
+      DrawScrollButton(False, FScrollOffset < FMaxScrollOffset - 1.0, FHoveredScrollButton = 2, FPressedScrollButton = 2, bx, by, bw, bh);
   end;
 end;
 
@@ -994,6 +890,7 @@ var
   idx: Integer;
   inClose: Boolean;
   canClose: Boolean;
+  canCloseInt: Integer;
 begin
   inherited MouseUp(AX, AY, AButton);
 
@@ -1012,6 +909,12 @@ begin
       canClose := True;
       if Assigned(FOnTabClose) then
         FOnTabClose(Self, idx, canClose);
+      if Assigned(FOnTabCloseCb) then
+      begin
+        if canClose then canCloseInt := 1 else canCloseInt := 0;
+        FOnTabCloseCb(Pointer(Self), idx, @canCloseInt, FOnTabCloseUserData);
+        canClose := (canCloseInt <> 0);
+      end;
       if canClose then
         RemoveTab(idx, True);
     end;

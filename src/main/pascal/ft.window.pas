@@ -40,6 +40,11 @@ type
   TFtWindowResizeCallback = procedure(AWindow: Pointer; AWidth, AHeight: Integer; AUserData: Pointer); cdecl;
   TFtWindowCloseCallback = function(AWindow: Pointer; AUserData: Pointer): cint32; cdecl;
   TFtWindowControlsInsetCallback = procedure(AWindow: Pointer; ALeft, ARight, ATop, ABottom: cint32; AUserData: Pointer); cdecl;
+  TFtWindowDropEnterCallback = function(AWindow: Pointer; AX, AY: cint32; AMimeTypes: PChar; AActions: cint32; AUserData: Pointer): cint32; cdecl;
+  TFtWindowDropOverCallback = function(AWindow: Pointer; AX, AY: cint32; AState: cuint32; APreferredAction: cint32; AUserData: Pointer): cint32; cdecl;
+  TFtWindowDropLeaveCallback = procedure(AWindow: Pointer; AUserData: Pointer); cdecl;
+  TFtWindowDropDataCallback = function(AWindow: Pointer; AX, AY: cint32; AAction: cint32; AState: cuint32;
+                                       AMimeType, AData: PChar; ADataLen: cint32; AUserData: Pointer): cint32; cdecl;
   // Called when a popup holding a popup grab has to close: the user pressed outside it,
   // or pressed Escape. The grab is released before this runs, so a handler only has to
   // hide or free the window.
@@ -90,6 +95,11 @@ type
     FWindowUserData: Pointer;
     FOnCloseCallback: TFtWindowCloseCallback;
     FOnCloseUserData: Pointer;
+    FOnDropEnterCb: TFtWindowDropEnterCallback;
+    FOnDropOverCb: TFtWindowDropOverCallback;
+    FOnDropLeaveCb: TFtWindowDropLeaveCallback;
+    FOnDropDataCb: TFtWindowDropDataCallback;
+    FDropUserData: Pointer;
     FExtendedClientArea: Boolean;
     FWindowControlsInset: TFtWindowControlsInset;
     FOnControlsInsetChanged: TFtWindowControlsInsetChangedEvent;
@@ -159,6 +169,7 @@ type
     procedure DismissPopup(); virtual;
     procedure UngrabInput(); virtual;
     function GetNativeHandle(): Pointer; virtual;
+    function BeginDragUris(const AUris: string; AAllowedActions: Integer = $07): Integer; virtual;
 
     // Platform-independent widget, focus & dirty rect logic
     procedure Invalidate(); override;
@@ -222,6 +233,11 @@ type
     property PopupDismissUserData: Pointer read FPopupDismissUserData write FPopupDismissUserData;
     property OnCloseCallback: TFtWindowCloseCallback read FOnCloseCallback write FOnCloseCallback;
     property OnCloseUserData: Pointer read FOnCloseUserData write FOnCloseUserData;
+    property OnDropEnterCb: TFtWindowDropEnterCallback read FOnDropEnterCb write FOnDropEnterCb;
+    property OnDropOverCb: TFtWindowDropOverCallback read FOnDropOverCb write FOnDropOverCb;
+    property OnDropLeaveCb: TFtWindowDropLeaveCallback read FOnDropLeaveCb write FOnDropLeaveCb;
+    property OnDropDataCb: TFtWindowDropDataCallback read FOnDropDataCb write FOnDropDataCb;
+    property DropUserData: Pointer read FDropUserData write FDropUserData;
   end;
 
   TFtWindowClass = class of TFtWindow;
@@ -368,6 +384,11 @@ begin
   FWindowUserData := nil;
   FOnCloseCallback := nil;
   FOnCloseUserData := nil;
+  FOnDropEnterCb := nil;
+  FOnDropOverCb := nil;
+  FOnDropLeaveCb := nil;
+  FOnDropDataCb := nil;
+  FDropUserData := nil;
   FExtendedClientArea := False;
   FillChar(FWindowControlsInset, SizeOf(FWindowControlsInset), 0);
   FOnControlsInsetChanged := nil;
@@ -828,6 +849,11 @@ end;
 procedure TFtWindow.BeginWindowResize(const ARootX, ARootY: Integer; const ADirection: Integer);
 begin
   // Handled by platform backend
+end;
+
+function TFtWindow.BeginDragUris(const AUris: string; AAllowedActions: Integer): Integer;
+begin
+  Result := 0;
 end;
 
 procedure TFtWindow.OnWindowControlsInsetChanged();

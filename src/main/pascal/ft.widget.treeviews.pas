@@ -61,17 +61,18 @@ type
     FVisibleNodes: TFPList; // Flattened visible TFtTreeNode list
     FSelectedNode: TFtTreeNode;
     FHoveredNode: TFtTreeNode;
+    FDropHighlightNode: TFtTreeNode;
     FItemHeight: Double;
     FIndentWidth: Double;
     FDestroying: Boolean;
     FOnSelect: TFtNodeSelectEvent;
     FOnSelectCb: TFtNodeSelectCallback;
 
+    procedure SetDropHighlightNode(AValue: TFtTreeNode);
     procedure SetSelectedNode(AValue: TFtTreeNode);
     procedure SetItemHeight(AValue: Double);
     procedure SetIndentWidth(AValue: Double);
     procedure CollectVisibleNodes(ANode: TFtTreeNode);
-    function NodeAtPosition(AY: Integer; out InArrow: Boolean): TFtTreeNode;
   protected
     procedure DrawContent(Canvas: TFtCanvas); override;
     procedure GetRenderArea(out AX, AY, AW, AH, ARadius: Double); override;
@@ -80,6 +81,7 @@ type
     destructor Destroy(); override;
     function GetElementType(): string; override;
 
+    function NodeAtPosition(AY: Integer; out InArrow: Boolean): TFtTreeNode;
     procedure RebuildVisibleNodes();
     procedure ScrollIntoView(ANode: TFtTreeNode);
     function AddNode(const AText: string; AParentNode: TFtTreeNode = nil): TFtTreeNode;
@@ -92,6 +94,7 @@ type
 
     property Root: TFtTreeNode read FRoot;
     property SelectedNode: TFtTreeNode read FSelectedNode write SetSelectedNode;
+    property DropHighlightNode: TFtTreeNode read FDropHighlightNode write SetDropHighlightNode;
     property ItemHeight: Double read FItemHeight write SetItemHeight;
     property IndentWidth: Double read FIndentWidth write SetIndentWidth;
     property Destroying: Boolean read FDestroying;
@@ -229,6 +232,7 @@ begin
   FVisibleNodes := TFPList.Create();
   FSelectedNode := nil;
   FHoveredNode := nil;
+  FDropHighlightNode := nil;
   FPaddingX := 4.0;
   FPaddingY := 6.0;
   FItemHeight := 24.0;
@@ -310,7 +314,17 @@ begin
   FRoot.Clear();
   FSelectedNode := nil;
   FHoveredNode := nil;
+  FDropHighlightNode := nil;
   RebuildVisibleNodes();
+end;
+
+procedure TFtTreeView.SetDropHighlightNode(AValue: TFtTreeNode);
+begin
+  if FDropHighlightNode <> AValue then
+  begin
+    FDropHighlightNode := AValue;
+    Invalidate();
+  end;
 end;
 
 procedure TFtTreeView.SetSelectedNode(AValue: TFtTreeNode);
@@ -462,6 +476,12 @@ begin
       begin textR := 0.85; textG := 0.85; textB := 0.85; end
       else
       begin textR := 0.15; textG := 0.15; textB := 0.15; end;
+    end;
+
+    if node = FDropHighlightNode then
+    begin
+      Canvas.DrawRoundedRect(X + FPaddingX, nodeY + 1.0, Width - (FPaddingX * 2.0) - vBarW, FItemHeight - 2.0, 8.0, accent.R, accent.G, accent.B, 0.22);
+      Canvas.DrawRoundedRectOutline(X + FPaddingX, nodeY + 1.0, Width - (FPaddingX * 2.0) - vBarW, FItemHeight - 2.0, 8.0, 1.5, accent.R, accent.G, accent.B, 0.90);
     end;
 
     // Expander triangle arrow

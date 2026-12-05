@@ -50,9 +50,11 @@ uses
   Ft.Widget.DrawingAreas,
   Ft.Widget.Rulers,
   Ft.Widget.Scrubbers,
-  Ft.Camera;
+  Ft.Camera,
+  Ft.Xdnd;
 
 var
+  gLastPathBarSegPath: AnsiString;
   gLastIconSvg: AnsiString;
   gLastSystemFontDesc: AnsiString;
   gLastWidgetFontDesc: AnsiString;
@@ -268,6 +270,49 @@ begin
     TFtWindow(window).OnCloseCallback := callback;
     TFtWindow(window).OnCloseUserData := user_data;
   end;
+end;
+
+procedure ft_window_on_drop_enter(window: Pointer; callback: TFtWindowDropEnterCallback; user_data: Pointer); cdecl; export;
+begin
+  if FtIsValidWidget(window) and (TObject(window) is TFtWindow) then
+  begin
+    TFtWindow(window).OnDropEnterCb := callback;
+    TFtWindow(window).DropUserData := user_data;
+  end;
+end;
+
+procedure ft_window_on_drop_over(window: Pointer; callback: TFtWindowDropOverCallback; user_data: Pointer); cdecl; export;
+begin
+  if FtIsValidWidget(window) and (TObject(window) is TFtWindow) then
+  begin
+    TFtWindow(window).OnDropOverCb := callback;
+    TFtWindow(window).DropUserData := user_data;
+  end;
+end;
+
+procedure ft_window_on_drop_leave(window: Pointer; callback: TFtWindowDropLeaveCallback; user_data: Pointer); cdecl; export;
+begin
+  if FtIsValidWidget(window) and (TObject(window) is TFtWindow) then
+  begin
+    TFtWindow(window).OnDropLeaveCb := callback;
+    TFtWindow(window).DropUserData := user_data;
+  end;
+end;
+
+procedure ft_window_on_drop_data(window: Pointer; callback: TFtWindowDropDataCallback; user_data: Pointer); cdecl; export;
+begin
+  if FtIsValidWidget(window) and (TObject(window) is TFtWindow) then
+  begin
+    TFtWindow(window).OnDropDataCb := callback;
+    TFtWindow(window).DropUserData := user_data;
+  end;
+end;
+
+function ft_window_begin_drag_uris(window: Pointer; uris: PAnsiChar; allowed_actions: cint32): cint32; cdecl; export;
+begin
+  Result := 0;
+  if FtIsValidWidget(window) and (TObject(window) is TFtWindow) and Assigned(uris) then
+    Result := cint32(TFtWindow(window).BeginDragUris(StrPas(uris), allowed_actions));
 end;
 
 procedure ft_widget_invalidate(widget: Pointer); cdecl; export;
@@ -1821,6 +1866,31 @@ begin
     Result := TFtPathBar(pathbar).CornerRadius
   else
     Result := 0.0;
+end;
+
+function ft_path_bar_segment_at(pathbar: Pointer; x, y: cint32): cint32; cdecl; export;
+begin
+  if Assigned(pathbar) and (TObject(pathbar) is TFtPathBar) then
+    Result := cint32(TFtPathBar(pathbar).HitTestSegment(x, y))
+  else
+    Result := -1;
+end;
+
+function ft_path_bar_get_segment_path(pathbar: Pointer; index: cint32): PAnsiChar; cdecl; export;
+begin
+  Result := nil;
+  if Assigned(pathbar) and (TObject(pathbar) is TFtPathBar) then
+  begin
+    gLastPathBarSegPath := TFtPathBar(pathbar).GetSegmentPath(index);
+    if gLastPathBarSegPath <> '' then
+      Result := PAnsiChar(gLastPathBarSegPath);
+  end;
+end;
+
+procedure ft_path_bar_set_drop_highlight(pathbar: Pointer; index: cint32); cdecl; export;
+begin
+  if Assigned(pathbar) and (TObject(pathbar) is TFtPathBar) then
+    TFtPathBar(pathbar).DropHighlightSegment := index;
 end;
 
 { UrlEntry Widgets (Google Chrome-Style Omnibox / URL Bar) }
@@ -5186,6 +5256,28 @@ begin
   nb.EnsureTabVisible(index);
 end;
 
+procedure ft_notebook_on_tab_close(notebook: Pointer; callback: TFtTabCloseCallback; user_data: Pointer); cdecl; export;
+begin
+  if not Assigned(notebook) or not (TObject(notebook) is TFtNotebook) then Exit;
+  TFtNotebook(notebook).OnTabCloseCb := callback;
+  TFtNotebook(notebook).OnTabCloseUserData := user_data;
+end;
+
+function ft_notebook_tab_at(notebook: Pointer; x, y: cint32): cint32; cdecl; export;
+var
+  inClose: Boolean;
+begin
+  Result := -1;
+  if not Assigned(notebook) or not (TObject(notebook) is TFtNotebook) then Exit;
+  Result := cint32(TFtNotebook(notebook).TabIndexAt(x, y, inClose));
+end;
+
+procedure ft_notebook_set_drop_highlight(notebook: Pointer; index: cint32); cdecl; export;
+begin
+  if not Assigned(notebook) or not (TObject(notebook) is TFtNotebook) then Exit;
+  TFtNotebook(notebook).DropHighlightIndex := index;
+end;
+
 procedure ft_tab_page_set_title(page: Pointer; title: PAnsiChar); cdecl; export;
 var
   p: TFtTabPage;
@@ -5531,6 +5623,22 @@ begin
   tv := TFtTreeView(treeview);
   tv.OnSelectCb := callback;
   tv.UserData := user_data;
+end;
+
+function ft_tree_view_node_at(treeview: Pointer; x, y: cint32): Pointer; cdecl; export;
+var
+  inArrow: Boolean;
+begin
+  Result := nil;
+  if not Assigned(treeview) or not (TObject(treeview) is TFtTreeView) then Exit;
+  Result := Pointer(TFtTreeView(treeview).NodeAtPosition(y, inArrow));
+end;
+
+procedure ft_tree_view_set_drop_highlight(treeview: Pointer; node: Pointer); cdecl; export;
+begin
+  if not Assigned(treeview) or not (TObject(treeview) is TFtTreeView) then Exit;
+  if Assigned(node) and not (TObject(node) is TFtTreeNode) then Exit;
+  TFtTreeView(treeview).DropHighlightNode := TFtTreeNode(node);
 end;
 
 function ft_tree_node_add_child(node: Pointer; text: PAnsiChar): Pointer; cdecl; export;
@@ -6398,6 +6506,26 @@ begin
   tbl.SetOnColumnClickCb(callback, user_data);
 end;
 
+function ft_table_row_at(table: Pointer; x, y: cint32): cint32; cdecl; export;
+begin
+  Result := -1;
+  if not Assigned(table) or not (TObject(table) is TFtTable) then Exit;
+  Result := cint32(TFtTable(table).ItemAtPosition(x, y));
+end;
+
+procedure ft_table_set_drop_highlight(table: Pointer; row_index: cint32); cdecl; export;
+begin
+  if not Assigned(table) or not (TObject(table) is TFtTable) then Exit;
+  TFtTable(table).DropHighlightRow := row_index;
+end;
+
+procedure ft_table_on_start_drag(table: Pointer; callback: TFtTableStartDragCallback; user_data: Pointer); cdecl; export;
+begin
+  if not Assigned(table) or not (TObject(table) is TFtTable) then Exit;
+  TFtTable(table).OnStartDragCb := callback;
+  TFtTable(table).OnStartDragUserData := user_data;
+end;
+
 { ──────────────────────── Icon Views ────────────────────────────────── }
 
 function ft_icon_view_create(parent: Pointer; x, y, w, h: cint32): Pointer; cdecl; export;
@@ -6908,6 +7036,26 @@ begin
   iv := TFtIconView(icon_view);
   iv.OnContextMenuCb := callback;
   iv.OnContextMenuUserData := user_data;
+end;
+
+function ft_icon_view_item_at(icon_view: Pointer; x, y: cint32): cint32; cdecl; export;
+begin
+  Result := -1;
+  if not Assigned(icon_view) or not (TObject(icon_view) is TFtIconView) then Exit;
+  Result := cint32(TFtIconView(icon_view).ItemAtPosition(x, y));
+end;
+
+procedure ft_icon_view_set_drop_highlight(icon_view: Pointer; index: cint32); cdecl; export;
+begin
+  if not Assigned(icon_view) or not (TObject(icon_view) is TFtIconView) then Exit;
+  TFtIconView(icon_view).DropHighlightIndex := index;
+end;
+
+procedure ft_icon_view_on_start_drag(icon_view: Pointer; callback: TFtIconStartDragCallback; user_data: Pointer); cdecl; export;
+begin
+  if not Assigned(icon_view) or not (TObject(icon_view) is TFtIconView) then Exit;
+  TFtIconView(icon_view).OnStartDragCb := callback;
+  TFtIconView(icon_view).OnStartDragUserData := user_data;
 end;
 
 { ──────────────────────── File Dialogs ────────────────────────────────── }
@@ -8145,6 +8293,9 @@ exports
   ft_notebook_set_scroll_offset,
   ft_notebook_get_scroll_offset,
   ft_notebook_ensure_tab_visible,
+  ft_notebook_on_tab_close,
+  ft_notebook_tab_at,
+  ft_notebook_set_drop_highlight,
   ft_tab_page_set_title,
   ft_tab_page_get_title,
   ft_tab_page_set_closeable,
@@ -8181,6 +8332,8 @@ exports
   ft_tree_view_set_indent_width,
   ft_tree_view_get_indent_width,
   ft_tree_view_on_select,
+  ft_tree_view_node_at,
+  ft_tree_view_set_drop_highlight,
   ft_tree_node_add_child,
   ft_tree_node_delete_child,
   ft_tree_node_get_child_count,
@@ -8256,6 +8409,9 @@ exports
   ft_table_auto_fit_columns,
   ft_table_on_column_resize,
   ft_table_on_column_click,
+  ft_table_row_at,
+  ft_table_set_drop_highlight,
+  ft_table_on_start_drag,
   ft_table_set_column_sort_order,
   ft_table_get_column_sort_order,
 
@@ -8307,6 +8463,9 @@ exports
   ft_icon_view_on_select,
   ft_icon_view_on_activate,
   ft_icon_view_on_context_menu,
+  ft_icon_view_item_at,
+  ft_icon_view_set_drop_highlight,
+  ft_icon_view_on_start_drag,
 
   // PathBar
   ft_path_bar_create,
@@ -8323,6 +8482,9 @@ exports
   ft_path_bar_get_root_display_name,
   ft_path_bar_set_corner_radius,
   ft_path_bar_get_corner_radius,
+  ft_path_bar_segment_at,
+  ft_path_bar_get_segment_path,
+  ft_path_bar_set_drop_highlight,
 
   // UrlEntry
   ft_url_entry_create,
@@ -8409,6 +8571,11 @@ exports
   ft_get_keyboard_modifiers,
   ft_window_on_resize,
   ft_window_on_close,
+  ft_window_on_drop_enter,
+  ft_window_on_drop_over,
+  ft_window_on_drop_leave,
+  ft_window_on_drop_data,
+  ft_window_begin_drag_uris,
 
   // Floria GPU Core & Batch
   ft_gpu_is_available,

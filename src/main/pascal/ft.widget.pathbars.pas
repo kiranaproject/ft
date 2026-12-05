@@ -50,6 +50,7 @@ type
     FSegments: array of TFtPathSegment;
     FHoverSegment: Integer;
     FPressedSegment: Integer;
+    FDropHighlightSegment: Integer;
     FHoverToggle: Boolean;
     FPressedToggle: Boolean;
     FShowEditButton: Boolean;
@@ -68,8 +69,8 @@ type
     procedure ComputeLayout();
     procedure UpdateEntryBounds();
     function GetToggleRect(out AX, AY, AW, AH: Double): Boolean;
-    function HitTestSegment(AX, AY: Integer): Integer;
     function IsOverEmptyArea(AX, AY: Integer): Boolean;
+    procedure SetDropHighlightSegment(AValue: Integer);
     procedure DrawBreadcrumbs(Canvas: TFtCanvas);
     procedure DrawToggleButton(Canvas: TFtCanvas);
   protected
@@ -88,11 +89,15 @@ type
     procedure MouseLeave(); override;
     procedure KeyDown(AKeySym: Cardinal; AState: Cardinal; const AChar: string); override;
 
+    function HitTestSegment(AX, AY: Integer): Integer;
+    function GetSegmentCount(): Integer;
+    function GetSegmentPath(AIndex: Integer): string;
     procedure NavigateTo(const APath: string);
     procedure CommitEdit();
     procedure CancelEdit();
 
     property Path: string read FPath write SetPath;
+    property DropHighlightSegment: Integer read FDropHighlightSegment write SetDropHighlightSegment;
     property Mode: TFtPathBarMode read FMode write SetMode;
     property ShowEditButton: Boolean read FShowEditButton write SetShowEditButton;
     property RootDisplayName: string read FRootDisplayName write SetRootDisplayName;
@@ -312,6 +317,7 @@ begin
   FMode := ftpbmBreadcrumbs;
   FHoverSegment := -1;
   FPressedSegment := -1;
+  FDropHighlightSegment := -1;
   FHoverToggle := False;
   FPressedToggle := False;
   FShowEditButton := True;
@@ -340,6 +346,28 @@ end;
 function TFtPathBar.IsFocusedForDrawing(): Boolean;
 begin
   Result := FFocused or (FMode = ftpbmEdit) or (Assigned(FEntry) and FEntry.Focused);
+end;
+
+procedure TFtPathBar.SetDropHighlightSegment(AValue: Integer);
+begin
+  if FDropHighlightSegment <> AValue then
+  begin
+    FDropHighlightSegment := AValue;
+    Invalidate();
+  end;
+end;
+
+function TFtPathBar.GetSegmentCount(): Integer;
+begin
+  Result := Length(FSegments);
+end;
+
+function TFtPathBar.GetSegmentPath(AIndex: Integer): string;
+begin
+  if (AIndex >= 0) and (AIndex < Length(FSegments)) and not FSegments[AIndex].IsEllipsis then
+    Result := FSegments[AIndex].FullPath
+  else
+    Result := '';
 end;
 
 procedure TFtPathBar.SetPath(const AValue: string);
@@ -945,6 +973,12 @@ begin
         Canvas.DrawRoundedRect(FSegments[i].X, FSegments[i].Y, FSegments[i].Width, FSegments[i].Height, pillRad, 1.0, 1.0, 1.0, 0.12)
       else
         Canvas.DrawRoundedRect(FSegments[i].X, FSegments[i].Y, FSegments[i].Width, FSegments[i].Height, pillRad, 0.0, 0.0, 0.0, 0.08);
+    end;
+
+    if i = FDropHighlightSegment then
+    begin
+      Canvas.DrawRoundedRect(FSegments[i].X, FSegments[i].Y, FSegments[i].Width, FSegments[i].Height, pillRad, accentCol.R, accentCol.G, accentCol.B, 0.20);
+      Canvas.DrawRoundedRectOutline(FSegments[i].X, FSegments[i].Y, FSegments[i].Width, FSegments[i].Height, pillRad, 1.5, accentCol.R, accentCol.G, accentCol.B, 0.90);
     end;
 
     // Segment text

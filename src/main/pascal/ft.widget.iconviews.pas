@@ -53,6 +53,8 @@ type
   TFtIconActivateCallback = procedure(Sender: Pointer; ItemIndex: Integer; UserData: Pointer); cdecl;
   TFtIconContextMenuEvent = procedure(Sender: TObject; ItemIndex: Integer; ScreenX, ScreenY: Integer) of object;
   TFtIconContextMenuCallback = procedure(Sender: Pointer; ItemIndex: Integer; ScreenX, ScreenY: Integer; UserData: Pointer); cdecl;
+  TFtIconStartDragEvent = procedure(Sender: TObject; ItemIndex, AX, AY: Integer) of object;
+  TFtIconStartDragCallback = procedure(Sender: Pointer; ItemIndex, AX, AY: Integer; UserData: Pointer); cdecl;
 
   TFtIconView = class(TFtContainer)
   private
@@ -93,7 +95,12 @@ type
     FOnContextMenuCb: TFtIconContextMenuCallback;
     FOnContextMenuUserData: Pointer;
     FOnActivateUserData: Pointer;
+    FOnStartDrag: TFtIconStartDragEvent;
+    FOnStartDragCb: TFtIconStartDragCallback;
+    FOnStartDragUserData: Pointer;
+    FDropHighlightIndex: Integer;
 
+    procedure SetDropHighlightIndex(AValue: Integer);
     procedure SetSelectedIndex(AValue: Integer);
     procedure SetMultiSelect(AValue: Boolean);
     procedure SetZoomLevel(AValue: TFtIconZoomLevel);
@@ -166,6 +173,10 @@ type
     property OnContextMenu: TFtIconContextMenuEvent read FOnContextMenu write FOnContextMenu;
     property OnContextMenuCb: TFtIconContextMenuCallback read FOnContextMenuCb write FOnContextMenuCb;
     property OnContextMenuUserData: Pointer read FOnContextMenuUserData write FOnContextMenuUserData;
+    property OnStartDrag: TFtIconStartDragEvent read FOnStartDrag write FOnStartDrag;
+    property OnStartDragCb: TFtIconStartDragCallback read FOnStartDragCb write FOnStartDragCb;
+    property OnStartDragUserData: Pointer read FOnStartDragUserData write FOnStartDragUserData;
+    property DropHighlightIndex: Integer read FDropHighlightIndex write SetDropHighlightIndex;
   end;
 
 implementation
@@ -237,6 +248,19 @@ begin
   FScrollBarMode := ftsbmVerticalOnly;
   FAutoContentSize := False;
   FCornerRadius := -1.0;
+  FOnStartDrag := nil;
+  FOnStartDragCb := nil;
+  FOnStartDragUserData := nil;
+  FDropHighlightIndex := -1;
+end;
+
+procedure TFtIconView.SetDropHighlightIndex(AValue: Integer);
+begin
+  if FDropHighlightIndex <> AValue then
+  begin
+    FDropHighlightIndex := AValue;
+    Invalidate();
+  end;
 end;
 
 procedure TFtIconView.ClearIconCache();
@@ -975,16 +999,29 @@ var
 begin
   inherited MouseMove(AX, AY);
 
-  if not FIsDraggingMarquee and (FPressedIndex >= 0) and FMultiSelect and
+  if not FIsDraggingMarquee and (FPressedIndex >= 0) and
      ((Abs(AX - FPressStartX) > 6) or (Abs(AY - FPressStartY) > 6)) then
   begin
-    FIsDraggingMarquee := True;
-    FMarqueeStartX := FPressStartX;
-    FMarqueeStartY := FPressStartY;
-    SetLength(FPreMarqueeSelection, FItems.Count);
-    for i := 0 to FItems.Count - 1 do
-      FPreMarqueeSelection[i] := TFtIconViewItem(FItems[i]).Selected;
-    FPressedIndex := -1;
+    if Assigned(FOnStartDrag) or Assigned(FOnStartDragCb) then
+    begin
+      i := FPressedIndex;
+      FPressedIndex := -1;
+      if Assigned(FOnStartDrag) then
+        FOnStartDrag(Self, i, AX, AY);
+      if Assigned(FOnStartDragCb) then
+        FOnStartDragCb(Pointer(Self), i, AX, AY, FOnStartDragUserData);
+      Exit;
+    end
+    else if FMultiSelect then
+    begin
+      FIsDraggingMarquee := True;
+      FMarqueeStartX := FPressStartX;
+      FMarqueeStartY := FPressStartY;
+      SetLength(FPreMarqueeSelection, FItems.Count);
+      for i := 0 to FItems.Count - 1 do
+        FPreMarqueeSelection[i] := TFtIconViewItem(FItems[i]).Selected;
+      FPressedIndex := -1;
+    end;
   end;
 
   if FIsDraggingMarquee then
@@ -1413,6 +1450,12 @@ begin
       begin textR := 0.85; textG := 0.86; textB := 0.90; end
       else
       begin textR := 0.18; textG := 0.20; textB := 0.24; end;
+    end;
+
+    if i = FDropHighlightIndex then
+    begin
+      Canvas.DrawRoundedRect(cellX, cellY, cellW, cellH, 6.0, accent.R, accent.G, accent.B, 0.20);
+      Canvas.DrawRoundedRectOutline(cellX, cellY, cellW, cellH, 6.0, 1.5, accent.R, accent.G, accent.B, 0.90);
     end;
 
     // Draw Icon (centered horizontally)

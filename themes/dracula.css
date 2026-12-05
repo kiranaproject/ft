@@ -87,6 +87,10 @@ menu:hover {
     color: #282a36;
 }
 
+menu:disabled {
+    color: #6272a4;
+}
+
 panel, card {
     background-color: #21222c;
     border-color: #6272a4;

@@ -32,6 +32,7 @@ type
     FOnClickEvent: TNotifyEvent;
     FTag: Int64;
     procedure SetText(const AValue: string);
+    procedure SetEnabled(AValue: Boolean);
     procedure SetChecked(AValue: Boolean);
   public
     X, Y, Width, Height: Integer;
@@ -44,7 +45,7 @@ type
 
     property Text: string read FText write SetText;
     property Shortcut: string read FShortcut write FShortcut;
-    property Enabled: Boolean read FEnabled write FEnabled;
+    property Enabled: Boolean read FEnabled write SetEnabled;
     property Checked: Boolean read FChecked write SetChecked;
     property Checkable: Boolean read FCheckable write FCheckable;
     property IsSeparator: Boolean read FIsSeparator write FIsSeparator;
@@ -196,6 +197,16 @@ begin
     FIsSeparator := True;
 end;
 
+procedure TFtMenuItem.SetEnabled(AValue: Boolean);
+begin
+  if FEnabled <> AValue then
+  begin
+    FEnabled := AValue;
+    if Assigned(FParentMenu) then
+      FParentMenu.Invalidate();
+  end;
+end;
+
 procedure TFtMenuItem.SetChecked(AValue: Boolean);
 begin
   if FChecked <> AValue then
@@ -273,6 +284,11 @@ destructor TFtPopupMenu.Destroy();
 var
   I: Integer;
 begin
+  if Assigned(FParentMenuItem) and (FParentMenuItem.FSubMenu = Self) then
+  begin
+    FParentMenuItem.FSubMenu := nil;
+    FParentMenuItem := nil;
+  end;
   if FIsOpen then DismissAll();
   Clear();
   for I := 0 to FItems.Count - 1 do

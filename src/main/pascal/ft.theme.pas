@@ -326,6 +326,9 @@ const
     '    background-color: #3b82f6;' + LineEnding +
     '    color: #ffffff;' + LineEnding +
     '}' + LineEnding +
+    'menu:disabled {' + LineEnding +
+    '    color: #94a3b8;' + LineEnding +
+    '}' + LineEnding +
     'menu.dark {' + LineEnding +
     '    background-color: #27272a;' + LineEnding +
     '    border-color: #3f3f46;' + LineEnding +
@@ -334,6 +337,9 @@ const
     'menu.dark:hover {' + LineEnding +
     '    background-color: #3b82f6;' + LineEnding +
     '    color: #ffffff;' + LineEnding +
+    '}' + LineEnding +
+    'menu.dark:disabled {' + LineEnding +
+    '    color: #71717a;' + LineEnding +
     '}' + LineEnding +
     'panel, card {' + LineEnding +
     '    background-color: #ffffff;' + LineEnding +
@@ -1093,10 +1099,15 @@ function TFtTheme.GetMenuDisabledTextColor(): TFtRgbColor;
 var
   st: TFtWidgetStyle;
   cls: string;
+  normalTxt: TFtRgbColor;
 begin
   if FDarkMode then cls := 'dark' else cls := '';
   st := FtGetStyleSheet().ResolveStyle('menu', '', cls, ':disabled', '');
-  if st.HasTextColor then
+  normalTxt := GetMenuTextColor();
+  if st.HasTextColor and
+     ((Abs(st.TextColor.R - normalTxt.R) > 0.002) or
+      (Abs(st.TextColor.G - normalTxt.G) > 0.002) or
+      (Abs(st.TextColor.B - normalTxt.B) > 0.002)) then
     Result := MakeRgb(st.TextColor.R, st.TextColor.G, st.TextColor.B)
   else if FDarkMode then
     Result := MakeRgb(0.44, 0.44, 0.48) // zinc-500 #71717a

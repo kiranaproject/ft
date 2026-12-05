@@ -85,6 +85,10 @@ menu:hover {
     color: #ffffff;
 }
 
+menu:disabled {
+    color: #888888;
+}
+
 panel, card {
     background-color: #ffffff;
     border-color: #858585;
@@ -162,6 +166,10 @@ menu.dark {
 menu.dark:hover {
     background-color: #4a6e9b;
     color: #ffffff;
+}
+
+menu.dark:disabled {
+    color: #7a7a7a;
 }
 
 panel.dark, card.dark {

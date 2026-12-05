@@ -47,6 +47,8 @@ type
   TFtTableColumnResizeCallback = procedure(Sender: Pointer; ColumnIndex: Integer; NewWidth: Double; UserData: Pointer); cdecl;
   TFtTableActivateEvent = procedure(Sender: TObject; RowIndex: Integer) of object;
   TFtTableActivateCallback = procedure(Sender: Pointer; RowIndex: Integer; UserData: Pointer); cdecl;
+  TFtTableStartDragEvent = procedure(Sender: TObject; RowIndex, AX, AY: Integer) of object;
+  TFtTableStartDragCallback = procedure(Sender: Pointer; RowIndex, AX, AY: Integer; UserData: Pointer); cdecl;
 
   TFtTableDrawHeaderEvent = function(Sender: TObject; Canvas: TFtCanvas; ColumnIndex: Integer;
     AX, AY, AW, AH: Double; ASortOrder: TFtSortOrder): Boolean of object;
@@ -109,7 +111,12 @@ type
     FOnDrawCell: TFtTableDrawCellEvent;
     FOnDrawCellCb: TFtTableDrawCellCallback;
     FOnDrawCellUserData: Pointer;
+    FOnStartDrag: TFtTableStartDragEvent;
+    FOnStartDragCb: TFtTableStartDragCallback;
+    FOnStartDragUserData: Pointer;
+    FDropHighlightRow: Integer;
 
+    procedure SetDropHighlightRow(AValue: Integer);
     procedure SetSelectedRow(AValue: Integer);
     procedure SetMultiSelect(AValue: Boolean);
     procedure SetHeaderHeight(AValue: Double);
@@ -194,6 +201,10 @@ type
     property OnDrawHeaderCb: TFtTableDrawHeaderCallback read FOnDrawHeaderCb write FOnDrawHeaderCb;
     property OnDrawCell: TFtTableDrawCellEvent read FOnDrawCell write FOnDrawCell;
     property OnDrawCellCb: TFtTableDrawCellCallback read FOnDrawCellCb write FOnDrawCellCb;
+    property OnStartDrag: TFtTableStartDragEvent read FOnStartDrag write FOnStartDrag;
+    property OnStartDragCb: TFtTableStartDragCallback read FOnStartDragCb write FOnStartDragCb;
+    property OnStartDragUserData: Pointer read FOnStartDragUserData write FOnStartDragUserData;
+    property DropHighlightRow: Integer read FDropHighlightRow write SetDropHighlightRow;
   end;
 
 implementation
@@ -299,6 +310,19 @@ begin
   FOnActivate := nil;
   FOnActivateCb := nil;
   FOnActivateUserData := nil;
+  FOnStartDrag := nil;
+  FOnStartDragCb := nil;
+  FOnStartDragUserData := nil;
+  FDropHighlightRow := -1;
+end;
+
+procedure TFtTable.SetDropHighlightRow(AValue: Integer);
+begin
+  if FDropHighlightRow <> AValue then
+  begin
+    FDropHighlightRow := AValue;
+    Invalidate();
+  end;
 end;
 
 destructor TFtTable.Destroy();
@@ -1370,6 +1394,12 @@ begin
         begin textR := 0.18; textG := 0.20; textB := 0.24; end;
       end;
 
+      if r = FDropHighlightRow then
+      begin
+        Canvas.DrawRoundedRect(X + 2.0, rowY + 1.0, Width - 4.0 - vBarW, FRowHeight - 2.0, 4.0, accent.R, accent.G, accent.B, 0.20);
+        Canvas.DrawRoundedRectOutline(X + 2.0, rowY + 1.0, Width - 4.0 - vBarW, FRowHeight - 2.0, 4.0, 1.5, accent.R, accent.G, accent.B, 0.90);
+      end;
+
       // Draw Cells
       colX := X + 1.0 - FScrollX;
       for c := 0 to FColumns.Count - 1 do
@@ -1743,16 +1773,29 @@ begin
     Exit;
   end;
 
-  if not FIsDraggingMarquee and (FPressedRow >= 0) and FMultiSelect and
+  if not FIsDraggingMarquee and (FPressedRow >= 0) and
      ((Abs(AX - FPressStartX) > 6) or (Abs(AY - FPressStartY) > 6)) then
   begin
-    FIsDraggingMarquee := True;
-    FMarqueeStartX := FPressStartX;
-    FMarqueeStartY := FPressStartY;
-    SetLength(FPreMarqueeSelection, FRows.Count);
-    for i := 0 to FRows.Count - 1 do
-      FPreMarqueeSelection[i] := TFtTableRow(FRows[i]).Selected;
-    FPressedRow := -1;
+    if Assigned(FOnStartDrag) or Assigned(FOnStartDragCb) then
+    begin
+      i := FPressedRow;
+      FPressedRow := -1;
+      if Assigned(FOnStartDrag) then
+        FOnStartDrag(Self, i, AX, AY);
+      if Assigned(FOnStartDragCb) then
+        FOnStartDragCb(Pointer(Self), i, AX, AY, FOnStartDragUserData);
+      Exit;
+    end
+    else if FMultiSelect then
+    begin
+      FIsDraggingMarquee := True;
+      FMarqueeStartX := FPressStartX;
+      FMarqueeStartY := FPressStartY;
+      SetLength(FPreMarqueeSelection, FRows.Count);
+      for i := 0 to FRows.Count - 1 do
+        FPreMarqueeSelection[i] := TFtTableRow(FRows[i]).Selected;
+      FPressedRow := -1;
+    end;
   end;
 
   if FIsDraggingMarquee then

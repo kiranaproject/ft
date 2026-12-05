@@ -26,9 +26,19 @@ type
     FText: string;
     FSelectable: Boolean;
     FAlignment: TFtTextAlignment;
+    FExplicitAlignment: Boolean;
     FWordWrap: Boolean;
     FCustomColor: Boolean;
     FTextColor: TFtRgbColor;
+
+    FCachedLinesValid: Boolean;
+    FCachedLines: TFtTextLineArray;
+    FCacheText: string;
+    FCacheFont: TFtFont;
+    FCacheAvailW: Double;
+    FCacheWordWrap: Boolean;
+    FCacheY: Integer;
+    FCacheHeight: Integer;
 
     FSelAnchor: Integer;   { 0-based character index where mouse was pressed }
     FSelCursor: Integer;   { 0-based character index where cursor currently is }
@@ -46,12 +56,13 @@ type
     FOnChange: TFtTextChangeNotify;
     FUserData: Pointer;
 
+    function GetResolvedFont(): TFtFont;
+    function GetEffectiveLineX(const ALine: TFtTextLine; const ALayout: TFloriaTextLayout): Double;
     procedure SetText(const AValue: string);
     procedure SetSelectable(AValue: Boolean);
     procedure SetAlignment(AValue: TFtTextAlignment);
     procedure SetWordWrap(AValue: Boolean);
     function GetSelectedText(): string;
-    procedure SelectWordAt(ACharIdx: Integer);
     procedure CreateDefaultMenu();
     procedure UpdateDefaultMenu();
   protected
@@ -80,6 +91,7 @@ type
     function GetCursor(): Integer; override;
 
     procedure SelectAll();
+    procedure SelectWordAt(ACharIdx: Integer);
     procedure ClearSelection();
     procedure CopyToClipboard();
     procedure SetColor(R, G, B: Double);
@@ -245,9 +257,19 @@ begin
   FText := AText;
   FSelectable := True; { Selectable by default }
   FAlignment := fttaLeft;
+  FExplicitAlignment := False;
   FWordWrap := False;
   FCustomColor := False;
   FTextColor := MakeRgbColor(0.0, 0.0, 0.0);
+
+  FCachedLinesValid := False;
+  SetLength(FCachedLines, 0);
+  FCacheText := '';
+  FCacheFont := nil;
+  FCacheAvailW := 0.0;
+  FCacheWordWrap := False;
+  FCacheY := 0;
+  FCacheHeight := 0;
 
   FSelAnchor := 0;
   FSelCursor := 0;
@@ -285,11 +307,38 @@ begin
   inherited Destroy();
 end;
 
+function TFtLabel.GetResolvedFont(): TFtFont;
+begin
+  Result := GetFont();
+  if not Assigned(Result) then
+    Result := FtGetSystemFont();
+end;
+
+function TFtLabel.GetEffectiveLineX(const ALine: TFtTextLine; const ALayout: TFloriaTextLayout): Double;
+begin
+  if FExplicitAlignment or (FAlignment <> fttaLeft) then
+  begin
+    case FAlignment of
+      fttaCenter: Result := X + (Width - ALine.LineWidth) / 2.0;
+      fttaRight:  Result := X + Width - ALine.LineWidth - 2.0;
+      else        Result := X + 2.0;
+    end;
+  end
+  else
+  begin
+    if ALayout.DetectedDir = fbdRTL then
+      Result := X + Width - ALine.LineWidth - 2.0
+    else
+      Result := X + 2.0;
+  end;
+end;
+
 procedure TFtLabel.SetText(const AValue: string);
 begin
   if FText <> AValue then
   begin
     FText := AValue;
+    FCachedLinesValid := False;
     ClearSelection();
     if FWordWrap and Assigned(Parent) and (Parent.Width > 0) and (Parent.Height > 0) then
       Parent.UpdateLayout();
@@ -320,8 +369,7 @@ var
 begin
   if FPreferredHeight > 0 then
     Exit(FPreferredHeight);
-  fnt := GetFont();
-  if not Assigned(fnt) then fnt := FtGetSystemFont();
+  fnt := GetResolvedFont();
   if Assigned(fnt) then
   begin
     lineHeight := fnt.Size * 1.35;
@@ -355,6 +403,7 @@ end;
 
 procedure TFtLabel.SetAlignment(AValue: TFtTextAlignment);
 begin
+  FExplicitAlignment := True;
   if FAlignment <> AValue then
   begin
     FAlignment := AValue;
@@ -367,6 +416,7 @@ begin
   if FWordWrap <> AValue then
   begin
     FWordWrap := AValue;
+    FCachedLinesValid := False;
     Invalidate();
   end;
 end;
@@ -454,8 +504,27 @@ var
   curText: string;
   testW: Double;
   lineCount: Integer;
-  lineHeight: Double;
-  i: Integer;
+
+  procedure UpdateLineY(var ALines: TFtTextLineArray);
+  var
+    k: Integer;
+    lh: Double;
+  begin
+    if Length(ALines) = 0 then Exit;
+    if (not FWordWrap) and (Pos(#10, FText) = 0) and (Pos(#13, FText) = 0) and (Length(ALines) = 1) then
+    begin
+      ALines[0].Y := Y + (Height / 2.0) + (AFont.Ascent - AFont.Descent) / 2.0;
+      Exit;
+    end;
+    lh := AFont.Height;
+    if lh < (AFont.Ascent + AFont.Descent) then
+      lh := AFont.Ascent + AFont.Descent + 2.0;
+    if (Length(ALines) = 1) and (Height <= lh + 8.0) then
+      ALines[0].Y := Y + (Height / 2.0) + (AFont.Ascent - AFont.Descent) / 2.0
+    else
+      for k := 0 to High(ALines) do
+        ALines[k].Y := Y + 2.0 + AFont.Ascent + k * lh;
+  end;
 
   procedure PushLine();
   var
@@ -505,9 +574,24 @@ begin
   Result := nil;
   if FText = '' then Exit;
   if not Assigned(AFont) then
+    AFont := GetResolvedFont();
+
+  availW := AAvailWidth;
+  if availW < 1.0 then availW := 1.0;
+
+  if FCachedLinesValid and
+     (FCacheFont = AFont) and
+     (FCacheWordWrap = FWordWrap) and
+     (Abs(FCacheAvailW - availW) < 0.01) and
+     (FCacheText = FText) then
   begin
-    AFont := GetFont();
-    if not Assigned(AFont) then AFont := FtGetSystemFont();
+    if (FCacheY <> Y) or (FCacheHeight <> Height) then
+    begin
+      UpdateLineY(FCachedLines);
+      FCacheY := Y;
+      FCacheHeight := Height;
+    end;
+    Exit(FCachedLines);
   end;
 
   if not FWordWrap and (Pos(#10, FText) = 0) and (Pos(#13, FText) = 0) then
@@ -517,12 +601,17 @@ begin
     Result[0].CharLen := CharCount();
     Result[0].Text := FText;
     Result[0].LineWidth := AFont.GetTextWidth(FText);
-    Result[0].Y := Y + (Height / 2.0) + (AFont.Ascent - AFont.Descent) / 2.0;
+    UpdateLineY(Result);
+    FCachedLines := Result;
+    FCacheText := FText;
+    FCacheFont := AFont;
+    FCacheAvailW := availW;
+    FCacheWordWrap := FWordWrap;
+    FCacheY := Y;
+    FCacheHeight := Height;
+    FCachedLinesValid := True;
     Exit;
   end;
-
-  availW := AAvailWidth;
-  if availW < 1.0 then availW := 1.0;
 
   tokens := TokenizeText(FText);
   if Length(tokens) = 0 then Exit;
@@ -602,33 +691,30 @@ begin
     PushLine();
 
   SetLength(Result, lineCount);
-  if lineCount > 0 then
-  begin
-    lineHeight := AFont.Height;
-    if lineHeight < (AFont.Ascent + AFont.Descent) then
-      lineHeight := AFont.Ascent + AFont.Descent + 2.0;
+  UpdateLineY(Result);
 
-    if (lineCount = 1) and (Height <= lineHeight + 8.0) then
-      Result[0].Y := Y + (Height / 2.0) + (AFont.Ascent - AFont.Descent) / 2.0
-    else
-      for i := 0 to lineCount - 1 do
-        Result[i].Y := Y + 2.0 + AFont.Ascent + i * lineHeight;
-  end;
+  FCachedLines := Result;
+  FCacheText := FText;
+  FCacheFont := AFont;
+  FCacheAvailW := availW;
+  FCacheWordWrap := FWordWrap;
+  FCacheY := Y;
+  FCacheHeight := Height;
+  FCachedLinesValid := True;
 end;
 
 function TFtLabel.HitTestChar(AX, AY: Integer): Integer;
 var
   AFont: TFtFont;
   lines: TFtTextLineArray;
-  targetLine, i, c: Integer;
+  targetLine, i: Integer;
   lineTop, lineBottom, lineTX: Double;
-  wPrev, wNext, midX: Double;
   cnt: Integer;
+  layout: TFloriaTextLayout;
 begin
   cnt := CharCount();
   if cnt = 0 then Exit(0);
-  AFont := GetFont();
-  if not Assigned(AFont) then AFont := FtGetSystemFont();
+  AFont := GetResolvedFont();
 
   lines := BuildLines(AFont, Width - 4.0);
   if Length(lines) = 0 then Exit(0);
@@ -660,48 +746,9 @@ begin
     end;
   end;
 
-  case FAlignment of
-    fttaCenter: lineTX := X + (Width - lines[targetLine].LineWidth) / 2.0;
-    fttaRight:  lineTX := X + Width - lines[targetLine].LineWidth - 2.0;
-    else      lineTX := X + 2.0;
-  end;
-
-  if TFloriaBiDi.HasRTL(lines[targetLine].Text) then
-  begin
-    if AX >= (lineTX + lines[targetLine].LineWidth) then
-      Exit(lines[targetLine].StartChar);
-    if AX <= lineTX then
-      Exit(lines[targetLine].StartChar + lines[targetLine].CharLen);
-
-    wPrev := 0.0;
-    for c := 0 to lines[targetLine].CharLen - 1 do
-    begin
-      wNext := AFont.GetTextWidth(SubStrChars(lines[targetLine].StartChar, c + 1));
-      midX := (lineTX + lines[targetLine].LineWidth) - (wPrev + wNext) / 2.0;
-      if AX > midX then
-        Exit(lines[targetLine].StartChar + c);
-      wPrev := wNext;
-    end;
-    Exit(lines[targetLine].StartChar + lines[targetLine].CharLen);
-  end;
-
-  if AX <= lineTX then
-    Exit(lines[targetLine].StartChar);
-
-  if AX >= (lineTX + lines[targetLine].LineWidth) then
-    Exit(lines[targetLine].StartChar + lines[targetLine].CharLen);
-
-  wPrev := 0.0;
-  for c := 0 to lines[targetLine].CharLen - 1 do
-  begin
-    wNext := AFont.GetTextWidth(SubStrChars(lines[targetLine].StartChar, c + 1));
-    midX := lineTX + (wPrev + wNext) / 2.0;
-    if AX < midX then
-      Exit(lines[targetLine].StartChar + c);
-    wPrev := wNext;
-  end;
-
-  Result := lines[targetLine].StartChar + lines[targetLine].CharLen;
+  layout := AFont.GetTextLayout(lines[targetLine].Text, fbbAuto);
+  lineTX := GetEffectiveLineX(lines[targetLine], layout);
+  Result := lines[targetLine].StartChar + FloriaLayoutHitTest(layout, AX - lineTX);
 end;
 
 function TFtLabel.HitTestChar(AX: Integer): Integer;
@@ -711,21 +758,27 @@ end;
 
 procedure TFtLabel.SelectWordAt(ACharIdx: Integer);
 var
+  CPs: array of Cardinal;
+  P: PChar;
+  CP: Cardinal;
   cnt, wStart, wEnd: Integer;
-  ch: string;
-
-  function IsWordChar(const S: string): Boolean;
-  begin
-    if Length(S) = 1 then
-      Result := (S[1] in ['a'..'z', 'A'..'Z', '0'..'9', '_'])
-    else
-      Result := (Length(S) > 1);
-  end;
-
+  isSep: Boolean;
 begin
   cnt := CharCount();
   if cnt = 0 then Exit;
   if not FSelectable then Exit;
+
+  SetLength(CPs, cnt);
+  P := PChar(FText);
+  wStart := 0;
+  while (wStart < cnt) and FloriaUTF8NextChar(P, CP) do
+  begin
+    CPs[wStart] := CP;
+    Inc(wStart);
+  end;
+  cnt := wStart;
+  if cnt = 0 then Exit;
+
   if ACharIdx >= cnt then ACharIdx := cnt - 1;
   if ACharIdx < 0 then ACharIdx := 0;
 
@@ -733,24 +786,15 @@ begin
     gActiveSelectedTextWidget.ClearSelection();
   gActiveSelectedTextWidget := Self;
 
-  wStart := ACharIdx;
-  wEnd := ACharIdx + 1;
+  isSep := TFloriaBiDi.IsWordSeparator(CPs[ACharIdx]);
 
-  ch := SubStrChars(ACharIdx, 1);
-  if IsWordChar(ch) then
-  begin
-    while (wStart > 0) and IsWordChar(SubStrChars(wStart - 1, 1)) do
-      Dec(wStart);
-    while (wEnd < cnt) and IsWordChar(SubStrChars(wEnd, 1)) do
-      Inc(wEnd);
-  end
-  else
-  begin
-    while (wStart > 0) and not IsWordChar(SubStrChars(wStart - 1, 1)) and (SubStrChars(wStart - 1, 1) <> ' ') do
-      Dec(wStart);
-    while (wEnd < cnt) and not IsWordChar(SubStrChars(wEnd, 1)) and (SubStrChars(wEnd, 1) <> ' ') do
-      Inc(wEnd);
-  end;
+  wStart := ACharIdx;
+  while (wStart > 0) and (isSep = TFloriaBiDi.IsWordSeparator(CPs[wStart - 1])) do
+    Dec(wStart);
+
+  wEnd := ACharIdx + 1;
+  while (wEnd < cnt) and (isSep = TFloriaBiDi.IsWordSeparator(CPs[wEnd])) do
+    Inc(wEnd);
 
   FSelAnchor := wStart;
   FSelCursor := wEnd;
@@ -1027,9 +1071,8 @@ var
   lineTX, lineTY: Double;
   selMin, selMax, lineStart, lineEnd: Integer;
   lineSelMin, lineSelMax, relMin, relMax: Integer;
-  wBefore, wSel: Double;
-  boxX, boxY, boxW, boxH: Double;
-  strBefore, strSel, strAfter: string;
+  boxY, boxH: Double;
+  layout: TFloriaTextLayout;
 begin
   if not Visible or (FText = '') then Exit;
 
@@ -1046,8 +1089,7 @@ begin
       Canvas.DrawRoundedRectOutline(X, Y, Width, Height, rad, st.BorderWidth, st.BorderColor.R, st.BorderColor.G, st.BorderColor.B, st.BorderColor.A);
   end;
 
-  AFont := GetFont();
-  if not Assigned(AFont) then AFont := FtGetSystemFont();
+  AFont := GetResolvedFont();
 
   if FCustomColor then
     normCol := FTextColor
@@ -1072,6 +1114,8 @@ begin
       selMax := 0;
     end;
 
+    boxH := AFont.Ascent + AFont.Descent + 2.0;
+
     for i := 0 to High(lines) do
     begin
       lineTY := lines[i].Y;
@@ -1079,11 +1123,8 @@ begin
       if (lineTY + AFont.Descent < Y) or (lineTY - AFont.Ascent > Y + Height) then
         Continue;
 
-      case FAlignment of
-        fttaCenter: lineTX := X + (Width - lines[i].LineWidth) / 2.0;
-        fttaRight:  lineTX := X + Width - lines[i].LineWidth - 2.0;
-        else      lineTX := X + 2.0;
-      end;
+      layout := AFont.GetTextLayout(lines[i].Text, fbbAuto);
+      lineTX := GetEffectiveLineX(lines[i], layout);
 
       lineStart := lines[i].StartChar;
       lineEnd := lineStart + lines[i].CharLen;
@@ -1094,27 +1135,12 @@ begin
         lineSelMax := Min(selMax, lineEnd);
         relMin := lineSelMin - lineStart;
         relMax := lineSelMax - lineStart;
-
-        strBefore := SubStrChars(lineStart, relMin);
-        strSel := SubStrChars(lineSelMin, relMax - relMin);
-        strAfter := SubStrChars(lineSelMax, lines[i].CharLen - relMax);
-
-        wBefore := AFont.GetTextWidth(strBefore);
-        wSel := AFont.GetTextWidth(strSel);
-
-        boxX := lineTX + wBefore;
         boxY := lineTY - AFont.Ascent - 1.0;
-        boxW := wSel;
-        boxH := AFont.Ascent + AFont.Descent + 2.0;
 
-        Canvas.DrawRoundedRect(boxX, boxY, boxW, boxH, 2.0, accentCol.R, accentCol.G, accentCol.B, 0.85);
-
-        if strBefore <> '' then
-          Canvas.DrawText(lineTX, lineTY, strBefore, AFont, normCol.R, normCol.G, normCol.B);
-        if strSel <> '' then
-          Canvas.DrawText(boxX, lineTY, strSel, AFont, 1.0, 1.0, 1.0);
-        if strAfter <> '' then
-          Canvas.DrawText(boxX + boxW, lineTY, strAfter, AFont, normCol.R, normCol.G, normCol.B);
+        FtDrawSelectedTextLine(Canvas, lineTX, lineTY, lines[i].Text, AFont, layout,
+                               relMin, relMax, boxY, boxH, 2.0,
+                               normCol.R, normCol.G, normCol.B,
+                               accentCol.R, accentCol.G, accentCol.B);
       end
       else
       begin

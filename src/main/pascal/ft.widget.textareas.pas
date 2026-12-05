@@ -17,6 +17,7 @@ type
     FPlaceholder: string;
     FCursorLine: Integer;
     FCursorCol: Integer;
+    FCaretUpstream: Boolean;
     FSelAnchorLine: Integer;
     FSelAnchorCol: Integer;
     FSelCursorLine: Integer;
@@ -39,10 +40,15 @@ type
     procedure SetText(const AValue: string);
     procedure SetPlaceholder(const AValue: string);
 
+    function GetResolvedFont(): TFtFont;
+    function GetLineLayout(ALineIdx: Integer): TFloriaTextLayout;
+    function GetLineOriginX(const ALayout: TFloriaTextLayout): Double;
     function LineCharCount(ALineIdx: Integer): Integer;
     function LineCharByteOffset(ALineIdx, ACharIdx: Integer): Integer;
     function LineSubStrChars(ALineIdx, ACharStart, ACharLen: Integer): string;
+    function HitTestColWithAffinity(ALineIdx: Integer; AX: Double; out AUpstream: Boolean): Integer;
     function HitTestCol(ALineIdx: Integer; AX: Double): Integer;
+    procedure HitTestPositionWithAffinity(AX, AY: Integer; out ALine, ACol: Integer; out AUpstream: Boolean);
     procedure HitTestPosition(AX, AY: Integer; out ALine, ACol: Integer);
     procedure EnsureCursorVisible();
     function GetLineHeight(): Double;
@@ -386,42 +392,50 @@ end;
 procedure TFtTextArea.SelectWordAt(ALineIdx, ACharIdx: Integer);
 var
   cnt, wStart, wEnd: Integer;
-  strLine, ch: string;
+  strLine: string;
   isSep: Boolean;
+  CPs: array of Cardinal;
+  P: PChar;
+  CP: Cardinal;
 begin
+  if (ALineIdx < 0) or (ALineIdx >= FLines.Count) then Exit;
   cnt := LineCharCount(ALineIdx);
   if cnt = 0 then
   begin
+    FCursorLine := ALineIdx;
+    FCursorCol := 0;
+    FCaretUpstream := False;
     FSelAnchorLine := ALineIdx;
     FSelAnchorCol := 0;
     FSelCursorLine := ALineIdx;
     FSelCursorCol := 0;
     Exit;
   end;
+
+  strLine := FLines[ALineIdx];
+  SetLength(CPs, cnt);
+  P := PChar(strLine);
+  wStart := 0;
+  while (wStart < cnt) and FloriaUTF8NextChar(P, CP) do
+  begin
+    CPs[wStart] := CP;
+    Inc(wStart);
+  end;
+  cnt := wStart;
+  if cnt = 0 then Exit;
+
   if ACharIdx >= cnt then ACharIdx := cnt - 1;
   if ACharIdx < 0 then ACharIdx := 0;
 
-  strLine := FLines[ALineIdx];
-  ch := LineSubStrChars(ALineIdx, ACharIdx, 1);
-  isSep := (ch = ' ') or (ch = #9) or (ch = ',') or (ch = '.') or (ch = ';') or (ch = ':') or (ch = '(') or (ch = ')');
+  isSep := TFloriaBiDi.IsWordSeparator(CPs[ACharIdx]);
 
   wStart := ACharIdx;
-  while wStart > 0 do
-  begin
-    ch := LineSubStrChars(ALineIdx, wStart - 1, 1);
-    if isSep <> ((ch = ' ') or (ch = #9) or (ch = ',') or (ch = '.') or (ch = ';') or (ch = ':') or (ch = '(') or (ch = ')')) then
-      Break;
+  while (wStart > 0) and (isSep = TFloriaBiDi.IsWordSeparator(CPs[wStart - 1])) do
     Dec(wStart);
-  end;
 
   wEnd := ACharIdx + 1;
-  while wEnd < cnt do
-  begin
-    ch := LineSubStrChars(ALineIdx, wEnd, 1);
-    if isSep <> ((ch = ' ') or (ch = #9) or (ch = ',') or (ch = '.') or (ch = ';') or (ch = ':') or (ch = '(') or (ch = ')')) then
-      Break;
+  while (wEnd < cnt) and (isSep = TFloriaBiDi.IsWordSeparator(CPs[wEnd])) do
     Inc(wEnd);
-  end;
 
   FSelAnchorLine := ALineIdx;
   FSelAnchorCol := wStart;
@@ -429,6 +443,7 @@ begin
   FSelCursorCol := wEnd;
   FCursorLine := ALineIdx;
   FCursorCol := wEnd;
+  FCaretUpstream := True;
 end;
 
 function TFtTextArea.DeleteSelection(): Boolean;
@@ -565,54 +580,55 @@ begin
     InsertText(clip);
 end;
 
-function TFtTextArea.HitTestCol(ALineIdx: Integer; AX: Double): Integer;
-var
-  AFont: TFtFont;
-  cnt, i: Integer;
-  relX, wPrev, wNext, midX, totalW: Double;
-  isRTL: Boolean;
+function TFtTextArea.GetResolvedFont(): TFtFont;
 begin
-  cnt := LineCharCount(ALineIdx);
-  if cnt = 0 then Exit(0);
-  AFont := GetFont();
-  if not Assigned(AFont) then AFont := FtGetSystemFont();
-
-  isRTL := TFloriaBiDi.HasRTL(FLines[ALineIdx]);
-  if isRTL then
-  begin
-    totalW := AFont.GetTextWidth(FLines[ALineIdx]);
-    relX := (X + FPaddingX + totalW) - AX + FScrollX;
-    if relX <= 0.0 then Exit(0);
-    if relX >= totalW then Exit(cnt);
-
-    wPrev := 0.0;
-    for i := 1 to cnt do
-    begin
-      wNext := AFont.GetTextWidth(LineSubStrChars(ALineIdx, 0, i));
-      midX := (wPrev + wNext) / 2.0;
-      if relX < midX then
-        Exit(i - 1);
-      wPrev := wNext;
-    end;
-    Exit(cnt);
-  end;
-
-  relX := AX - (X + FPaddingX) + FScrollX;
-  if relX <= 0.0 then Exit(0);
-
-  wPrev := 0.0;
-  for i := 1 to cnt do
-  begin
-    wNext := AFont.GetTextWidth(LineSubStrChars(ALineIdx, 0, i));
-    midX := (wPrev + wNext) / 2.0;
-    if relX < midX then
-      Exit(i - 1);
-    wPrev := wNext;
-  end;
-  Result := cnt;
+  Result := GetFont();
+  if not Assigned(Result) then
+    Result := FtGetSystemFont();
 end;
 
-procedure TFtTextArea.HitTestPosition(AX, AY: Integer; out ALine, ACol: Integer);
+function TFtTextArea.GetLineLayout(ALineIdx: Integer): TFloriaTextLayout;
+var
+  AFont: TFtFont;
+begin
+  AFont := GetResolvedFont();
+  if (ALineIdx < 0) or (ALineIdx >= FLines.Count) then
+    Result := AFont.GetTextLayout('', fbbAuto)
+  else
+    Result := AFont.GetTextLayout(FLines[ALineIdx], fbbAuto);
+end;
+
+function TFtTextArea.GetLineOriginX(const ALayout: TFloriaTextLayout): Double;
+var
+  cx, cy, visW, visH: Double;
+begin
+  GetClientRect(cx, cy, visW, visH);
+  if (ALayout.DetectedDir = fbdRTL) and (ALayout.TotalWidth <= visW) and (FScrollX <= 0.1) then
+    Result := cx + visW - ALayout.TotalWidth
+  else
+    Result := cx - FScrollX;
+end;
+
+function TFtTextArea.HitTestColWithAffinity(ALineIdx: Integer; AX: Double; out AUpstream: Boolean): Integer;
+var
+  layout: TFloriaTextLayout;
+  originX: Double;
+begin
+  AUpstream := False;
+  if LineCharCount(ALineIdx) = 0 then Exit(0);
+  layout := GetLineLayout(ALineIdx);
+  originX := GetLineOriginX(layout);
+  Result := FloriaLayoutHitTest(layout, AX - originX, AUpstream);
+end;
+
+function TFtTextArea.HitTestCol(ALineIdx: Integer; AX: Double): Integer;
+var
+  dummyUp: Boolean;
+begin
+  Result := HitTestColWithAffinity(ALineIdx, AX, dummyUp);
+end;
+
+procedure TFtTextArea.HitTestPositionWithAffinity(AX, AY: Integer; out ALine, ACol: Integer; out AUpstream: Boolean);
 var
   lineH: Double;
   lineIdx: Integer;
@@ -622,12 +638,19 @@ begin
   if lineIdx < 0 then lineIdx := 0;
   if lineIdx >= FLines.Count then lineIdx := FLines.Count - 1;
   ALine := lineIdx;
-  ACol := HitTestCol(ALine, AX);
+  ACol := HitTestColWithAffinity(ALine, AX, AUpstream);
+end;
+
+procedure TFtTextArea.HitTestPosition(AX, AY: Integer; out ALine, ACol: Integer);
+var
+  dummyUp: Boolean;
+begin
+  HitTestPositionWithAffinity(AX, AY, ALine, ACol, dummyUp);
 end;
 
 procedure TFtTextArea.EnsureCursorVisible();
 var
-  AFont: TFtFont;
+  layout: TFloriaTextLayout;
   lineH, visH, visW, curY, curX, cx, cy: Double;
 begin
   lineH := GetLineHeight();
@@ -642,10 +665,14 @@ begin
     SetScrollY(curY + lineH - visH);
 
   // Horizontal scroll
-  AFont := GetFont();
-  if not Assigned(AFont) then AFont := FtGetSystemFont();
-  curX := AFont.GetTextWidth(LineSubStrChars(FCursorLine, 0, FCursorCol));
+  layout := GetLineLayout(FCursorLine);
+  if (layout.DetectedDir = fbdRTL) and (layout.TotalWidth <= visW) and (FScrollX <= 0.1) then
+  begin
+    UpdateScrollBars();
+    Exit;
+  end;
 
+  curX := FloriaLayoutGetCaretX(layout, FCursorCol, FCaretUpstream);
   if curX - FScrollX < 0.0 then
     SetScrollX(curX)
   else if curX + 4.0 - FScrollX > visW then
@@ -726,7 +753,8 @@ end;
 
 procedure TFtTextArea.DeleteSelectedOrChar();
 var
-  lineLen: Integer;
+  lineLen, nextCol: Integer;
+  layout: TFloriaTextLayout;
 begin
   if FReadOnly then Exit;
   if not DeleteSelection() then
@@ -734,10 +762,12 @@ begin
     lineLen := LineCharCount(FCursorLine);
     if FCursorCol < lineLen then
     begin
+      layout := GetLineLayout(FCursorLine);
+      nextCol := FloriaLayoutStepClusterPos(layout, FCursorCol, True);
       FSelAnchorLine := FCursorLine;
       FSelAnchorCol := FCursorCol;
       FSelCursorLine := FCursorLine;
-      FSelCursorCol := FCursorCol + 1;
+      FSelCursorCol := nextCol;
       DeleteSelection();
     end
     else if FCursorLine < FLines.Count - 1 then
@@ -748,6 +778,7 @@ begin
       FSelCursorCol := 0;
       DeleteSelection();
     end;
+    FCaretUpstream := False;
   end;
 end;
 
@@ -756,6 +787,7 @@ var
   nowTime: QWord;
   lineH: Double;
   clickLine, clickCol: Integer;
+  upAff: Boolean;
   sLine1, sCol1, sLine2, sCol2: Integer;
   insideSel: Boolean;
 begin
@@ -789,7 +821,7 @@ begin
   if AButton = 3 then
   begin
     SetFocus();
-    HitTestPosition(AX, AY, clickLine, clickCol);
+    HitTestPositionWithAffinity(AX, AY, clickLine, clickCol, upAff);
     insideSel := False;
     if HasSelection() then
     begin
@@ -825,6 +857,7 @@ begin
     begin
       FCursorLine := clickLine;
       FCursorCol := clickCol;
+      FCaretUpstream := upAff;
       FSelAnchorLine := FCursorLine;
       FSelAnchorCol := FCursorCol;
       FSelCursorLine := FCursorLine;
@@ -847,7 +880,7 @@ begin
 
   if FClickCount = 1 then
   begin
-    HitTestPosition(AX, AY, FCursorLine, FCursorCol);
+    HitTestPositionWithAffinity(AX, AY, FCursorLine, FCursorCol, FCaretUpstream);
     FSelAnchorLine := FCursorLine;
     FSelAnchorCol := FCursorCol;
     FSelCursorLine := FCursorLine;
@@ -856,18 +889,19 @@ begin
   end
   else if FClickCount = 2 then
   begin
-    HitTestPosition(AX, AY, FCursorLine, FCursorCol);
+    HitTestPositionWithAffinity(AX, AY, FCursorLine, FCursorCol, FCaretUpstream);
     SelectWordAt(FCursorLine, FCursorCol);
     FIsDragging := False;
   end
   else if FClickCount >= 3 then
   begin
-    HitTestPosition(AX, AY, FCursorLine, FCursorCol);
+    HitTestPositionWithAffinity(AX, AY, FCursorLine, FCursorCol, FCaretUpstream);
     FSelAnchorLine := FCursorLine;
     FSelAnchorCol := 0;
     FSelCursorLine := FCursorLine;
     FSelCursorCol := LineCharCount(FCursorLine);
     FCursorCol := FSelCursorCol;
+    FCaretUpstream := True;
     FIsDragging := False;
   end;
 
@@ -880,7 +914,7 @@ begin
   inherited MouseMove(AX, AY);
   if FIsDragging then
   begin
-    HitTestPosition(AX, AY, FSelCursorLine, FSelCursorCol);
+    HitTestPositionWithAffinity(AX, AY, FSelCursorLine, FSelCursorCol, FCaretUpstream);
     FCursorLine := FSelCursorLine;
     FCursorCol := FSelCursorCol;
     EnsureCursorVisible();
@@ -904,8 +938,12 @@ const
   ShiftMask = 1;
   ControlMask = 4;
 var
-  hasShift, hasCtrl: Boolean;
-  lineLen: Integer;
+  hasShift, hasCtrl, newUp: Boolean;
+  lineLen, prevCol, newCol: Integer;
+  sLine1, sCol1, sLine2, sCol2: Integer;
+  layout: TFloriaTextLayout;
+  spans: TFloriaTextSpanArray;
+  curScreenX: Double;
 begin
   inherited KeyDown(AKeySym, AState, AChar);
 
@@ -948,8 +986,10 @@ begin
       begin
         if FCursorCol > 0 then
         begin
+          layout := GetLineLayout(FCursorLine);
+          prevCol := FloriaLayoutStepClusterPos(layout, FCursorCol, False);
           FSelAnchorLine := FCursorLine;
-          FSelAnchorCol := FCursorCol - 1;
+          FSelAnchorCol := prevCol;
           FSelCursorLine := FCursorLine;
           FSelCursorCol := FCursorCol;
           DeleteSelection();
@@ -963,45 +1003,32 @@ begin
           DeleteSelection();
         end;
       end;
+      FCaretUpstream := False;
     end;
   end
   // Delete ($FFFF)
   else if (AKeySym = $FFFF) then
   begin
     if not FReadOnly then
-    begin
-      if not DeleteSelection() then
-      begin
-        if FCursorCol < lineLen then
-        begin
-          FSelAnchorLine := FCursorLine;
-          FSelAnchorCol := FCursorCol;
-          FSelCursorLine := FCursorLine;
-          FSelCursorCol := FCursorCol + 1;
-          DeleteSelection();
-        end
-        else if FCursorLine < FLines.Count - 1 then
-        begin
-          FSelAnchorLine := FCursorLine;
-          FSelAnchorCol := lineLen;
-          FSelCursorLine := FCursorLine + 1;
-          FSelCursorCol := 0;
-          DeleteSelection();
-        end;
-      end;
-    end;
+      DeleteSelectedOrChar();
   end
-  // Left Arrow ($FF51)
+  // Left Arrow ($FF51) - visual left
   else if (AKeySym = $FF51) then
   begin
+    layout := GetLineLayout(FCursorLine);
     if hasShift then
     begin
-      if FCursorCol > 0 then
-        Dec(FCursorCol)
+      FloriaLayoutVisualStep(layout, FCursorCol, FCaretUpstream, -1, newCol, newUp);
+      if (newCol <> FCursorCol) or (newUp <> FCaretUpstream) then
+      begin
+        FCursorCol := newCol;
+        FCaretUpstream := newUp;
+      end
       else if FCursorLine > 0 then
       begin
         Dec(FCursorLine);
         FCursorCol := LineCharCount(FCursorLine);
+        FCaretUpstream := True;
       end;
       FSelCursorLine := FCursorLine;
       FSelCursorCol := FCursorCol;
@@ -1010,14 +1037,41 @@ begin
     begin
       if HasSelection() then
       begin
-        ClearSelection();
+        if (FSelAnchorLine < FSelCursorLine) or ((FSelAnchorLine = FSelCursorLine) and (FSelAnchorCol <= FSelCursorCol)) then
+        begin sLine1 := FSelAnchorLine; sCol1 := FSelAnchorCol; sLine2 := FSelCursorLine; sCol2 := FSelCursorCol; end
+        else
+        begin sLine1 := FSelCursorLine; sCol1 := FSelCursorCol; sLine2 := FSelAnchorLine; sCol2 := FSelAnchorCol; end;
+
+        if sLine1 = sLine2 then
+        begin
+          FCursorLine := sLine1;
+          spans := FloriaLayoutGetSelectionSpans(GetLineLayout(sLine1), sCol1, sCol2);
+          if Length(spans) > 0 then
+            FCursorCol := FloriaLayoutHitTest(GetLineLayout(sLine1), spans[0].Left + 0.01, FCaretUpstream)
+          else
+            FCursorCol := sCol1;
+        end
+        else
+        begin
+          FCursorLine := sLine1;
+          FCursorCol := sCol1;
+          FCaretUpstream := False;
+        end;
       end
-      else if FCursorCol > 0 then
-        Dec(FCursorCol)
-      else if FCursorLine > 0 then
+      else
       begin
-        Dec(FCursorLine);
-        FCursorCol := LineCharCount(FCursorLine);
+        FloriaLayoutVisualStep(layout, FCursorCol, FCaretUpstream, -1, newCol, newUp);
+        if (newCol <> FCursorCol) or (newUp <> FCaretUpstream) then
+        begin
+          FCursorCol := newCol;
+          FCaretUpstream := newUp;
+        end
+        else if FCursorLine > 0 then
+        begin
+          Dec(FCursorLine);
+          FCursorCol := LineCharCount(FCursorLine);
+          FCaretUpstream := True;
+        end;
       end;
       FSelAnchorLine := FCursorLine;
       FSelAnchorCol := FCursorCol;
@@ -1027,17 +1081,23 @@ begin
     EnsureCursorVisible();
     Invalidate();
   end
-  // Right Arrow ($FF53)
+  // Right Arrow ($FF53) - visual right
   else if (AKeySym = $FF53) then
   begin
+    layout := GetLineLayout(FCursorLine);
     if hasShift then
     begin
-      if FCursorCol < lineLen then
-        Inc(FCursorCol)
+      FloriaLayoutVisualStep(layout, FCursorCol, FCaretUpstream, 1, newCol, newUp);
+      if (newCol <> FCursorCol) or (newUp <> FCaretUpstream) then
+      begin
+        FCursorCol := newCol;
+        FCaretUpstream := newUp;
+      end
       else if FCursorLine < FLines.Count - 1 then
       begin
         Inc(FCursorLine);
         FCursorCol := 0;
+        FCaretUpstream := False;
       end;
       FSelCursorLine := FCursorLine;
       FSelCursorCol := FCursorCol;
@@ -1046,14 +1106,41 @@ begin
     begin
       if HasSelection() then
       begin
-        ClearSelection();
+        if (FSelAnchorLine < FSelCursorLine) or ((FSelAnchorLine = FSelCursorLine) and (FSelAnchorCol <= FSelCursorCol)) then
+        begin sLine1 := FSelAnchorLine; sCol1 := FSelAnchorCol; sLine2 := FSelCursorLine; sCol2 := FSelCursorCol; end
+        else
+        begin sLine1 := FSelCursorLine; sCol1 := FSelCursorCol; sLine2 := FSelAnchorLine; sCol2 := FSelAnchorCol; end;
+
+        if sLine1 = sLine2 then
+        begin
+          FCursorLine := sLine2;
+          spans := FloriaLayoutGetSelectionSpans(GetLineLayout(sLine2), sCol1, sCol2);
+          if Length(spans) > 0 then
+            FCursorCol := FloriaLayoutHitTest(GetLineLayout(sLine2), spans[High(spans)].Right - 0.01, FCaretUpstream)
+          else
+            FCursorCol := sCol2;
+        end
+        else
+        begin
+          FCursorLine := sLine2;
+          FCursorCol := sCol2;
+          FCaretUpstream := True;
+        end;
       end
-      else if FCursorCol < lineLen then
-        Inc(FCursorCol)
-      else if FCursorLine < FLines.Count - 1 then
+      else
       begin
-        Inc(FCursorLine);
-        FCursorCol := 0;
+        FloriaLayoutVisualStep(layout, FCursorCol, FCaretUpstream, 1, newCol, newUp);
+        if (newCol <> FCursorCol) or (newUp <> FCaretUpstream) then
+        begin
+          FCursorCol := newCol;
+          FCaretUpstream := newUp;
+        end
+        else if FCursorLine < FLines.Count - 1 then
+        begin
+          Inc(FCursorLine);
+          FCursorCol := 0;
+          FCaretUpstream := False;
+        end;
       end;
       FSelAnchorLine := FCursorLine;
       FSelAnchorCol := FCursorCol;
@@ -1066,15 +1153,20 @@ begin
   // Up Arrow ($FF52)
   else if (AKeySym = $FF52) then
   begin
+    layout := GetLineLayout(FCursorLine);
+    curScreenX := GetLineOriginX(layout) + FloriaLayoutGetCaretX(layout, FCursorCol, FCaretUpstream);
     if hasShift then
     begin
       if FCursorLine > 0 then
       begin
         Dec(FCursorLine);
-        FCursorCol := Math.Min(FCursorCol, LineCharCount(FCursorLine));
+        FCursorCol := HitTestColWithAffinity(FCursorLine, curScreenX, FCaretUpstream);
       end
       else
+      begin
         FCursorCol := 0;
+        FCaretUpstream := False;
+      end;
       FSelCursorLine := FCursorLine;
       FSelCursorCol := FCursorCol;
     end
@@ -1085,10 +1177,13 @@ begin
       if FCursorLine > 0 then
       begin
         Dec(FCursorLine);
-        FCursorCol := Math.Min(FCursorCol, LineCharCount(FCursorLine));
+        FCursorCol := HitTestColWithAffinity(FCursorLine, curScreenX, FCaretUpstream);
       end
       else
+      begin
         FCursorCol := 0;
+        FCaretUpstream := False;
+      end;
       FSelAnchorLine := FCursorLine;
       FSelAnchorCol := FCursorCol;
       FSelCursorLine := FCursorLine;
@@ -1100,15 +1195,20 @@ begin
   // Down Arrow ($FF54)
   else if (AKeySym = $FF54) then
   begin
+    layout := GetLineLayout(FCursorLine);
+    curScreenX := GetLineOriginX(layout) + FloriaLayoutGetCaretX(layout, FCursorCol, FCaretUpstream);
     if hasShift then
     begin
       if FCursorLine < FLines.Count - 1 then
       begin
         Inc(FCursorLine);
-        FCursorCol := Math.Min(FCursorCol, LineCharCount(FCursorLine));
+        FCursorCol := HitTestColWithAffinity(FCursorLine, curScreenX, FCaretUpstream);
       end
       else
+      begin
         FCursorCol := LineCharCount(FCursorLine);
+        FCaretUpstream := True;
+      end;
       FSelCursorLine := FCursorLine;
       FSelCursorCol := FCursorCol;
     end
@@ -1119,10 +1219,13 @@ begin
       if FCursorLine < FLines.Count - 1 then
       begin
         Inc(FCursorLine);
-        FCursorCol := Math.Min(FCursorCol, LineCharCount(FCursorLine));
+        FCursorCol := HitTestColWithAffinity(FCursorLine, curScreenX, FCaretUpstream);
       end
       else
+      begin
         FCursorCol := LineCharCount(FCursorLine);
+        FCaretUpstream := True;
+      end;
       FSelAnchorLine := FCursorLine;
       FSelAnchorCol := FCursorCol;
       FSelCursorLine := FCursorLine;
@@ -1135,6 +1238,7 @@ begin
   else if (AKeySym = $FF50) then
   begin
     FCursorCol := 0;
+    FCaretUpstream := False;
     if hasShift then
     begin
       FSelCursorLine := FCursorLine;
@@ -1154,6 +1258,7 @@ begin
   else if (AKeySym = $FF57) then
   begin
     FCursorCol := lineLen;
+    FCaretUpstream := True;
     if hasShift then
     begin
       FSelCursorLine := FCursorLine;
@@ -1212,21 +1317,21 @@ procedure TFtTextArea.DrawContent(Canvas: TFtCanvas);
 var
   AFont: TFtFont;
   lineH, curY, textX, textY, caretX, caretY, caretH: Double;
+  cx, cy, visW, visH, selBoxY, plX, nlX: Double;
   curTheme: TFtTheme;
   textCol, accentCol, placeCol: TFtRgbColor;
-  i, cnt: Integer;
+  i, cnt, lineChars: Integer;
   sLine1, sCol1, sLine2, sCol2: Integer;
   lineSelStart, lineSelEnd: Integer;
-  strBefore, strSel, strAfter: string;
-  wBefore, wSel: Double;
   st: TFtWidgetStyle;
+  layout, plLayout: TFloriaTextLayout;
 begin
   curTheme := FtGetTheme();
   st := GetResolvedStyle();
-  AFont := GetFont();
-  if not Assigned(AFont) then AFont := FtGetSystemFont();
+  AFont := GetResolvedFont();
 
   lineH := GetLineHeight();
+  GetClientRect(cx, cy, visW, visH);
 
   if st.HasTextColor then
     textCol := MakeRgbColor(st.TextColor.R, st.TextColor.G, st.TextColor.B)
@@ -1242,94 +1347,95 @@ begin
 
   cnt := FLines.Count;
 
-  // Draw placeholder if text is completely empty
-  if (cnt = 1) and (FLines[0] = '') and (FPlaceholder <> '') then
-  begin
-    textY := Y + FPaddingY + AFont.Ascent;
-    Canvas.DrawText(X + FPaddingX, textY, FPlaceholder, AFont, placeCol.R, placeCol.G, placeCol.B);
-  end;
-
-  // Selection order
-  if (FSelAnchorLine < FSelCursorLine) or ((FSelAnchorLine = FSelCursorLine) and (FSelAnchorCol <= FSelCursorCol)) then
-  begin
-    sLine1 := FSelAnchorLine;
-    sCol1 := FSelAnchorCol;
-    sLine2 := FSelCursorLine;
-    sCol2 := FSelCursorCol;
-  end
-  else
-  begin
-    sLine1 := FSelCursorLine;
-    sCol1 := FSelCursorCol;
-    sLine2 := FSelAnchorLine;
-    sCol2 := FSelAnchorCol;
-  end;
-
-  // Render visible lines
-  for i := 0 to cnt - 1 do
-  begin
-    curY := Y + FPaddingY + (i * lineH) - FScrollY;
-    if (curY + lineH < Y) or (curY > Y + Height) then
-      Continue;
-
-    textX := X + FPaddingX - FScrollX;
-    textY := curY + AFont.Ascent;
-
-    // Check selection on this line
-    if HasSelection() and (i >= sLine1) and (i <= sLine2) then
+  Canvas.PushClipRect(Round(cx - 2.0), Round(cy), Round(visW + 4.0), Round(visH));
+  try
+    // Draw placeholder if text is completely empty
+    if (cnt = 1) and (FLines[0] = '') and (FPlaceholder <> '') then
     begin
-      if i = sLine1 then
-        lineSelStart := sCol1
+      plLayout := AFont.GetTextLayout(FPlaceholder, fbbAuto);
+      if (plLayout.DetectedDir = fbdRTL) and (plLayout.TotalWidth <= visW) then
+        plX := cx + visW - plLayout.TotalWidth
       else
-        lineSelStart := 0;
+        plX := cx;
+      textY := cy + AFont.Ascent;
+      Canvas.DrawText(plX, textY, FPlaceholder, AFont, placeCol.R, placeCol.G, placeCol.B);
+    end;
 
-      if i = sLine2 then
-        lineSelEnd := sCol2
-      else
-        lineSelEnd := LineCharCount(i);
-
-      wBefore := AFont.GetTextWidth(LineSubStrChars(i, 0, lineSelStart));
-      wSel := AFont.GetTextWidth(LineSubStrChars(i, lineSelStart, lineSelEnd - lineSelStart));
-      if (i < sLine2) and (lineSelEnd = LineCharCount(i)) then
-        wSel := wSel + 6.0; // indicate line break selection
-
-      // Draw selection background
-      Canvas.DrawRoundedRect(textX + wBefore, textY - AFont.Ascent - 1.0, wSel, lineH, 1.5,
-                             accentCol.R, accentCol.G, accentCol.B, 0.85);
-
-      // Before
-      strBefore := LineSubStrChars(i, 0, lineSelStart);
-      if strBefore <> '' then
-        Canvas.DrawText(textX, textY, strBefore, AFont, textCol.R, textCol.G, textCol.B);
-
-      // Selection
-      strSel := LineSubStrChars(i, lineSelStart, lineSelEnd - lineSelStart);
-      if strSel <> '' then
-        Canvas.DrawText(textX + wBefore, textY, strSel, AFont, 1.0, 1.0, 1.0);
-
-      // After
-      strAfter := LineSubStrChars(i, lineSelEnd, LineCharCount(i) - lineSelEnd);
-      if strAfter <> '' then
-        Canvas.DrawText(textX + wBefore + wSel, textY, strAfter, AFont, textCol.R, textCol.G, textCol.B);
+    // Selection order
+    if (FSelAnchorLine < FSelCursorLine) or ((FSelAnchorLine = FSelCursorLine) and (FSelAnchorCol <= FSelCursorCol)) then
+    begin
+      sLine1 := FSelAnchorLine;
+      sCol1 := FSelAnchorCol;
+      sLine2 := FSelCursorLine;
+      sCol2 := FSelCursorCol;
     end
     else
     begin
-      // Normal line
-      if FLines[i] <> '' then
-        Canvas.DrawText(textX, textY, FLines[i], AFont, textCol.R, textCol.G, textCol.B);
+      sLine1 := FSelCursorLine;
+      sCol1 := FSelCursorCol;
+      sLine2 := FSelAnchorLine;
+      sCol2 := FSelAnchorCol;
     end;
 
-    // Draw caret on cursor line
-    if FFocused and (i = FCursorLine) then
+    // Render visible lines
+    for i := 0 to cnt - 1 do
     begin
-      caretH := lineH - 2.0;
-      caretY := curY + 1.0;
-      if TFloriaBiDi.HasRTL(FLines[i]) then
-        caretX := textX + AFont.GetTextWidth(FLines[i]) - AFont.GetTextWidth(LineSubStrChars(i, 0, FCursorCol))
-      else
-        caretX := textX + AFont.GetTextWidth(LineSubStrChars(i, 0, FCursorCol));
-      Canvas.DrawRoundedRect(caretX, caretY, 1.8, caretH, 0.5, accentCol.R, accentCol.G, accentCol.B, 1.0);
+      curY := cy + (i * lineH) - FScrollY;
+      if (curY + lineH < cy) or (curY > cy + visH) then
+        Continue;
+
+      layout := GetLineLayout(i);
+      textX := GetLineOriginX(layout);
+      textY := curY + AFont.Ascent;
+      lineChars := layout.CharCount;
+
+      // Full intact line + per-run clip-masked selection highlight
+      if HasSelection() and (i >= sLine1) and (i <= sLine2) then
+      begin
+        if i = sLine1 then
+          lineSelStart := sCol1
+        else
+          lineSelStart := 0;
+
+        if i = sLine2 then
+          lineSelEnd := sCol2
+        else
+          lineSelEnd := lineChars;
+
+        selBoxY := textY - AFont.Ascent - 1.0;
+        if FLines[i] <> '' then
+          FtDrawSelectedTextLine(Canvas, textX, textY, FLines[i], AFont, layout,
+                                 lineSelStart, lineSelEnd, selBoxY, lineH, 1.5,
+                                 textCol.R, textCol.G, textCol.B,
+                                 accentCol.R, accentCol.G, accentCol.B);
+
+        // Indicate newline selection at visual end of line
+        if (i < sLine2) and (lineSelEnd = lineChars) then
+        begin
+          if layout.DetectedDir = fbdRTL then
+            nlX := textX - 6.0
+          else
+            nlX := textX + layout.TotalWidth;
+          Canvas.DrawRoundedRect(nlX, selBoxY, 6.0, lineH, 1.5,
+                                 accentCol.R, accentCol.G, accentCol.B, 0.85);
+        end;
+      end
+      else if FLines[i] <> '' then
+      begin
+        Canvas.DrawText(textX, textY, FLines[i], AFont, textCol.R, textCol.G, textCol.B);
+      end;
+
+      // Draw caret on cursor line
+      if FFocused and (i = FCursorLine) then
+      begin
+        caretH := lineH - 2.0;
+        caretY := curY + 1.0;
+        caretX := textX + FloriaLayoutGetCaretX(layout, FCursorCol, FCaretUpstream);
+        Canvas.DrawRoundedRect(caretX, caretY, 1.8, caretH, 0.5, accentCol.R, accentCol.G, accentCol.B, 1.0);
+      end;
     end;
+  finally
+    Canvas.PopClipRect();
   end;
 end;
 

@@ -129,6 +129,32 @@ void ft_window_set_layout(FtWidget window, FtWidget layout);
 typedef int32_t (*FtWindowCloseCallback)(FtWidget window, void* user_data);
 void ft_window_on_close(FtWidget window, FtWindowCloseCallback callback, void* user_data);
 
+enum {
+  FT_DROP_ACTION_NONE    = 0,
+  FT_DROP_ACTION_COPY    = 1,
+  FT_DROP_ACTION_MOVE    = 2,
+  FT_DROP_ACTION_LINK    = 3,
+  FT_DROP_ACTION_ASK     = 4,
+  FT_DROP_ACTION_PRIVATE = 5
+};
+
+enum {
+  FT_DND_ALLOW_COPY = 1,
+  FT_DND_ALLOW_MOVE = 2,
+  FT_DND_ALLOW_LINK = 4
+};
+
+typedef int32_t (*FtWindowDropEnterCallback)(FtWidget window, int32_t x, int32_t y, const char* mime_types, int32_t actions, void* user_data);
+typedef int32_t (*FtWindowDropOverCallback)(FtWidget window, int32_t x, int32_t y, uint32_t state, int32_t preferred_action, void* user_data);
+typedef void (*FtWindowDropLeaveCallback)(FtWidget window, void* user_data);
+typedef int32_t (*FtWindowDropDataCallback)(FtWidget window, int32_t x, int32_t y, int32_t action, uint32_t state, const char* mime_type, const char* data, int32_t data_len, void* user_data);
+
+void ft_window_on_drop_enter(FtWidget window, FtWindowDropEnterCallback callback, void* user_data);
+void ft_window_on_drop_over(FtWidget window, FtWindowDropOverCallback callback, void* user_data);
+void ft_window_on_drop_leave(FtWidget window, FtWindowDropLeaveCallback callback, void* user_data);
+void ft_window_on_drop_data(FtWidget window, FtWindowDropDataCallback callback, void* user_data);
+int32_t ft_window_begin_drag_uris(FtWidget window, const char* uris, int32_t allowed_actions);
+
 /* Hardware Acceleration & EGL Backend */
 int32_t ft_egl_is_available(void);
 int32_t ft_backend_enable_egl(int32_t enable);
@@ -395,6 +421,9 @@ void ft_path_bar_set_root_display_name(FtWidget pathbar, const char* display_nam
 const char* ft_path_bar_get_root_display_name(FtWidget pathbar);
 void ft_path_bar_set_corner_radius(FtWidget pathbar, double radius);
 double ft_path_bar_get_corner_radius(FtWidget pathbar);
+int32_t ft_path_bar_segment_at(FtWidget pathbar, int32_t x, int32_t y);
+const char* ft_path_bar_get_segment_path(FtWidget pathbar, int32_t index);
+void ft_path_bar_set_drop_highlight(FtWidget pathbar, int32_t index);
 
 /* Widgets: UrlEntry (Google Chrome-Style Omnibox / URL Bar) */
 typedef enum {
@@ -932,6 +961,7 @@ typedef void* FtNotebook;
 typedef void* FtTabPage;
 
 typedef void (*FtTabChangeCallback)(FtNotebook notebook, int32_t new_index, int32_t old_index, void* user_data);
+typedef void (*FtTabCloseCallback)(FtNotebook notebook, int32_t tab_index, int32_t* can_close, void* user_data);
 
 FtNotebook ft_notebook_create(FtWidget parent, int32_t x, int32_t y, int32_t w, int32_t h);
 FtTabPage ft_notebook_add_tab(FtNotebook notebook, const char* title, int32_t closeable);
@@ -944,6 +974,9 @@ int32_t ft_notebook_get_active_index(FtNotebook notebook);
 void ft_notebook_set_tab_height(FtNotebook notebook, double height);
 double ft_notebook_get_tab_height(FtNotebook notebook);
 void ft_notebook_on_tab_change(FtNotebook notebook, FtTabChangeCallback callback, void* user_data);
+void ft_notebook_on_tab_close(FtNotebook notebook, FtTabCloseCallback callback, void* user_data);
+int32_t ft_notebook_tab_at(FtNotebook notebook, int32_t x, int32_t y);
+void ft_notebook_set_drop_highlight(FtNotebook notebook, int32_t index);
 
 void ft_tab_page_set_title(FtTabPage page, const char* title);
 const char* ft_tab_page_get_title(FtTabPage page);
@@ -996,6 +1029,8 @@ double ft_tree_view_get_item_height(FtTreeView treeview);
 void ft_tree_view_set_indent_width(FtTreeView treeview, double width);
 double ft_tree_view_get_indent_width(FtTreeView treeview);
 void ft_tree_view_on_select(FtTreeView treeview, FtTreeNodeSelectCallback callback, void* user_data);
+FtTreeNode ft_tree_view_node_at(FtTreeView treeview, int32_t x, int32_t y);
+void ft_tree_view_set_drop_highlight(FtTreeView treeview, FtTreeNode node);
 
 FtTreeNode ft_tree_node_add_child(FtTreeNode node, const char* text);
 void ft_tree_node_delete_child(FtTreeNode node, int32_t index);
@@ -1109,6 +1144,12 @@ enum {
 typedef void (*FtIconSelectCallback)(void* sender, int32_t item_index, void* user_data);
 typedef void (*FtIconActivateCallback)(void* sender, int32_t item_index, void* user_data);
 typedef void (*FtIconContextMenuCallback)(void* sender, int32_t item_index, int32_t screen_x, int32_t screen_y, void* user_data);
+typedef void (*FtIconStartDragCallback)(void* sender, int32_t item_index, int32_t x, int32_t y, void* user_data);
+typedef void (*FtTableStartDragCallback)(FtTable table, int32_t row_index, int32_t x, int32_t y, void* user_data);
+
+int32_t ft_table_row_at(FtTable table, int32_t x, int32_t y);
+void ft_table_set_drop_highlight(FtTable table, int32_t row_index);
+void ft_table_on_start_drag(FtTable table, FtTableStartDragCallback callback, void* user_data);
 
 FtIconView ft_icon_view_create(FtWidget parent, int32_t x, int32_t y, int32_t w, int32_t h);
 int32_t ft_icon_view_add_item(FtIconView icon_view, const char* caption, FtBitmap icon);
@@ -1157,6 +1198,9 @@ void ft_icon_view_scroll_into_view(FtIconView icon_view, int32_t index);
 void ft_icon_view_on_select(FtIconView icon_view, FtIconSelectCallback callback, void* user_data);
 void ft_icon_view_on_activate(FtIconView icon_view, FtIconActivateCallback callback, void* user_data);
 void ft_icon_view_on_context_menu(FtIconView icon_view, FtIconContextMenuCallback callback, void* user_data);
+int32_t ft_icon_view_item_at(FtIconView icon_view, int32_t x, int32_t y);
+void ft_icon_view_set_drop_highlight(FtIconView icon_view, int32_t index);
+void ft_icon_view_on_start_drag(FtIconView icon_view, FtIconStartDragCallback callback, void* user_data);
 
 /* ─── File Dialogs ─────────────────────────────────────────────────────── */
 

@@ -13,9 +13,9 @@ uses
   Ft.Widget, Ft.Widget.Containers, Ft.Widget.Images, Ft.Widget.ScrollBars,
   Ft.Widget.Tabs, Ft.Widget.Splitters, Ft.Widget.TreeViews, Ft.Widget.Tables, Ft.Widget.IconViews,
   Ft.Widget.Texts, Ft.Widget.Buttons, Ft.Widget.Entries, Ft.Widget.TextAreas,
-  Ft.Widget.Switches, Ft.Widget.Selectors, Ft.Widget.PathBars, Ft.Widget.UrlEntries, Ft.Window,
+  Ft.Widget.Switches, Ft.Widget.Selectors, Ft.Widget.PathBars, Ft.Widget.UrlEntries, Ft.Widget.Menus, Ft.Window,
   Ft.Backend.X11, Ft.Backend.EGL, Floria.EGL, Ft.Theme, Floria.Font, Ft.Icons, Ft.Widget.Layouts,
-  Ft.Dialogs, Ft.Widget.DrawingAreas, Ft.Widget.Rulers, Ft.Widget.Scrubbers, Ft.Camera;
+  Ft.Dialogs, Ft.Widget.DrawingAreas, Ft.Widget.Rulers, Ft.Widget.Scrubbers, Ft.Camera, Ft.Xdnd;
 
 type
   TFtCreativeFoundationsTest = class(TTestCase)
@@ -235,7 +235,26 @@ type
     procedure TestHarfBuzzAndBiDiShaping();
     procedure TestTextWidgetBiDiCaretAndSelection();
     procedure TestTextAreaBiDiCaretAndLines();
+    procedure TestBiDiMixedSelectionSpansAndVisualCaret();
     procedure TestEGLWindowGPUCanvasGLMode();
+  end;
+
+  TFtXdndTest = class(TTestCase)
+  private
+    FCancelTabCloseCalled: Boolean;
+    procedure HandleTestTabClose(Sender: TObject; TabIndex: Integer; var CanClose: Boolean);
+  published
+    procedure TestUriListParseAndBuild();
+    procedure TestMimeAndModifierActions();
+    procedure TestWidgetHitTestAndDropHighlight();
+    procedure TestNotebookOnTabCloseCancel();
+  end;
+
+  TFtMenuDisabledTest = class(TTestCase)
+  published
+    procedure TestDisabledMenuColorDiffersInLightAndDark();
+    procedure TestDisabledMenuFallbackWithoutDisabledRule();
+    procedure TestMenuItemSetEnabledWorks();
   end;
 
 { TFtIconsTest }
@@ -4276,6 +4295,97 @@ begin
   end;
 end;
 
+procedure TFtCanvasAndShapingTest.TestBiDiMixedSelectionSpansAndVisualCaret();
+var
+  entry: TFtEntry;
+  ta: TFtTextArea;
+  lbl: TFtLabel;
+  img: TFloriaImage;
+  canvasAgg: TFtCanvasAgg;
+  fnt: TFtFont;
+  spans: TFloriaTextSpanArray;
+  layout: TFloriaTextLayout;
+  x1, x2: Integer;
+begin
+  // 1. TFtEntry visual caret & cluster deletion & Arabic word boundaries
+  entry := TFtEntry.Create(nil);
+  try
+    entry.SetBounds(10, 10, 240, 32);
+    entry.Text := 'مرحبا، بالعالم';
+    // Move to logical start (Home) -> rightmost visual edge
+    entry.KeyDown($FF50, 0, '');
+    AssertEquals('Home sets cursor to 0', 0, entry.CursorPos);
+    // Left Arrow on RTL moves visually left -> logical index advances
+    entry.KeyDown($FF51, 0, '');
+    AssertEquals('Left arrow in RTL steps logically to 1', 1, entry.CursorPos);
+    // Shift+Left extends selection logically
+    entry.KeyDown($FF51, 1, '');
+    AssertEquals('Shift+Left extends cursor to 2', 2, entry.CursorPos);
+    AssertTrue('Selection active', entry.HasSelection());
+    // Right Arrow without Shift collapses to rightmost visual edge of selection ([1..2] -> right edge is 1)
+    entry.KeyDown($FF53, 0, '');
+    AssertFalse('Selection collapsed', entry.HasSelection());
+    AssertEquals('Right collapse moved to rightmost visual edge (1)', 1, entry.CursorPos);
+
+    // SelectWordAt stops at Arabic comma U+060C
+    entry.SelectWordAt(1);
+    AssertEquals('Arabic word selection stops before comma', 'مرحبا', entry.GetSelectedText());
+
+    // Combining mark cluster Backspace ('مَرْ') removes base+mark unit cleanly
+    entry.Text := 'بَ';
+    entry.KeyDown($FF08, 0, ''); // Backspace
+    AssertEquals('Backspace removes base+combining mark cluster cleanly', '', entry.Text);
+  finally
+    entry.Free();
+  end;
+
+  // 2. Mixed BiDi selection spans + clip-masked canvas rendering across Entry, TextArea, Label
+  fnt := FtGetSystemFont();
+  AssertNotNull('System font loaded', fnt);
+  layout := fnt.GetTextLayout('Hello مرحبا world', fbbAuto);
+  spans := FloriaLayoutGetSelectionSpans(layout, 2, 9);
+  AssertEquals('Mixed cross-run selection emits 2 visual highlight rects', 2, Length(spans));
+
+  img := TFloriaImage.Create(320, 220);
+  try
+    canvasAgg := TFtCanvasAgg.Create(img);
+    try
+      canvasAgg.Clear(1.0, 1.0, 1.0);
+
+      entry := TFtEntry.Create(nil);
+      entry.SetBounds(10, 10, 300, 34);
+      entry.Text := 'Hello مرحبا world';
+      x1 := Round(18 + spans[0].Left + 1);
+      x2 := Round(18 + spans[1].Left + 5);
+      entry.MouseDown(x1, 20, 1);
+      entry.MouseMove(x2, 20);
+      entry.MouseUp(x2, 20, 1);
+      AssertTrue('Entry drag across mixed BiDi produced selection', entry.HasSelection());
+      entry.Draw(canvasAgg);
+      entry.Free();
+
+      ta := TFtTextArea.Create(nil);
+      ta.SetBounds(10, 54, 300, 90);
+      ta.Text := 'مرحبا بالعالم' + #10 + 'Hello مرحبا 123';
+      ta.SelectAll();
+      ta.Draw(canvasAgg);
+      ta.Free();
+
+      lbl := TFtLabel.Create(nil, 'Hello مرحبا، عالم!');
+      lbl.SetBounds(10, 154, 300, 40);
+      lbl.Selectable := True;
+      lbl.SelectWordAt(7);
+      AssertEquals('TFtLabel SelectWordAt extracts Arabic word without comma', 'مرحبا', lbl.SelectedText);
+      lbl.Draw(canvasAgg);
+      lbl.Free();
+    finally
+      canvasAgg.Free();
+    end;
+  finally
+    img.Free();
+  end;
+end;
+
 procedure TFtCanvasAndShapingTest.TestEGLWindowGPUCanvasGLMode();
 var
   win: TFtEGLWindow;
@@ -6406,6 +6516,211 @@ begin
   end;
 end;
 
+{ TFtXdndTest }
+
+procedure TFtXdndTest.HandleTestTabClose(Sender: TObject; TabIndex: Integer; var CanClose: Boolean);
+begin
+  FCancelTabCloseCalled := True;
+  CanClose := False;
+end;
+
+procedure TFtXdndTest.TestUriListParseAndBuild();
+var
+  raw, built: string;
+  parsed: TXdndStringArray;
+begin
+  raw := '# comment line' + #13#10 +
+         'file:///home/user/My%20Docs/notes%20%231.txt' + #13#10 +
+         '' + #10 +
+         'file://localhost/tmp/alpha' + #10;
+  parsed := FtXdndParseUriList(raw);
+  AssertEquals('Parsed 2 local paths from URI list', 2, Length(parsed));
+  AssertEquals('Decoded spaces and #', '/home/user/My Docs/notes #1.txt', parsed[0]);
+  AssertEquals('Decoded file://localhost/', '/tmp/alpha', parsed[1]);
+
+  built := FtXdndBuildUriList(['/tmp/a b.txt', '/var/log/test']);
+  AssertTrue('Built URI list encodes spaces', Pos('file:///tmp/a%20b.txt'#13#10, built) > 0);
+  AssertTrue('Built URI list includes second item', Pos('file:///var/log/test'#13#10, built) > 0);
+end;
+
+procedure TFtXdndTest.TestMimeAndModifierActions();
+begin
+  AssertTrue('Detects text/uri-list', FtXdndHasUriMime('text/plain'#10'text/uri-list'#10));
+  AssertFalse('Does not match partial uri string', FtXdndHasUriMime('text/uri-list-extra'));
+  AssertTrue('Detects utf8 text mime', FtXdndHasTextMime('text/plain;charset=utf-8'#10));
+
+  AssertEquals('Alt forces Ask', FT_DROP_ACTION_ASK,
+    FtXdndResolveActionFromModifiers(FT_KEY_MOD_ALT, FT_DROP_ACTION_COPY));
+  AssertEquals('Ctrl forces Copy', FT_DROP_ACTION_COPY,
+    FtXdndResolveActionFromModifiers(FT_KEY_MOD_CONTROL, FT_DROP_ACTION_MOVE));
+  AssertEquals('Shift forces Move', FT_DROP_ACTION_MOVE,
+    FtXdndResolveActionFromModifiers(FT_KEY_MOD_SHIFT, FT_DROP_ACTION_COPY));
+  AssertEquals('Ctrl+Shift chooses Link', FT_DROP_ACTION_LINK,
+    FtXdndResolveActionFromModifiers(FT_KEY_MOD_CONTROL or FT_KEY_MOD_SHIFT, FT_DROP_ACTION_COPY));
+end;
+
+procedure TFtXdndTest.TestWidgetHitTestAndDropHighlight();
+var
+  tbl: TFtTable;
+  iv: TFtIconView;
+  pb: TFtPathBar;
+  tv: TFtTreeView;
+  n1, n2: TFtTreeNode;
+  inArrow: Boolean;
+begin
+  tbl := TFtTable.Create(nil);
+  try
+    tbl.X := 0; tbl.Y := 0; tbl.Width := 400; tbl.Height := 200;
+    tbl.AddColumn('Name', 200);
+    tbl.AddRow(['alpha']);
+    tbl.AddRow(['beta']);
+    AssertEquals('Table hits row 0', 0, tbl.ItemAtPosition(20, Round(tbl.HeaderHeight) + 5));
+    tbl.DropHighlightRow := 1;
+    AssertEquals('DropHighlightRow set', 1, tbl.DropHighlightRow);
+  finally
+    tbl.Free();
+  end;
+
+  iv := TFtIconView.Create(nil);
+  try
+    iv.X := 0; iv.Y := 0; iv.Width := 400; iv.Height := 240;
+    iv.AddItem('one', nil);
+    iv.AddItem('two', nil);
+    AssertEquals('IconView hits item 0', 0, iv.ItemAtPosition(30, 30));
+    iv.DropHighlightIndex := 1;
+    AssertEquals('IconView DropHighlightIndex set', 1, iv.DropHighlightIndex);
+  finally
+    iv.Free();
+  end;
+
+  pb := TFtPathBar.Create(nil, '/home/user/docs');
+  try
+    pb.X := 0; pb.Y := 0; pb.Width := 500; pb.Height := 30;
+    AssertTrue('PathBar has >= 3 segments', pb.GetSegmentCount() >= 3);
+    AssertEquals('Root segment path is /', '/', pb.GetSegmentPath(0));
+    pb.DropHighlightSegment := 1;
+    AssertEquals('PathBar DropHighlightSegment set', 1, pb.DropHighlightSegment);
+  finally
+    pb.Free();
+  end;
+
+  tv := TFtTreeView.Create(nil);
+  try
+    tv.X := 0; tv.Y := 0; tv.Width := 200; tv.Height := 200;
+    n1 := tv.AddNode('Home');
+    n2 := tv.AddNode('Trash');
+    tv.RebuildVisibleNodes();
+    AssertSame('TreeView NodeAtPosition hits n1', n1, tv.NodeAtPosition(Round(tv.PaddingY) + 5, inArrow));
+    tv.DropHighlightNode := n2;
+    AssertSame('TreeView DropHighlightNode set', n2, tv.DropHighlightNode);
+  finally
+    tv.Free();
+  end;
+end;
+
+procedure TFtXdndTest.TestNotebookOnTabCloseCancel();
+var
+  nb: TFtNotebook;
+  cx, cy, cw, ch: Double;
+begin
+  nb := TFtNotebook.Create(nil);
+  try
+    nb.X := 0; nb.Y := 0; nb.Width := 400; nb.Height := 120;
+    nb.AddTab('Tab1', True);
+    nb.AddTab('Tab2', True);
+    FCancelTabCloseCalled := False;
+    nb.OnTabClose := @HandleTestTabClose;
+
+    AssertTrue('Close button rect found', nb.GetCloseButtonRect(1, cx, cy, cw, ch));
+    nb.MouseDown(Round(cx + cw * 0.5), Round(cy + ch * 0.5), 1);
+    nb.MouseUp(Round(cx + cw * 0.5), Round(cy + ch * 0.5), 1);
+
+    AssertTrue('OnTabClose fired', FCancelTabCloseCalled);
+    AssertEquals('Tab removal prevented when CanClose=False', 2, nb.PageCount);
+    nb.DropHighlightIndex := 0;
+    AssertEquals('Notebook DropHighlightIndex stored', 0, nb.DropHighlightIndex);
+  finally
+    nb.Free();
+  end;
+end;
+
+{ TFtMenuDisabledTest }
+
+procedure TFtMenuDisabledTest.TestDisabledMenuColorDiffersInLightAndDark();
+var
+  theme: TFtTheme;
+  savedDm: Boolean;
+  nrm, dis: TFtRgbColor;
+begin
+  theme := FtGetTheme();
+  savedDm := theme.DarkMode;
+  try
+    theme.DarkMode := False;
+    nrm := theme.GetMenuTextColor();
+    dis := theme.GetMenuDisabledTextColor();
+    AssertTrue('Light disabled menu text differs from normal menu text',
+      (Abs(nrm.R - dis.R) > 0.05) or (Abs(nrm.G - dis.G) > 0.05) or (Abs(nrm.B - dis.B) > 0.05));
+
+    theme.DarkMode := True;
+    nrm := theme.GetMenuTextColor();
+    dis := theme.GetMenuDisabledTextColor();
+    AssertTrue('Dark disabled menu text differs from normal menu text',
+      (Abs(nrm.R - dis.R) > 0.05) or (Abs(nrm.G - dis.G) > 0.05) or (Abs(nrm.B - dis.B) > 0.05));
+  finally
+    theme.DarkMode := savedDm;
+  end;
+end;
+
+procedure TFtMenuDisabledTest.TestDisabledMenuFallbackWithoutDisabledRule();
+var
+  savedTheme: string;
+  theme: TFtTheme;
+  savedDm: Boolean;
+  nrm, dis: TFtRgbColor;
+begin
+  theme := FtGetTheme();
+  savedTheme := FtGetThemeName();
+  savedDm := theme.DarkMode;
+  try
+    FtGetStyleSheet().LoadFromString(
+      'menu { background-color: #ffffff; color: #111111; }' + LineEnding +
+      'menu.dark { background-color: #202020; color: #eeeeee; }'
+    );
+    theme.DarkMode := False;
+    nrm := theme.GetMenuTextColor();
+    dis := theme.GetMenuDisabledTextColor();
+    AssertTrue('Light disabled menu falls back to grey even without menu:disabled CSS rule',
+      (Abs(nrm.R - dis.R) > 0.1) and (dis.R > 0.4));
+
+    theme.DarkMode := True;
+    nrm := theme.GetMenuTextColor();
+    dis := theme.GetMenuDisabledTextColor();
+    AssertTrue('Dark disabled menu falls back to grey even without menu.dark:disabled CSS rule',
+      (Abs(nrm.R - dis.R) > 0.1) and (dis.R < 0.6));
+  finally
+    theme.DarkMode := savedDm;
+    FtThemeManager().SetTheme(savedTheme);
+  end;
+end;
+
+procedure TFtMenuDisabledTest.TestMenuItemSetEnabledWorks();
+var
+  popup: TFtPopupMenu;
+  mi: TFtMenuItem;
+begin
+  popup := TFtPopupMenu.Create(nil);
+  try
+    mi := popup.AddItem('Action');
+    AssertTrue('Menu item starts enabled', mi.Enabled);
+    mi.Enabled := False;
+    AssertFalse('Menu item becomes disabled', mi.Enabled);
+    mi.Enabled := True;
+    AssertTrue('Menu item re-enables cleanly', mi.Enabled);
+  finally
+    popup.Free();
+  end;
+end;
+
 
 begin
   Application := TTestRunner.Create(nil);
@@ -6425,6 +6740,8 @@ begin
     RegisterTest(TFtWindowBackgroundRadiusTest);
     RegisterTest(TFtRoundedInputRegionTest);
     RegisterTest(TFtPopupDismissTest);
+    RegisterTest(TFtXdndTest);
+    RegisterTest(TFtMenuDisabledTest);
     Application.Initialize;
     Application.Run;
   finally
