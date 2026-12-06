@@ -339,9 +339,13 @@ begin
   svgDark := FtGetIconSvg('new-folder', True);
   AssertTrue('New-folder dark contains #cbd5e1', Pos('#cbd5e1', svgDark) > 0);
 
-  // Outline icons also adapt
+  // Outline icons also adapt and synthesize -white selected variants
   svgDark := FtGetIconSvg('outline-home', True);
   AssertTrue('Outline-home dark contains #cbd5e1', Pos('#cbd5e1', svgDark) > 0);
+  AssertTrue('HasIcon resolves outline-home-white', FtIconManager().HasIcon('outline-home-white'));
+  svgDark := FtGetIconSvg('outline-home-white', False);
+  AssertTrue('Outline-home-white contains #ffffff', Pos('#ffffff', svgDark) > 0);
+  AssertFalse('Outline-home-white does not contain #64748b', Pos('#64748b', svgDark) > 0);
 
   // Custom monochrome colors
   FtIconManager().SetMonochromeColors('#123456', '#abcdef');
@@ -5240,6 +5244,10 @@ begin
       devNode := dlg.PlacesTree.Root.Children[dlg.PlacesTree.Root.ChildCount - 1];
       AssertEquals('First section Computer', 'Computer', compNode.Text);
       AssertTrue('Computer is header', compNode.IsHeader);
+      AssertTrue('Computer place node has Icon', compNode.ChildCount > 0);
+      AssertNotNull('Place node Icon assigned', compNode.Children[0].Icon);
+      AssertNotNull('Place node IconSelected assigned', compNode.Children[0].IconSelected);
+      AssertTrue('Place node IconSelected differs from Icon', compNode.Children[0].IconSelected <> compNode.Children[0].Icon);
       AssertEquals('Last section Devices', 'Devices', devNode.Text);
       AssertTrue('Devices is header', devNode.IsHeader);
 

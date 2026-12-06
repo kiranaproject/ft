@@ -186,8 +186,15 @@ begin
 end;
 
 function TFtIconManager.HasIcon(const AName: string): Boolean;
+var
+  lowerName: string;
 begin
-  Result := FIcons.IndexOf(LowerCase(Trim(AName))) >= 0;
+  lowerName := LowerCase(Trim(AName));
+  if FIcons.IndexOf(lowerName) >= 0 then
+    Exit(True);
+  if (Length(lowerName) > 6) and (Copy(lowerName, Length(lowerName) - 5, 6) = '-white') then
+    Exit(HasIcon(Copy(lowerName, 1, Length(lowerName) - 6)));
+  Result := False;
 end;
 
 procedure TFtIconManager.SetMonochromeColors(const ALightColor, ADarkColor: string);
@@ -198,14 +205,27 @@ end;
 
 function TFtIconManager.GetIconSvg(const AName: string; ADarkMode: Boolean = False): string;
 var
-  lowerName: string;
+  lowerName, baseSvg: string;
   idx: Integer;
   item: TFtIconItem;
 begin
   Result := '';
   lowerName := LowerCase(Trim(AName));
   idx := FIcons.IndexOf(lowerName);
-  if idx < 0 then Exit;
+  if idx < 0 then
+  begin
+    if (Length(lowerName) > 6) and (Copy(lowerName, Length(lowerName) - 5, 6) = '-white') then
+    begin
+      baseSvg := GetIconSvg(Copy(lowerName, 1, Length(lowerName) - 6), False);
+      if baseSvg <> '' then
+      begin
+        Result := StringReplace(baseSvg, FMonochromeLightColor, '#ffffff', [rfReplaceAll, rfIgnoreCase]);
+        if FMonochromeLightColor <> '#64748b' then
+          Result := StringReplace(Result, '#64748b', '#ffffff', [rfReplaceAll, rfIgnoreCase]);
+      end;
+    end;
+    Exit;
+  end;
 
   item := TFtIconItem(FIcons.Objects[idx]);
   if (item.SvgLight = '') and (item.ResLight <> '') then

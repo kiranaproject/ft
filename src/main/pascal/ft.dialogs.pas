@@ -116,6 +116,19 @@ type
     ftdvmGrid = 1
   );
 
+  TFtPlaceIconKind = (
+    pikHome,
+    pikDesktop,
+    pikDocuments,
+    pikDownloads,
+    pikPictures,
+    pikMusic,
+    pikDrive,
+    pikVideos,
+    pikTrash,
+    pikBookmark
+  );
+
   { TFtFileDialog — main file picker window }
   TFtFileDialog = class
   private
@@ -173,17 +186,9 @@ type
     FPendingNavigate: string;
 
     { Cached icon bitmaps }
-    FIconCache:       TStringList;
-    FIconHome:        TFloriaImage;
-    FIconDesktop:     TFloriaImage;
-    FIconDocuments:   TFloriaImage;
-    FIconDownloads:   TFloriaImage;
-    FIconPictures:    TFloriaImage;
-    FIconMusic:       TFloriaImage;
-    FIconDrive:       TFloriaImage;
-    FIconVideos:      TFloriaImage;
-    FIconTrash:       TFloriaImage;
-    FIconBookmark:    TFloriaImage;
+    FIconCache:          TStringList;
+    FPlaceIcons:         array[TFtPlaceIconKind] of TFloriaImage;
+    FPlaceIconsSelected: array[TFtPlaceIconKind] of TFloriaImage;
 
     procedure InitIcons();
     procedure FreeIcons();
@@ -509,31 +514,39 @@ end;
 { ─────────────────────── TFtFileDialog ─────────────────────────────────── }
 
 procedure TFtFileDialog.InitIcons();
+const
+  PLACE_ICON_NAMES: array[TFtPlaceIconKind] of string = (
+    'outline-home',
+    'outline-desktop',
+    'outline-documents',
+    'outline-downloads',
+    'outline-pictures',
+    'outline-music',
+    'outline-drive',
+    'outline-videos',
+    'outline-trash',
+    'outline-bookmark'
+  );
 var
-  isDark: Boolean;
+  k: TFtPlaceIconKind;
 begin
-  isDark := FtGetDarkMode();
   if FIconCache = nil then
   begin
     FIconCache := TStringList.Create();
     FIconCache.Sorted := True;
     FIconCache.Duplicates := dupIgnore;
   end;
-  FIconHome        := FtGetIconBitmap('outline-home', 16, 16, isDark);
-  FIconDesktop     := FtGetIconBitmap('outline-desktop', 16, 16, isDark);
-  FIconDocuments   := FtGetIconBitmap('outline-documents', 16, 16, isDark);
-  FIconDownloads   := FtGetIconBitmap('outline-downloads', 16, 16, isDark);
-  FIconPictures    := FtGetIconBitmap('outline-pictures', 16, 16, isDark);
-  FIconMusic       := FtGetIconBitmap('outline-music', 16, 16, isDark);
-  FIconDrive       := FtGetIconBitmap('outline-drive', 16, 16, isDark);
-  FIconVideos      := FtGetIconBitmap('outline-videos', 16, 16, isDark);
-  FIconTrash       := FtGetIconBitmap('outline-trash', 16, 16, isDark);
-  FIconBookmark    := FtGetIconBitmap('outline-bookmark', 16, 16, isDark);
+  for k := Low(TFtPlaceIconKind) to High(TFtPlaceIconKind) do
+  begin
+    FPlaceIcons[k] := FtGetIconBitmap(PLACE_ICON_NAMES[k], 16, 16, False);
+    FPlaceIconsSelected[k] := FtGetIconBitmap(PLACE_ICON_NAMES[k] + '-white', 16, 16, False);
+  end;
 end;
 
 procedure TFtFileDialog.FreeIcons();
 var
   i: Integer;
+  k: TFtPlaceIconKind;
 begin
   if Assigned(FIconCache) then
   begin
@@ -542,16 +555,11 @@ begin
         TFloriaImage(FIconCache.Objects[i]).Free();
     FreeAndNil(FIconCache);
   end;
-  if Assigned(FIconHome) then FreeAndNil(FIconHome);
-  if Assigned(FIconDesktop) then FreeAndNil(FIconDesktop);
-  if Assigned(FIconDocuments) then FreeAndNil(FIconDocuments);
-  if Assigned(FIconDownloads) then FreeAndNil(FIconDownloads);
-  if Assigned(FIconPictures) then FreeAndNil(FIconPictures);
-  if Assigned(FIconMusic) then FreeAndNil(FIconMusic);
-  if Assigned(FIconDrive) then FreeAndNil(FIconDrive);
-  if Assigned(FIconVideos) then FreeAndNil(FIconVideos);
-  if Assigned(FIconTrash) then FreeAndNil(FIconTrash);
-  if Assigned(FIconBookmark) then FreeAndNil(FIconBookmark);
+  for k := Low(TFtPlaceIconKind) to High(TFtPlaceIconKind) do
+  begin
+    if Assigned(FPlaceIcons[k]) then FreeAndNil(FPlaceIcons[k]);
+    if Assigned(FPlaceIconsSelected[k]) then FreeAndNil(FPlaceIconsSelected[k]);
+  end;
 end;
 
 function TFtFileDialog.GetCachedIcon(const AIconName: string; ASize: Integer): TFloriaImage;
@@ -1084,7 +1092,7 @@ var
       FreeAllNodeData(ANode.Children[j]);
   end;
 
-  procedure AddPlace(AParent: TFtTreeNode; const ALabel, APath: string; AIcon: TFloriaImage);
+  procedure AddPlace(AParent: TFtTreeNode; const ALabel, APath: string; AKind: TFtPlaceIconKind);
   var
     pathBuf: PChar;
   begin
@@ -1092,7 +1100,8 @@ var
       Exit;
     node := FPlacesTree.AddNode(ALabel, AParent);
     node.Expanded := True;
-    node.Icon := AIcon;
+    node.Icon := FPlaceIcons[AKind];
+    node.IconSelected := FPlaceIconsSelected[AKind];
     GetMem(pathBuf, Length(APath) + 1);
     Move(Pointer(APath)^, pathBuf^, Length(APath));
     pathBuf[Length(APath)] := #0;
@@ -1158,15 +1167,15 @@ begin
   compNode.IsHeader := True;
   compNode.Expanded := True;
 
-  AddPlace(compNode, 'Home',      homeDir, FIconHome);
-  AddPlace(compNode, 'Desktop',   homeDir + '/Desktop', FIconDesktop);
-  AddPlace(compNode, 'Documents', homeDir + '/Documents', FIconDocuments);
-  AddPlace(compNode, 'Downloads', homeDir + '/Downloads', FIconDownloads);
-  AddPlace(compNode, 'Pictures',  homeDir + '/Pictures', FIconPictures);
-  AddPlace(compNode, 'Music',     homeDir + '/Music', FIconMusic);
-  AddPlace(compNode, 'Videos',    homeDir + '/Videos', FIconVideos);
-  AddPlace(compNode, 'Root',      '/', FIconDrive);
-  AddPlace(compNode, 'Trash',     homeDir + '/.local/share/Trash/files', FIconTrash);
+  AddPlace(compNode, 'Home',      homeDir, pikHome);
+  AddPlace(compNode, 'Desktop',   homeDir + '/Desktop', pikDesktop);
+  AddPlace(compNode, 'Documents', homeDir + '/Documents', pikDocuments);
+  AddPlace(compNode, 'Downloads', homeDir + '/Downloads', pikDownloads);
+  AddPlace(compNode, 'Pictures',  homeDir + '/Pictures', pikPictures);
+  AddPlace(compNode, 'Music',     homeDir + '/Music', pikMusic);
+  AddPlace(compNode, 'Videos',    homeDir + '/Videos', pikVideos);
+  AddPlace(compNode, 'Root',      '/', pikDrive);
+  AddPlace(compNode, 'Trash',     homeDir + '/.local/share/Trash/files', pikTrash);
 
   { Bookmarks from ~/.config/gtk-3.0/bookmarks }
   bkmkFile := homeDir + '/.config/gtk-3.0/bookmarks';
@@ -1209,7 +1218,7 @@ begin
              (bPath <> homeDir + '/Music') and
              (bPath <> homeDir + '/Videos') and
              DirectoryExists(bPath) then
-            AddPlace(compNode, bLabel, bPath, FIconBookmark);
+            AddPlace(compNode, bLabel, bPath, pikBookmark);
         end;
       end;
       CloseFile(tf);
@@ -1255,7 +1264,7 @@ begin
               seenMounts.Add(mnt);
               bLabel := ExtractFileName(mnt);
               if bLabel = '' then bLabel := mnt;
-              AddPlace(devNode, bLabel, mnt, FIconDrive);
+              AddPlace(devNode, bLabel, mnt, pikDrive);
               Inc(devCount);
             end;
           end;
@@ -1268,7 +1277,7 @@ begin
   end;
 
   if devCount = 0 then
-    AddPlace(devNode, 'File System', '/', FIconDrive);
+    AddPlace(devNode, 'File System', '/', pikDrive);
 
   FPlacesTree.RebuildVisibleNodes();
 end;
