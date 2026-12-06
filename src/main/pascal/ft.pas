@@ -7,51 +7,53 @@ uses
   cthreads,
   {$ENDIF}
   ctypes, SysUtils, Types, Math,
-  Ft.Window,
-  Ft.Backend.X11,
-  Ft.Backend.EGL,
+  Floria.Toolkit.Types,
+  Floria.Toolkit.Window,
+  Floria.Toolkit.Backend.X11,
+  Floria.Toolkit.Backend.EGL,
   Floria.Font,
-  Ft.Widget,
-  Ft.Widget.Buttons,
-  Ft.Widget.Switches,
-  Ft.Widget.Texts,
-  Ft.Widget.TextInputs,
-  Ft.Widget.TextAreas,
-  Ft.Widget.ScrollBars,
-  Ft.Widget.Containers,
-  Ft.Widget.Menus,
-  Ft.Widget.Selectors,
-  Ft.Widget.Meters,
-  Ft.Theme,
-  Ft.Css,
-  Ft.Animation,
-  Ft.Canvas,
+  Floria.Toolkit.Widget,
+  Floria.Toolkit.Widget.Buttons,
+  Floria.Toolkit.Widget.Switches,
+  Floria.Toolkit.Widget.Texts,
+  Floria.Toolkit.Widget.TextInputs,
+  Floria.Toolkit.Widget.TextAreas,
+  Floria.Toolkit.Widget.ScrollBars,
+  Floria.Toolkit.Widget.Containers,
+  Floria.Toolkit.Widget.Menus,
+  Floria.Toolkit.Widget.Selectors,
+  Floria.Toolkit.Widget.Meters,
+  Floria.Toolkit.Theme,
+  Floria.Toolkit.Css,
+  Floria.Toolkit.Animation,
+  Floria.Toolkit.Canvas,
   Floria.Canvas.CPU,
   Floria.Image.Core,
   Floria.Image.BMP,
   Floria.Image.PNG,
   Floria.Image.JPEG,
   Floria.Image.WebP,
-  Ft.Widget.Images,
+  Floria.Toolkit.Widget.Images,
   Floria.SVG.Rasterizer,
   Floria.SVG.DOM,
   Floria.SVG.Parser,
-  Ft.Widget.Tabs,
-  Ft.Widget.Splitters,
-  Ft.Widget.TreeViews,
-  Ft.Widget.Tables,
-  Ft.Widget.IconViews,
-  Ft.Widget.PathBars,
-  Ft.Widget.UrlBars,
-  Ft.Dialogs,
-  Ft.Icons,
-  Ft.Gpu,
-  Ft.Widget.Layouts,
-  Ft.Widget.DrawingAreas,
-  Ft.Widget.Rulers,
-  Ft.Widget.Scrubbers,
-  Ft.Camera,
-  Ft.Xdnd;
+  Floria.Toolkit.Widget.Tabs,
+  Floria.Toolkit.Widget.Splitters,
+  Floria.Toolkit.Widget.TreeViews,
+  Floria.Toolkit.Widget.Tables,
+  Floria.Toolkit.Widget.IconViews,
+  Floria.Toolkit.Widget.PathBars,
+  Floria.Toolkit.Widget.UrlBars,
+  Floria.Toolkit.Dialogs,
+  Floria.Toolkit.Icons,
+  Floria.Toolkit.Gpu,
+  Floria.Toolkit.Widget.Layouts,
+  Floria.Toolkit.Widget.DrawingAreas,
+  Floria.Toolkit.Widget.Rulers,
+  Floria.Toolkit.Widget.Scrubbers,
+  Floria.Toolkit.Camera,
+  Floria.Toolkit.Xdnd,
+  Ft.Cabi.Callbacks;
 
 var
   gLastPathBarSegPath: AnsiString;
@@ -202,8 +204,12 @@ procedure ft_window_on_gl_draw(window: Pointer; callback: TFtWindowGLDrawCallbac
 begin
   if Assigned(window) and (TObject(window) is TFtEGLWindow) then
   begin
-    TFtEGLWindow(window).CGLDrawCallback := callback;
-    TFtEGLWindow(window).CGLDrawUserData := user_data;
+    CabiRelayFor(TFtWidget(window)).WinGLDrawCb := callback;
+    CabiRelayFor(TFtWidget(window)).WinGLDrawUd := user_data;
+    if Assigned(callback) then
+      TFtEGLWindow(window).OnGLDraw := @CabiRelayFor(TFtWidget(window)).HandleWinGLDraw
+    else
+      TFtEGLWindow(window).OnGLDraw := nil;
   end;
 end;
 
@@ -215,37 +221,53 @@ end;
 
 procedure ft_window_on_mouse_down(window: Pointer; callback: TFtWindowMouseCallback; user_data: Pointer); cdecl; export;
 begin
-  if Assigned(window) and (TObject(window) is TFtWindow) then
+  if Assigned(window) and (TObject(window) is TFtCustomWindow) then
   begin
-    TFtWindow(window).OnWindowMouseDown := callback;
-    TFtWindow(window).WindowUserData := user_data;
+    CabiRelayFor(TFtWidget(window)).WinMouseDownCb := callback;
+    CabiRelayFor(TFtWidget(window)).WinMouseDownUd := user_data;
+    if Assigned(callback) then
+      TFtCustomWindow(window).OnMouseDown := @CabiRelayFor(TFtWidget(window)).HandleWinMouseDown
+    else
+      TFtCustomWindow(window).OnMouseDown := nil;
   end;
 end;
 
 procedure ft_window_on_mouse_up(window: Pointer; callback: TFtWindowMouseCallback; user_data: Pointer); cdecl; export;
 begin
-  if Assigned(window) and (TObject(window) is TFtWindow) then
+  if Assigned(window) and (TObject(window) is TFtCustomWindow) then
   begin
-    TFtWindow(window).OnWindowMouseUp := callback;
-    TFtWindow(window).WindowUserData := user_data;
+    CabiRelayFor(TFtWidget(window)).WinMouseUpCb := callback;
+    CabiRelayFor(TFtWidget(window)).WinMouseUpUd := user_data;
+    if Assigned(callback) then
+      TFtCustomWindow(window).OnMouseUp := @CabiRelayFor(TFtWidget(window)).HandleWinMouseUp
+    else
+      TFtCustomWindow(window).OnMouseUp := nil;
   end;
 end;
 
 procedure ft_window_on_mouse_move(window: Pointer; callback: TFtWindowMouseMoveCallback; user_data: Pointer); cdecl; export;
 begin
-  if Assigned(window) and (TObject(window) is TFtWindow) then
+  if Assigned(window) and (TObject(window) is TFtCustomWindow) then
   begin
-    TFtWindow(window).OnWindowMouseMove := callback;
-    TFtWindow(window).WindowUserData := user_data;
+    CabiRelayFor(TFtWidget(window)).WinMouseMoveCb := callback;
+    CabiRelayFor(TFtWidget(window)).WinMouseMoveUd := user_data;
+    if Assigned(callback) then
+      TFtCustomWindow(window).OnMouseMove := @CabiRelayFor(TFtWidget(window)).HandleWinMouseMove
+    else
+      TFtCustomWindow(window).OnMouseMove := nil;
   end;
 end;
 
 procedure ft_window_on_key(window: Pointer; callback: TFtWindowKeyCallback; user_data: Pointer); cdecl; export;
 begin
-  if Assigned(window) and (TObject(window) is TFtWindow) then
+  if Assigned(window) and (TObject(window) is TFtCustomWindow) then
   begin
-    TFtWindow(window).OnWindowKey := callback;
-    TFtWindow(window).WindowUserData := user_data;
+    CabiRelayFor(TFtWidget(window)).WinKeyCb := callback;
+    CabiRelayFor(TFtWidget(window)).WinKeyUd := user_data;
+    if Assigned(callback) then
+      TFtCustomWindow(window).OnWindowKey := @CabiRelayFor(TFtWidget(window)).HandleWinKey
+    else
+      TFtCustomWindow(window).OnWindowKey := nil;
   end;
 end;
 
@@ -256,71 +278,95 @@ end;
 
 procedure ft_window_on_resize(window: Pointer; callback: TFtWindowResizeCallback; user_data: Pointer); cdecl; export;
 begin
-  if Assigned(window) and (TObject(window) is TFtWindow) then
+  if Assigned(window) and (TObject(window) is TFtCustomWindow) then
   begin
-    TFtWindow(window).OnWindowResize := callback;
-    TFtWindow(window).WindowUserData := user_data;
+    CabiRelayFor(TFtWidget(window)).WinResizeCb := callback;
+    CabiRelayFor(TFtWidget(window)).WinResizeUd := user_data;
+    if Assigned(callback) then
+      TFtCustomWindow(window).OnResize := @CabiRelayFor(TFtWidget(window)).HandleWinResize
+    else
+      TFtCustomWindow(window).OnResize := nil;
   end;
 end;
 
 procedure ft_window_on_close(window: Pointer; callback: TFtWindowCloseCallback; user_data: Pointer); cdecl; export;
 begin
-  if FtIsValidWidget(window) and (TObject(window) is TFtWindow) then
+  if FtIsValidWidget(window) and (TObject(window) is TFtCustomWindow) then
   begin
-    TFtWindow(window).OnCloseCallback := callback;
-    TFtWindow(window).OnCloseUserData := user_data;
+    CabiRelayFor(TFtWidget(window)).WinCloseCb := callback;
+    CabiRelayFor(TFtWidget(window)).WinCloseUd := user_data;
+    if Assigned(callback) then
+      TFtCustomWindow(window).OnClose := @CabiRelayFor(TFtWidget(window)).HandleWinClose
+    else
+      TFtCustomWindow(window).OnClose := nil;
   end;
 end;
 
 procedure ft_window_on_drop_enter(window: Pointer; callback: TFtWindowDropEnterCallback; user_data: Pointer); cdecl; export;
 begin
-  if FtIsValidWidget(window) and (TObject(window) is TFtWindow) then
+  if FtIsValidWidget(window) and (TObject(window) is TFtCustomWindow) then
   begin
-    TFtWindow(window).OnDropEnterCb := callback;
-    TFtWindow(window).DropUserData := user_data;
+    CabiRelayFor(TFtWidget(window)).WinDropEnterCb := callback;
+    CabiRelayFor(TFtWidget(window)).WinDropEnterUd := user_data;
+    if Assigned(callback) then
+      TFtCustomWindow(window).OnDropEnter := @CabiRelayFor(TFtWidget(window)).HandleWinDropEnter
+    else
+      TFtCustomWindow(window).OnDropEnter := nil;
   end;
 end;
 
 procedure ft_window_on_drop_over(window: Pointer; callback: TFtWindowDropOverCallback; user_data: Pointer); cdecl; export;
 begin
-  if FtIsValidWidget(window) and (TObject(window) is TFtWindow) then
+  if FtIsValidWidget(window) and (TObject(window) is TFtCustomWindow) then
   begin
-    TFtWindow(window).OnDropOverCb := callback;
-    TFtWindow(window).DropUserData := user_data;
+    CabiRelayFor(TFtWidget(window)).WinDropOverCb := callback;
+    CabiRelayFor(TFtWidget(window)).WinDropOverUd := user_data;
+    if Assigned(callback) then
+      TFtCustomWindow(window).OnDropOver := @CabiRelayFor(TFtWidget(window)).HandleWinDropOver
+    else
+      TFtCustomWindow(window).OnDropOver := nil;
   end;
 end;
 
 procedure ft_window_on_drop_leave(window: Pointer; callback: TFtWindowDropLeaveCallback; user_data: Pointer); cdecl; export;
 begin
-  if FtIsValidWidget(window) and (TObject(window) is TFtWindow) then
+  if FtIsValidWidget(window) and (TObject(window) is TFtCustomWindow) then
   begin
-    TFtWindow(window).OnDropLeaveCb := callback;
-    TFtWindow(window).DropUserData := user_data;
+    CabiRelayFor(TFtWidget(window)).WinDropLeaveCb := callback;
+    CabiRelayFor(TFtWidget(window)).WinDropLeaveUd := user_data;
+    if Assigned(callback) then
+      TFtCustomWindow(window).OnDropLeave := @CabiRelayFor(TFtWidget(window)).HandleWinDropLeave
+    else
+      TFtCustomWindow(window).OnDropLeave := nil;
   end;
 end;
 
 procedure ft_window_on_drop_data(window: Pointer; callback: TFtWindowDropDataCallback; user_data: Pointer); cdecl; export;
 begin
-  if FtIsValidWidget(window) and (TObject(window) is TFtWindow) then
+  if FtIsValidWidget(window) and (TObject(window) is TFtCustomWindow) then
   begin
-    TFtWindow(window).OnDropDataCb := callback;
-    TFtWindow(window).DropUserData := user_data;
+    CabiRelayFor(TFtWidget(window)).WinDropDataCb := callback;
+    CabiRelayFor(TFtWidget(window)).WinDropDataUd := user_data;
+    if Assigned(callback) then
+      TFtCustomWindow(window).OnDropData := @CabiRelayFor(TFtWidget(window)).HandleWinDropData
+    else
+      TFtCustomWindow(window).OnDropData := nil;
   end;
 end;
 
 function ft_window_begin_drag_uris(window: Pointer; uris: PAnsiChar; allowed_actions: cint32): cint32; cdecl; export;
 begin
   Result := 0;
-  if FtIsValidWidget(window) and (TObject(window) is TFtWindow) and Assigned(uris) then
-    Result := cint32(TFtWindow(window).BeginDragUris(StrPas(uris), allowed_actions));
+  if FtIsValidWidget(window) and (TObject(window) is TFtCustomWindow) and Assigned(uris) then
+    Result := cint32(TFtCustomWindow(window).BeginDragUris(StrPas(uris), allowed_actions));
 end;
 
 procedure ft_widget_invalidate(widget: Pointer); cdecl; export;
 begin
   if Assigned(widget) then
   begin
-    if TObject(widget) is TFtWindow then
-      TFtWindow(widget).Invalidate()
+    if TObject(widget) is TFtCustomWindow then
+      TFtCustomWindow(widget).Invalidate()
     else if TObject(widget) is TFtWidget then
       TFtWidget(widget).Invalidate();
   end;
@@ -328,8 +374,8 @@ end;
 
 procedure ft_window_repaint(window: Pointer); cdecl; export;
 begin
-  if Assigned(window) and (TObject(window) is TFtWindow) then
-    TFtWindow(window).Repaint();
+  if Assigned(window) and (TObject(window) is TFtCustomWindow) then
+    TFtCustomWindow(window).Repaint();
 end;
 
 procedure ft_widget_show(widget: Pointer); cdecl; export;
@@ -366,25 +412,25 @@ end;
 
 procedure ft_window_set_title(window: Pointer; title: PChar); cdecl; export;
 begin
-  if Assigned(window) and (TObject(window) is TFtWindow) then
-    TFtWindow(window).SetTitle(StrPas(title));
+  if Assigned(window) and (TObject(window) is TFtCustomWindow) then
+    TFtCustomWindow(window).SetTitle(StrPas(title));
 end;
 
 procedure ft_window_set_window_class(window: Pointer; class_name: PChar); cdecl; export;
 begin
-  if Assigned(window) and (TObject(window) is TFtWindow) then
-    TFtWindow(window).WindowClass := StrPas(class_name);
+  if Assigned(window) and (TObject(window) is TFtCustomWindow) then
+    TFtCustomWindow(window).WindowClass := StrPas(class_name);
 end;
 
 procedure ft_window_set_borderless(window: Pointer; borderless: cint32); cdecl; export;
 begin
-  if Assigned(window) and (TObject(window) is TFtWindow) then
-    TFtWindow(window).SetBorderless(borderless <> 0);
+  if Assigned(window) and (TObject(window) is TFtCustomWindow) then
+    TFtCustomWindow(window).SetBorderless(borderless <> 0);
 end;
 
 function ft_window_get_borderless(window: Pointer): cint32; cdecl; export;
 begin
-  if Assigned(window) and (TObject(window) is TFtWindow) and TFtWindow(window).Borderless then
+  if Assigned(window) and (TObject(window) is TFtCustomWindow) and TFtCustomWindow(window).Borderless then
     Result := 1
   else
     Result := 0;
@@ -392,13 +438,13 @@ end;
 
 procedure ft_window_set_skip_taskbar(window: Pointer; skip_taskbar: cint32); cdecl; export;
 begin
-  if Assigned(window) and (TObject(window) is TFtWindow) then
-    TFtWindow(window).SetSkipTaskbar(skip_taskbar <> 0);
+  if Assigned(window) and (TObject(window) is TFtCustomWindow) then
+    TFtCustomWindow(window).SetSkipTaskbar(skip_taskbar <> 0);
 end;
 
 function ft_window_get_skip_taskbar(window: Pointer): cint32; cdecl; export;
 begin
-  if Assigned(window) and (TObject(window) is TFtWindow) and TFtWindow(window).SkipTaskbar then
+  if Assigned(window) and (TObject(window) is TFtCustomWindow) and TFtCustomWindow(window).SkipTaskbar then
     Result := 1
   else
     Result := 0;
@@ -406,25 +452,25 @@ end;
 
 procedure ft_window_set_window_type(window: Pointer; window_type: cint32); cdecl; export;
 begin
-  if Assigned(window) and (TObject(window) is TFtWindow) then
+  if Assigned(window) and (TObject(window) is TFtCustomWindow) then
   begin
     if (window_type >= Ord(Low(TFtWindowType))) and (window_type <= Ord(High(TFtWindowType))) then
-      TFtWindow(window).SetWindowType(TFtWindowType(window_type));
+      TFtCustomWindow(window).SetWindowType(TFtWindowType(window_type));
   end;
 end;
 
 function ft_window_get_window_type(window: Pointer): cint32; cdecl; export;
 begin
-  if Assigned(window) and (TObject(window) is TFtWindow) then
-    Result := Ord(TFtWindow(window).WindowType)
+  if Assigned(window) and (TObject(window) is TFtCustomWindow) then
+    Result := Ord(TFtCustomWindow(window).WindowType)
   else
     Result := Ord(ftwtNormal);
 end;
 
 procedure ft_window_set_position(window: Pointer; x, y: cint32); cdecl; export;
 begin
-  if Assigned(window) and (TObject(window) is TFtWindow) then
-    TFtWindow(window).SetPosition(x, y);
+  if Assigned(window) and (TObject(window) is TFtCustomWindow) then
+    TFtCustomWindow(window).SetPosition(x, y);
 end;
 
 // Resize a window in place. Deliberately not a create/destroy pair: destroying the
@@ -433,8 +479,8 @@ end;
 // its contents needs this.
 procedure ft_window_set_size(window: Pointer; w, h: cint32); cdecl; export;
 begin
-  if Assigned(window) and (TObject(window) is TFtWindow) then
-    TFtWindow(window).Resize(w, h);
+  if Assigned(window) and (TObject(window) is TFtCustomWindow) then
+    TFtCustomWindow(window).Resize(w, h);
 end;
 
 procedure ft_window_get_position(window: Pointer; out_x, out_y: pcint32); cdecl; export;
@@ -443,8 +489,8 @@ var
 begin
   wx := 0;
   wy := 0;
-  if Assigned(window) and (TObject(window) is TFtWindow) then
-    TFtWindow(window).GetPosition(wx, wy);
+  if Assigned(window) and (TObject(window) is TFtCustomWindow) then
+    TFtCustomWindow(window).GetPosition(wx, wy);
   if Assigned(out_x) then
     out_x^ := wx;
   if Assigned(out_y) then
@@ -453,41 +499,41 @@ end;
 
 procedure ft_window_set_opacity(window: Pointer; opacity: cdouble); cdecl; export;
 begin
-  if Assigned(window) and (TObject(window) is TFtWindow) then
-    TFtWindow(window).SetWindowOpacity(opacity);
+  if Assigned(window) and (TObject(window) is TFtCustomWindow) then
+    TFtCustomWindow(window).SetWindowOpacity(opacity);
 end;
 
 function ft_window_get_opacity(window: Pointer): cdouble; cdecl; export;
 begin
-  if Assigned(window) and (TObject(window) is TFtWindow) then
-    Result := TFtWindow(window).GetWindowOpacity()
+  if Assigned(window) and (TObject(window) is TFtCustomWindow) then
+    Result := TFtCustomWindow(window).GetWindowOpacity()
   else
     Result := 1.0;
 end;
 
 procedure ft_window_set_background_opacity(window: Pointer; opacity: cdouble); cdecl; export;
 begin
-  if Assigned(window) and (TObject(window) is TFtWindow) then
-    TFtWindow(window).SetBackgroundOpacity(opacity);
+  if Assigned(window) and (TObject(window) is TFtCustomWindow) then
+    TFtCustomWindow(window).SetBackgroundOpacity(opacity);
 end;
 
 function ft_window_get_background_opacity(window: Pointer): cdouble; cdecl; export;
 begin
-  if Assigned(window) and (TObject(window) is TFtWindow) then
-    Result := TFtWindow(window).GetBackgroundOpacity()
+  if Assigned(window) and (TObject(window) is TFtCustomWindow) then
+    Result := TFtCustomWindow(window).GetBackgroundOpacity()
   else
     Result := 1.0;
 end;
 
 procedure ft_window_set_background_blur(window: Pointer; blur: cint32); cdecl; export;
 begin
-  if Assigned(window) and (TObject(window) is TFtWindow) then
-    TFtWindow(window).SetBackgroundBlur(blur <> 0);
+  if Assigned(window) and (TObject(window) is TFtCustomWindow) then
+    TFtCustomWindow(window).SetBackgroundBlur(blur <> 0);
 end;
 
 function ft_window_get_background_blur(window: Pointer): cint32; cdecl; export;
 begin
-  if Assigned(window) and (TObject(window) is TFtWindow) and TFtWindow(window).GetBackgroundBlur() then
+  if Assigned(window) and (TObject(window) is TFtCustomWindow) and TFtCustomWindow(window).GetBackgroundBlur() then
     Result := 1
   else
     Result := 0;
@@ -495,13 +541,13 @@ end;
 
 procedure ft_window_set_extended_client_area(window: Pointer; eca: cint32); cdecl; export;
 begin
-  if Assigned(window) and (TObject(window) is TFtWindow) then
-    TFtWindow(window).SetExtendedClientArea(eca <> 0);
+  if Assigned(window) and (TObject(window) is TFtCustomWindow) then
+    TFtCustomWindow(window).SetExtendedClientArea(eca <> 0);
 end;
 
 function ft_window_get_extended_client_area(window: Pointer): cint32; cdecl; export;
 begin
-  if Assigned(window) and (TObject(window) is TFtWindow) and TFtWindow(window).ExtendedClientArea then
+  if Assigned(window) and (TObject(window) is TFtCustomWindow) and TFtCustomWindow(window).ExtendedClientArea then
     Result := 1
   else
     Result := 0;
@@ -511,8 +557,8 @@ procedure ft_window_get_controls_inset(window: Pointer; left, right, top, bottom
 var
   ins: TFtWindowControlsInset;
 begin
-  if Assigned(window) and (TObject(window) is TFtWindow) then
-    ins := TFtWindow(window).WindowControlsInset
+  if Assigned(window) and (TObject(window) is TFtCustomWindow) then
+    ins := TFtCustomWindow(window).WindowControlsInset
   else
     FillChar(ins, SizeOf(ins), 0);
   if Assigned(left) then left^ := ins.Left;
@@ -523,83 +569,91 @@ end;
 
 procedure ft_window_on_controls_inset_changed(window: Pointer; callback: TFtWindowControlsInsetCallback; user_data: Pointer); cdecl; export;
 begin
-  if Assigned(window) and (TObject(window) is TFtWindow) then
+  if Assigned(window) and (TObject(window) is TFtCustomWindow) then
   begin
-    TFtWindow(window).OnControlsInsetCallback := callback;
-    TFtWindow(window).OnControlsInsetUserData := user_data;
+    CabiRelayFor(TFtWidget(window)).WinControlsInsetCb := callback;
+    CabiRelayFor(TFtWidget(window)).WinControlsInsetUd := user_data;
+    if Assigned(callback) then
+      TFtCustomWindow(window).OnControlsInsetChanged := @CabiRelayFor(TFtWidget(window)).HandleWinControlsInset
+    else
+      TFtCustomWindow(window).OnControlsInsetChanged := nil;
   end;
 end;
 
 procedure ft_window_begin_move(window: Pointer; root_x, root_y: cint32); cdecl; export;
 begin
-  if Assigned(window) and (TObject(window) is TFtWindow) then
-    TFtWindow(window).BeginWindowMove(root_x, root_y);
+  if Assigned(window) and (TObject(window) is TFtCustomWindow) then
+    TFtCustomWindow(window).BeginWindowMove(root_x, root_y);
 end;
 
 procedure ft_window_begin_resize(window: Pointer; root_x, root_y, direction: cint32); cdecl; export;
 begin
-  if Assigned(window) and (TObject(window) is TFtWindow) then
-    TFtWindow(window).BeginWindowResize(root_x, root_y, direction);
+  if Assigned(window) and (TObject(window) is TFtCustomWindow) then
+    TFtCustomWindow(window).BeginWindowResize(root_x, root_y, direction);
 end;
 
 function ft_window_show_modal(window: Pointer): cint32; cdecl; export;
 begin
   Result := 0;
-  if Assigned(window) and (TObject(window) is TFtWindow) then
-    Result := cint32(TFtWindow(window).ShowModal());
+  if Assigned(window) and (TObject(window) is TFtCustomWindow) then
+    Result := cint32(TFtCustomWindow(window).ShowModal());
 end;
 
 procedure ft_window_set_modal_result(window: Pointer; modal_result: cint32); cdecl; export;
 begin
-  if Assigned(window) and (TObject(window) is TFtWindow) then
-    TFtWindow(window).ModalResult := modal_result;
+  if Assigned(window) and (TObject(window) is TFtCustomWindow) then
+    TFtCustomWindow(window).ModalResult := modal_result;
 end;
 
 function ft_window_get_modal_result(window: Pointer): cint32; cdecl; export;
 begin
   Result := 0;
-  if Assigned(window) and (TObject(window) is TFtWindow) then
-    Result := cint32(TFtWindow(window).ModalResult);
+  if Assigned(window) and (TObject(window) is TFtCustomWindow) then
+    Result := cint32(TFtCustomWindow(window).ModalResult);
 end;
 
 procedure ft_window_bring_to_front(window: Pointer); cdecl; export;
 begin
-  if Assigned(window) and (TObject(window) is TFtWindow) then
-    TFtWindow(window).BringToFront();
+  if Assigned(window) and (TObject(window) is TFtCustomWindow) then
+    TFtCustomWindow(window).BringToFront();
 end;
 
 procedure ft_window_grab_input(window: Pointer); cdecl; export;
 begin
-  if Assigned(window) and (TObject(window) is TFtWindow) then
-    TFtWindow(window).GrabInput();
+  if Assigned(window) and (TObject(window) is TFtCustomWindow) then
+    TFtCustomWindow(window).GrabInput();
 end;
 
 procedure ft_window_ungrab_input(window: Pointer); cdecl; export;
 begin
-  if Assigned(window) and (TObject(window) is TFtWindow) then
-    TFtWindow(window).UngrabInput();
+  if Assigned(window) and (TObject(window) is TFtCustomWindow) then
+    TFtCustomWindow(window).UngrabInput();
 end;
 
 procedure ft_window_grab_popup_input(window: Pointer); cdecl; export;
 begin
-  if Assigned(window) and (TObject(window) is TFtWindow) then
-    TFtWindow(window).GrabPopupInput();
+  if Assigned(window) and (TObject(window) is TFtCustomWindow) then
+    TFtCustomWindow(window).GrabPopupInput();
 end;
 
 procedure ft_window_on_popup_dismiss(window: Pointer; callback: TFtPopupDismissCallback;
   user_data: Pointer); cdecl; export;
 begin
-  if FtIsValidWidget(window) and (TObject(window) is TFtWindow) then
+  if FtIsValidWidget(window) and (TObject(window) is TFtCustomWindow) then
   begin
-    TFtWindow(window).OnPopupDismiss := callback;
-    TFtWindow(window).PopupDismissUserData := user_data;
+    CabiRelayFor(TFtWidget(window)).PopupDismissCb := callback;
+    CabiRelayFor(TFtWidget(window)).PopupDismissUd := user_data;
+    if Assigned(callback) then
+      TFtCustomWindow(window).OnPopupDismiss := @CabiRelayFor(TFtWidget(window)).HandlePopupDismiss
+    else
+      TFtCustomWindow(window).OnPopupDismiss := nil;
   end;
 end;
 
 function ft_window_get_native_handle(window: Pointer): Pointer; cdecl; export;
 begin
-  if Assigned(window) and (TObject(window) is TFtWindow) then
-    Result := TFtWindow(window).GetNativeHandle()
+  if Assigned(window) and (TObject(window) is TFtCustomWindow) then
+    Result := TFtCustomWindow(window).GetNativeHandle()
   else
     Result := nil;
 end;
@@ -611,8 +665,8 @@ procedure ft_window_set_strut_partial(window: Pointer;
   top_start_x, top_end_x: cint32;
   bottom_start_x, bottom_end_x: cint32); cdecl; export;
 begin
-  if Assigned(window) and (TObject(window) is TFtWindow) then
-    TFtWindow(window).SetStrutPartial(
+  if Assigned(window) and (TObject(window) is TFtCustomWindow) then
+    TFtCustomWindow(window).SetStrutPartial(
       Cardinal(Max(0, left)), Cardinal(Max(0, right)),
       Cardinal(Max(0, top)), Cardinal(Max(0, bottom)),
       Cardinal(Max(0, left_start_y)), Cardinal(Max(0, left_end_y)),
@@ -692,8 +746,8 @@ procedure ft_widget_on_destroy(widget: Pointer; callback: TFtDestroyCallback; us
 begin
   if FtIsValidWidget(widget) then
   begin
-    TFtWidget(widget).DestroyCallback := callback;
-    TFtWidget(widget).DestroyUserData := user_data;
+    CabiRelayFor(TFtWidget(widget)).DestroyCb := callback;
+    CabiRelayFor(TFtWidget(widget)).DestroyUd := user_data;
   end;
 end;
 
@@ -841,8 +895,12 @@ procedure ft_button_on_click(button: Pointer; callback: TFtClickCallback; user_d
 begin
   if Assigned(button) and (TObject(button) is TFtButton) then
   begin
-    TFtButton(button).OnClick := callback;
-    TFtButton(button).UserData := user_data;
+    CabiRelayFor(TFtWidget(button)).ClickCb := callback;
+    CabiRelayFor(TFtWidget(button)).ClickUd := user_data;
+    if Assigned(callback) then
+      TFtButton(button).OnClick := @CabiRelayFor(TFtWidget(button)).HandleClick
+    else
+      TFtButton(button).OnClick := nil;
   end;
 end;
 
@@ -901,8 +959,12 @@ procedure ft_button_on_hover(button: Pointer; callback: TFtHoverCallback; user_d
 begin
   if Assigned(button) and (TObject(button) is TFtButton) then
   begin
-    TFtButton(button).OnHover := callback;
-    TFtButton(button).UserData := user_data;
+    CabiRelayFor(TFtWidget(button)).HoverCb := callback;
+    CabiRelayFor(TFtWidget(button)).HoverUd := user_data;
+    if Assigned(callback) then
+      TFtButton(button).OnHover := @CabiRelayFor(TFtWidget(button)).HandleHover
+    else
+      TFtButton(button).OnHover := nil;
   end;
 end;
 
@@ -910,8 +972,12 @@ procedure ft_button_on_press(button: Pointer; callback: TFtPressCallback; user_d
 begin
   if Assigned(button) and (TObject(button) is TFtButton) then
   begin
-    TFtButton(button).OnPress := callback;
-    TFtButton(button).UserData := user_data;
+    CabiRelayFor(TFtWidget(button)).PressCb := callback;
+    CabiRelayFor(TFtWidget(button)).PressUd := user_data;
+    if Assigned(callback) then
+      TFtButton(button).OnPress := @CabiRelayFor(TFtWidget(button)).HandlePress
+    else
+      TFtButton(button).OnPress := nil;
   end;
 end;
 
@@ -919,8 +985,12 @@ procedure ft_button_on_toggle(button: Pointer; callback: TFtToggleCallback; user
 begin
   if Assigned(button) and (TObject(button) is TFtButton) then
   begin
-    TFtButton(button).OnToggle := callback;
-    TFtButton(button).UserData := user_data;
+    CabiRelayFor(TFtWidget(button)).ToggleCb := callback;
+    CabiRelayFor(TFtWidget(button)).ToggleUd := user_data;
+    if Assigned(callback) then
+      TFtButton(button).OnToggle := @CabiRelayFor(TFtWidget(button)).HandleToggle
+    else
+      TFtButton(button).OnToggle := nil;
   end;
 end;
 
@@ -1065,8 +1135,12 @@ procedure ft_button_on_paint_icon(button: Pointer; callback: TFtButtonPaintCallb
 begin
   if Assigned(button) and (TObject(button) is TFtButton) then
   begin
-    TFtButton(button).OnPaintIcon := callback;
-    TFtButton(button).OnPaintIconUserData := user_data;
+    CabiRelayFor(TFtWidget(button)).PaintIconCb := callback;
+    CabiRelayFor(TFtWidget(button)).PaintIconUd := user_data;
+    if Assigned(callback) then
+      TFtButton(button).OnPaintIcon := @CabiRelayFor(TFtWidget(button)).HandlePaintIcon
+    else
+      TFtButton(button).OnPaintIcon := nil;
     TFtButton(button).Invalidate();
   end;
 end;
@@ -1075,8 +1149,12 @@ procedure ft_button_on_paint(button: Pointer; callback: TFtButtonPaintCallback; 
 begin
   if Assigned(button) and (TObject(button) is TFtButton) then
   begin
-    TFtButton(button).OnPaint := callback;
-    TFtButton(button).OnPaintUserData := user_data;
+    CabiRelayFor(TFtWidget(button)).PaintCb := callback;
+    CabiRelayFor(TFtWidget(button)).PaintUd := user_data;
+    if Assigned(callback) then
+      TFtButton(button).OnPaint := @CabiRelayFor(TFtWidget(button)).HandlePaint
+    else
+      TFtButton(button).OnPaint := nil;
     TFtButton(button).Invalidate();
   end;
 end;
@@ -1196,8 +1274,12 @@ procedure ft_window_button_on_click(button: Pointer; callback: TFtClickCallback;
 begin
   if Assigned(button) and (TObject(button) is TFtWindowButton) then
   begin
-    TFtWindowButton(button).OnClick := callback;
-    TFtWindowButton(button).UserData := user_data;
+    CabiRelayFor(TFtWidget(button)).ClickCb := callback;
+    CabiRelayFor(TFtWidget(button)).ClickUd := user_data;
+    if Assigned(callback) then
+      TFtWindowButton(button).OnClick := @CabiRelayFor(TFtWidget(button)).HandleClick
+    else
+      TFtWindowButton(button).OnClick := nil;
   end;
 end;
 
@@ -1205,8 +1287,12 @@ procedure ft_window_button_on_hover(button: Pointer; callback: TFtHoverCallback;
 begin
   if Assigned(button) and (TObject(button) is TFtWindowButton) then
   begin
-    TFtWindowButton(button).OnHover := callback;
-    TFtWindowButton(button).UserData := user_data;
+    CabiRelayFor(TFtWidget(button)).HoverCb := callback;
+    CabiRelayFor(TFtWidget(button)).HoverUd := user_data;
+    if Assigned(callback) then
+      TFtWindowButton(button).OnHover := @CabiRelayFor(TFtWidget(button)).HandleHover
+    else
+      TFtWindowButton(button).OnHover := nil;
   end;
 end;
 
@@ -1214,8 +1300,12 @@ procedure ft_window_button_on_press(button: Pointer; callback: TFtPressCallback;
 begin
   if Assigned(button) and (TObject(button) is TFtWindowButton) then
   begin
-    TFtWindowButton(button).OnPress := callback;
-    TFtWindowButton(button).UserData := user_data;
+    CabiRelayFor(TFtWidget(button)).PressCb := callback;
+    CabiRelayFor(TFtWidget(button)).PressUd := user_data;
+    if Assigned(callback) then
+      TFtWindowButton(button).OnPress := @CabiRelayFor(TFtWidget(button)).HandlePress
+    else
+      TFtWindowButton(button).OnPress := nil;
   end;
 end;
 
@@ -1335,8 +1425,12 @@ procedure ft_switch_on_change(switch_widget: Pointer; callback: TFtSwitchCallbac
 begin
   if Assigned(switch_widget) and (TObject(switch_widget) is TFtSwitch) then
   begin
-    TFtSwitch(switch_widget).OnChange := callback;
-    TFtSwitch(switch_widget).UserData := user_data;
+    CabiRelayFor(TFtWidget(switch_widget)).SwitchChangeCb := callback;
+    CabiRelayFor(TFtWidget(switch_widget)).SwitchChangeUd := user_data;
+    if Assigned(callback) then
+      TFtSwitch(switch_widget).OnChange := @CabiRelayFor(TFtWidget(switch_widget)).HandleSwitchChange
+    else
+      TFtSwitch(switch_widget).OnChange := nil;
   end;
 end;
 
@@ -1344,8 +1438,12 @@ procedure ft_switch_on_hover(switch_widget: Pointer; callback: TFtSwitchHoverCal
 begin
   if Assigned(switch_widget) and (TObject(switch_widget) is TFtSwitch) then
   begin
-    TFtSwitch(switch_widget).OnHover := callback;
-    TFtSwitch(switch_widget).UserData := user_data;
+    CabiRelayFor(TFtWidget(switch_widget)).SwitchHoverCb := callback;
+    CabiRelayFor(TFtWidget(switch_widget)).SwitchHoverUd := user_data;
+    if Assigned(callback) then
+      TFtSwitch(switch_widget).OnHover := @CabiRelayFor(TFtWidget(switch_widget)).HandleSwitchHover
+    else
+      TFtSwitch(switch_widget).OnHover := nil;
   end;
 end;
 
@@ -1658,8 +1756,12 @@ procedure ft_text_input_on_change(entry_widget: Pointer; callback: TFtTextInputC
 begin
   if Assigned(entry_widget) and (TObject(entry_widget) is TFtTextInput) then
   begin
-    TFtTextInput(entry_widget).OnChange := callback;
-    TFtTextInput(entry_widget).UserData := user_data;
+    CabiRelayFor(TFtWidget(entry_widget)).TextChangeCb := callback;
+    CabiRelayFor(TFtWidget(entry_widget)).TextChangeUd := user_data;
+    if Assigned(callback) then
+      TFtTextInput(entry_widget).OnChange := @CabiRelayFor(TFtWidget(entry_widget)).HandleTextChange
+    else
+      TFtTextInput(entry_widget).OnChange := nil;
   end;
 end;
 
@@ -1667,8 +1769,12 @@ procedure ft_text_input_on_submit(entry_widget: Pointer; callback: TFtTextInputS
 begin
   if Assigned(entry_widget) and (TObject(entry_widget) is TFtTextInput) then
   begin
-    TFtTextInput(entry_widget).OnSubmit := callback;
-    TFtTextInput(entry_widget).UserData := user_data;
+    CabiRelayFor(TFtWidget(entry_widget)).TextSubmitCb := callback;
+    CabiRelayFor(TFtWidget(entry_widget)).TextSubmitUd := user_data;
+    if Assigned(callback) then
+      TFtTextInput(entry_widget).OnSubmit := @CabiRelayFor(TFtWidget(entry_widget)).HandleTextSubmit
+    else
+      TFtTextInput(entry_widget).OnSubmit := nil;
   end;
 end;
 
@@ -1791,8 +1897,12 @@ procedure ft_path_bar_on_navigate(pathbar: Pointer; callback: TFtPathBarNavigate
 begin
   if Assigned(pathbar) and (TObject(pathbar) is TFtPathBar) then
   begin
-    TFtPathBar(pathbar).OnNavigate := callback;
-    TFtPathBar(pathbar).UserData := user_data;
+    CabiRelayFor(TFtWidget(pathbar)).PathNavigateCb := callback;
+    CabiRelayFor(TFtWidget(pathbar)).PathNavigateUd := user_data;
+    if Assigned(callback) then
+      TFtPathBar(pathbar).OnNavigate := @CabiRelayFor(TFtWidget(pathbar)).HandlePathNavigate
+    else
+      TFtPathBar(pathbar).OnNavigate := nil;
   end;
 end;
 
@@ -1800,8 +1910,12 @@ procedure ft_path_bar_on_mode_change(pathbar: Pointer; callback: TFtPathBarModeC
 begin
   if Assigned(pathbar) and (TObject(pathbar) is TFtPathBar) then
   begin
-    TFtPathBar(pathbar).OnModeChange := callback;
-    TFtPathBar(pathbar).UserData := user_data;
+    CabiRelayFor(TFtWidget(pathbar)).PathModeCb := callback;
+    CabiRelayFor(TFtWidget(pathbar)).PathModeUd := user_data;
+    if Assigned(callback) then
+      TFtPathBar(pathbar).OnModeChange := @CabiRelayFor(TFtWidget(pathbar)).HandlePathModeChange
+    else
+      TFtPathBar(pathbar).OnModeChange := nil;
   end;
 end;
 
@@ -2086,8 +2200,12 @@ procedure ft_url_bar_on_submit(url_entry: Pointer; callback: TFtUrlBarSubmitCall
 begin
   if Assigned(url_entry) and (TObject(url_entry) is TFtUrlBar) then
   begin
-    TFtUrlBar(url_entry).OnSubmit := callback;
-    TFtUrlBar(url_entry).UserData := user_data;
+    CabiRelayFor(TFtWidget(url_entry)).UrlSubmitCb := callback;
+    CabiRelayFor(TFtWidget(url_entry)).UrlSubmitUd := user_data;
+    if Assigned(callback) then
+      TFtUrlBar(url_entry).OnSubmit := @CabiRelayFor(TFtWidget(url_entry)).HandleUrlSubmit
+    else
+      TFtUrlBar(url_entry).OnSubmit := nil;
   end;
 end;
 
@@ -2095,8 +2213,12 @@ procedure ft_url_bar_on_security_click(url_entry: Pointer; callback: TFtUrlBarSe
 begin
   if Assigned(url_entry) and (TObject(url_entry) is TFtUrlBar) then
   begin
-    TFtUrlBar(url_entry).OnSecurityClick := callback;
-    TFtUrlBar(url_entry).UserData := user_data;
+    CabiRelayFor(TFtWidget(url_entry)).UrlSecurityCb := callback;
+    CabiRelayFor(TFtWidget(url_entry)).UrlSecurityUd := user_data;
+    if Assigned(callback) then
+      TFtUrlBar(url_entry).OnSecurityClick := @CabiRelayFor(TFtWidget(url_entry)).HandleUrlSecurityClick
+    else
+      TFtUrlBar(url_entry).OnSecurityClick := nil;
   end;
 end;
 
@@ -2104,8 +2226,12 @@ procedure ft_url_bar_on_bookmark_click(url_entry: Pointer; callback: TFtUrlBarBo
 begin
   if Assigned(url_entry) and (TObject(url_entry) is TFtUrlBar) then
   begin
-    TFtUrlBar(url_entry).OnBookmarkClick := callback;
-    TFtUrlBar(url_entry).UserData := user_data;
+    CabiRelayFor(TFtWidget(url_entry)).UrlBookmarkCb := callback;
+    CabiRelayFor(TFtWidget(url_entry)).UrlBookmarkUd := user_data;
+    if Assigned(callback) then
+      TFtUrlBar(url_entry).OnBookmarkClick := @CabiRelayFor(TFtWidget(url_entry)).HandleUrlBookmarkClick
+    else
+      TFtUrlBar(url_entry).OnBookmarkClick := nil;
   end;
 end;
 
@@ -2113,8 +2239,12 @@ procedure ft_url_bar_on_action_click(url_entry: Pointer; callback: TFtUrlBarActi
 begin
   if Assigned(url_entry) and (TObject(url_entry) is TFtUrlBar) then
   begin
-    TFtUrlBar(url_entry).OnActionClick := callback;
-    TFtUrlBar(url_entry).UserData := user_data;
+    CabiRelayFor(TFtWidget(url_entry)).UrlActionCb := callback;
+    CabiRelayFor(TFtWidget(url_entry)).UrlActionUd := user_data;
+    if Assigned(callback) then
+      TFtUrlBar(url_entry).OnActionClick := @CabiRelayFor(TFtWidget(url_entry)).HandleUrlActionClick
+    else
+      TFtUrlBar(url_entry).OnActionClick := nil;
   end;
 end;
 
@@ -2210,8 +2340,12 @@ procedure ft_text_area_on_change(textarea_widget: Pointer; callback: TFtTextArea
 begin
   if Assigned(textarea_widget) and (TObject(textarea_widget) is TFtTextArea) then
   begin
-    TFtTextArea(textarea_widget).OnChange := callback;
-    TFtTextArea(textarea_widget).UserData := user_data;
+    CabiRelayFor(TFtWidget(textarea_widget)).TextAreaChangeCb := callback;
+    CabiRelayFor(TFtWidget(textarea_widget)).TextAreaChangeUd := user_data;
+    if Assigned(callback) then
+      TFtTextArea(textarea_widget).OnChange := @CabiRelayFor(TFtWidget(textarea_widget)).HandleTextAreaChange
+    else
+      TFtTextArea(textarea_widget).OnChange := nil;
   end;
 end;
 
@@ -2371,8 +2505,12 @@ procedure ft_scroll_bar_on_scroll(scrollbar_widget: Pointer; callback: TFtScroll
 begin
   if Assigned(scrollbar_widget) and (TObject(scrollbar_widget) is TFtScrollBar) then
   begin
-    TFtScrollBar(scrollbar_widget).OnScroll := callback;
-    TFtScrollBar(scrollbar_widget).UserData := user_data;
+    CabiRelayFor(TFtWidget(scrollbar_widget)).ScrollCb := callback;
+    CabiRelayFor(TFtWidget(scrollbar_widget)).ScrollUd := user_data;
+    if Assigned(callback) then
+      TFtScrollBar(scrollbar_widget).OnScroll := @CabiRelayFor(TFtWidget(scrollbar_widget)).HandleScroll
+    else
+      TFtScrollBar(scrollbar_widget).OnScroll := nil;
   end;
 end;
 
@@ -2574,8 +2712,12 @@ procedure ft_container_on_scroll(container: Pointer; callback: TFtScrollCallback
 begin
   if Assigned(container) and (TObject(container) is TFtContainer) then
   begin
-    TFtContainer(container).OnScroll := callback;
-    TFtContainer(container).UserData := user_data;
+    CabiRelayFor(TFtWidget(container)).ScrollCb := callback;
+    CabiRelayFor(TFtWidget(container)).ScrollUd := user_data;
+    if Assigned(callback) then
+      TFtContainer(container).OnScroll := @CabiRelayFor(TFtWidget(container)).HandleScroll
+    else
+      TFtContainer(container).OnScroll := nil;
   end;
 end;
 
@@ -3132,12 +3274,12 @@ end;
 
 procedure ft_window_set_layout(window: Pointer; layout: Pointer); cdecl; export;
 begin
-  if Assigned(window) and (TObject(window) is TFtWindow) then
+  if Assigned(window) and (TObject(window) is TFtCustomWindow) then
   begin
     if Assigned(layout) and (TObject(layout) is TFtWidget) then
-      TFtWindow(window).SetRootLayout(TFtWidget(layout))
+      TFtCustomWindow(window).SetRootLayout(TFtWidget(layout))
     else
-      TFtWindow(window).SetRootLayout(nil);
+      TFtCustomWindow(window).SetRootLayout(nil);
   end;
 end;
 
@@ -3197,17 +3339,17 @@ end;
 
 procedure ft_register_event_filter(filter: TFtEventFilterFunc); cdecl; export;
 begin
-  FtRegisterEventFilter(filter);
+  CabiRegisterEventFilter(filter);
 end;
 
 procedure ft_set_tick_callback(callback: TFtTickCallback; user_data: Pointer); cdecl; export;
 begin
-  FtSetTickCallback(callback, user_data);
+  CabiSetTickCallback(callback, user_data);
 end;
 
 procedure ft_set_timer(interval_ms: cint32; callback: TFtTickCallback; user_data: Pointer); cdecl; export;
 begin
-  FtSetTimer(interval_ms, callback, user_data);
+  CabiSetTimer(interval_ms, callback, user_data);
 end;
 
 function ft_backend_get_connection(): Pointer; cdecl; export;
@@ -3388,8 +3530,8 @@ var
   menu: TFtMainMenu;
 begin
   menu := TFtMainMenu.Create(TFtWidget(window));
-  if Assigned(window) and (TObject(window) is TFtWindow) then
-    TFtWindow(window).MainMenu := menu;
+  if Assigned(window) and (TObject(window) is TFtCustomWindow) then
+    TFtCustomWindow(window).MainMenu := menu;
   Result := Pointer(menu);
 end;
 
@@ -3442,17 +3584,29 @@ begin
 end;
 
 function ft_context_menu_add_item(popup_menu: Pointer; caption: PChar; callback: TFtMenuCallback; user_data: Pointer): Pointer; cdecl; export;
+var
+  mi: TFtMenuItem;
 begin
   if Assigned(popup_menu) and (TObject(popup_menu) is TFtContextMenu) then
-    Result := Pointer(TFtContextMenu(popup_menu).AddItem(StrPas(caption), callback, user_data))
+  begin
+    mi := TFtContextMenu(popup_menu).AddItem(StrPas(caption));
+    CabiBindMenuItem(mi, callback, user_data);
+    Result := Pointer(mi);
+  end
   else
     Result := nil;
 end;
 
 function ft_context_menu_add_check_item(popup_menu: Pointer; caption: PChar; checked: cint32; callback: TFtMenuCallback; user_data: Pointer): Pointer; cdecl; export;
+var
+  mi: TFtMenuItem;
 begin
   if Assigned(popup_menu) and (TObject(popup_menu) is TFtContextMenu) then
-    Result := Pointer(TFtContextMenu(popup_menu).AddCheckItem(StrPas(caption), checked <> 0, callback, user_data))
+  begin
+    mi := TFtContextMenu(popup_menu).AddCheckItem(StrPas(caption), checked <> 0);
+    CabiBindMenuItem(mi, callback, user_data);
+    Result := Pointer(mi);
+  end
   else
     Result := nil;
 end;
@@ -3501,9 +3655,9 @@ begin
     if Assigned(menu.OwnerWidget) then
     begin
       rootWin := menu.OwnerWidget.GetRootWidget();
-      if Assigned(rootWin) and (rootWin is TFtWindow) then
+      if Assigned(rootWin) and (rootWin is TFtCustomWindow) then
       begin
-        pt := TFtWindow(rootWin).ClientToScreen(x, y);
+        pt := TFtCustomWindow(rootWin).ClientToScreen(x, y);
         x := pt.X;
         y := pt.Y;
       end;
@@ -3521,7 +3675,10 @@ end;
 procedure ft_context_menu_clear(popup_menu: Pointer); cdecl; export;
 begin
   if Assigned(popup_menu) and (TObject(popup_menu) is TFtContextMenu) then
+  begin
+    CabiRelayFor(TFtWidget(popup_menu)).ClearMenuRelays();
     TFtContextMenu(popup_menu).Clear();
+  end;
 end;
 
 procedure ft_context_menu_set_corner_radius(popup_menu: Pointer; radius: Double); cdecl; export;
@@ -3736,8 +3893,7 @@ procedure ft_menu_item_on_click(item: Pointer; callback: TFtMenuCallback; user_d
 begin
   if Assigned(item) and (TObject(item) is TFtMenuItem) then
   begin
-    TFtMenuItem(item).OnClick := callback;
-    TFtMenuItem(item).UserData := user_data;
+    CabiBindMenuItem(TFtMenuItem(item), callback, user_data);
   end;
 end;
 
@@ -3795,14 +3951,14 @@ end;
 
 procedure ft_window_set_main_menu(window: Pointer; main_menu: Pointer); cdecl; export;
 begin
-  if Assigned(window) and (TObject(window) is TFtWindow) then
-    TFtWindow(window).MainMenu := TFtWidget(main_menu);
+  if Assigned(window) and (TObject(window) is TFtCustomWindow) then
+    TFtCustomWindow(window).MainMenu := TFtWidget(main_menu);
 end;
 
 function ft_window_get_main_menu(window: Pointer): Pointer; cdecl; export;
 begin
-  if Assigned(window) and (TObject(window) is TFtWindow) then
-    Result := Pointer(TFtWindow(window).MainMenu)
+  if Assigned(window) and (TObject(window) is TFtCustomWindow) then
+    Result := Pointer(TFtCustomWindow(window).MainMenu)
   else
     Result := nil;
 end;
@@ -4002,8 +4158,12 @@ procedure ft_check_box_on_change(checkbox: Pointer; callback: TFtCheckCallback; 
 begin
   if Assigned(checkbox) and (TObject(checkbox) is TFtCheckBox) then
   begin
-    TFtCheckBox(checkbox).OnChange := callback;
-    TFtCheckBox(checkbox).UserData := user_data;
+    CabiRelayFor(TFtWidget(checkbox)).CheckCb := callback;
+    CabiRelayFor(TFtWidget(checkbox)).CheckUd := user_data;
+    if Assigned(callback) then
+      TFtCheckBox(checkbox).OnChange := @CabiRelayFor(TFtWidget(checkbox)).HandleCheckChange
+    else
+      TFtCheckBox(checkbox).OnChange := nil;
   end;
 end;
 
@@ -4078,8 +4238,12 @@ procedure ft_radio_button_on_change(radio: Pointer; callback: TFtRadioCallback; 
 begin
   if Assigned(radio) and (TObject(radio) is TFtRadioButton) then
   begin
-    TFtRadioButton(radio).OnChange := callback;
-    TFtRadioButton(radio).UserData := user_data;
+    CabiRelayFor(TFtWidget(radio)).RadioCb := callback;
+    CabiRelayFor(TFtWidget(radio)).RadioUd := user_data;
+    if Assigned(callback) then
+      TFtRadioButton(radio).OnChange := @CabiRelayFor(TFtWidget(radio)).HandleRadioChange
+    else
+      TFtRadioButton(radio).OnChange := nil;
   end;
 end;
 
@@ -4233,8 +4397,12 @@ procedure ft_combo_box_on_change(combobox: Pointer; callback: TFtComboChangeCall
 begin
   if Assigned(combobox) and (TObject(combobox) is TFtComboBox) then
   begin
-    TFtComboBox(combobox).OnChange := callback;
-    TFtComboBox(combobox).UserData := user_data;
+    CabiRelayFor(TFtWidget(combobox)).ComboChangeCb := callback;
+    CabiRelayFor(TFtWidget(combobox)).ComboChangeUd := user_data;
+    if Assigned(callback) then
+      TFtComboBox(combobox).OnChange := @CabiRelayFor(TFtWidget(combobox)).HandleComboChange
+    else
+      TFtComboBox(combobox).OnChange := nil;
   end;
 end;
 
@@ -4358,8 +4526,12 @@ procedure ft_segmented_control_on_select(control: Pointer; callback: TFtSegmentS
 begin
   if Assigned(control) and (TObject(control) is TFtSegmentedControl) then
   begin
-    TFtSegmentedControl(control).OnSelectCb := callback;
-    TFtSegmentedControl(control).UserData := user_data;
+    CabiRelayFor(TFtWidget(control)).SegmentSelectCb := callback;
+    CabiRelayFor(TFtWidget(control)).SegmentSelectUd := user_data;
+    if Assigned(callback) then
+      TFtSegmentedControl(control).OnSelect := @CabiRelayFor(TFtWidget(control)).HandleSegmentSelect
+    else
+      TFtSegmentedControl(control).OnSelect := nil;
   end;
 end;
 
@@ -4473,8 +4645,12 @@ procedure ft_slider_on_change(slider: Pointer; callback: TFtSliderChangeCallback
 begin
   if Assigned(slider) and (TObject(slider) is TFtSlider) then
   begin
-    TFtSlider(slider).OnChange := callback;
-    TFtSlider(slider).UserData := user_data;
+    CabiRelayFor(TFtWidget(slider)).SliderChangeCb := callback;
+    CabiRelayFor(TFtWidget(slider)).SliderChangeUd := user_data;
+    if Assigned(callback) then
+      TFtSlider(slider).OnChange := @CabiRelayFor(TFtWidget(slider)).HandleSliderChange
+    else
+      TFtSlider(slider).OnChange := nil;
   end;
 end;
 
@@ -5186,8 +5362,12 @@ var
 begin
   if not Assigned(notebook) or not (TObject(notebook) is TFtNotebook) then Exit;
   nb := TFtNotebook(notebook);
-  nb.OnTabChangeCb := callback;
-  nb.UserData := user_data;
+  CabiRelayFor(nb).TabChangeCb := callback;
+  CabiRelayFor(nb).TabChangeUd := user_data;
+  if Assigned(callback) then
+    nb.OnTabChange := @CabiRelayFor(nb).HandleTabChange
+  else
+    nb.OnTabChange := nil;
 end;
 
 procedure ft_notebook_set_max_tab_width(notebook: Pointer; width: Double); cdecl; export;
@@ -5259,8 +5439,12 @@ end;
 procedure ft_notebook_on_tab_close(notebook: Pointer; callback: TFtTabCloseCallback; user_data: Pointer); cdecl; export;
 begin
   if not Assigned(notebook) or not (TObject(notebook) is TFtNotebook) then Exit;
-  TFtNotebook(notebook).OnTabCloseCb := callback;
-  TFtNotebook(notebook).OnTabCloseUserData := user_data;
+  CabiRelayFor(TFtWidget(notebook)).TabCloseCb := callback;
+  CabiRelayFor(TFtWidget(notebook)).TabCloseUd := user_data;
+  if Assigned(callback) then
+    TFtNotebook(notebook).OnTabClose := @CabiRelayFor(TFtWidget(notebook)).HandleTabClose
+  else
+    TFtNotebook(notebook).OnTabClose := nil;
 end;
 
 function ft_notebook_tab_at(notebook: Pointer; x, y: cint32): cint32; cdecl; export;
@@ -5496,8 +5680,12 @@ var
 begin
   if not Assigned(splitter) or not (TObject(splitter) is TFtSplitter) then Exit;
   spl := TFtSplitter(splitter);
-  spl.OnPositionChangeCb := callback;
-  spl.UserData := user_data;
+  CabiRelayFor(spl).SplitterPosCb := callback;
+  CabiRelayFor(spl).SplitterPosUd := user_data;
+  if Assigned(callback) then
+    spl.OnPositionChange := @CabiRelayFor(spl).HandleSplitterPos
+  else
+    spl.OnPositionChange := nil;
 end;
 
 { ========================================================================= }
@@ -5621,8 +5809,12 @@ var
 begin
   if not Assigned(treeview) or not (TObject(treeview) is TFtTreeView) then Exit;
   tv := TFtTreeView(treeview);
-  tv.OnSelectCb := callback;
-  tv.UserData := user_data;
+  CabiRelayFor(tv).TreeSelectCb := callback;
+  CabiRelayFor(tv).TreeSelectUd := user_data;
+  if Assigned(callback) then
+    tv.OnSelect := @CabiRelayFor(tv).HandleTreeSelect
+  else
+    tv.OnSelect := nil;
 end;
 
 function ft_tree_view_node_at(treeview: Pointer; x, y: cint32): Pointer; cdecl; export;
@@ -6293,8 +6485,12 @@ var
 begin
   if not Assigned(table) or not (TObject(table) is TFtTable) then Exit;
   tbl := TFtTable(table);
-  tbl.OnSelectCb := callback;
-  tbl.UserData := user_data;
+  CabiRelayFor(tbl).TableSelectCb := callback;
+  CabiRelayFor(tbl).TableSelectUd := user_data;
+  if Assigned(callback) then
+    tbl.OnSelect := @CabiRelayFor(tbl).HandleTableSelect
+  else
+    tbl.OnSelect := nil;
 end;
 
 procedure ft_table_on_activate(table: Pointer; callback: TFtTableActivateCallback; user_data: Pointer); cdecl; export;
@@ -6303,7 +6499,12 @@ var
 begin
   if not Assigned(table) or not (TObject(table) is TFtTable) then Exit;
   tbl := TFtTable(table);
-  tbl.SetOnActivateCb(callback, user_data);
+  CabiRelayFor(tbl).TableActivateCb := callback;
+  CabiRelayFor(tbl).TableActivateUd := user_data;
+  if Assigned(callback) then
+    tbl.OnActivate := @CabiRelayFor(tbl).HandleTableActivate
+  else
+    tbl.OnActivate := nil;
 end;
 
 procedure ft_table_set_column_icon(table: Pointer; col_idx: cint32; icon: Pointer); cdecl; export;
@@ -6350,7 +6551,12 @@ var
 begin
   if not Assigned(table) or not (TObject(table) is TFtTable) then Exit;
   tbl := TFtTable(table);
-  tbl.SetOnDrawHeaderCb(callback, user_data);
+  CabiRelayFor(tbl).TableDrawHeaderCb := callback;
+  CabiRelayFor(tbl).TableDrawHeaderUd := user_data;
+  if Assigned(callback) then
+    tbl.OnDrawHeader := @CabiRelayFor(tbl).HandleTableDrawHeader
+  else
+    tbl.OnDrawHeader := nil;
 end;
 
 procedure ft_table_on_draw_cell(table: Pointer; callback: TFtTableDrawCellCallback; user_data: Pointer); cdecl; export;
@@ -6359,7 +6565,12 @@ var
 begin
   if not Assigned(table) or not (TObject(table) is TFtTable) then Exit;
   tbl := TFtTable(table);
-  tbl.SetOnDrawCellCb(callback, user_data);
+  CabiRelayFor(tbl).TableDrawCellCb := callback;
+  CabiRelayFor(tbl).TableDrawCellUd := user_data;
+  if Assigned(callback) then
+    tbl.OnDrawCell := @CabiRelayFor(tbl).HandleTableDrawCell
+  else
+    tbl.OnDrawCell := nil;
 end;
 
 procedure ft_table_set_allow_column_resize(table: Pointer; allow: cint32); cdecl; export;
@@ -6494,7 +6705,12 @@ var
 begin
   if not Assigned(table) or not (TObject(table) is TFtTable) then Exit;
   tbl := TFtTable(table);
-  tbl.SetOnColumnResizeCb(callback, user_data);
+  CabiRelayFor(tbl).TableColResizeCb := callback;
+  CabiRelayFor(tbl).TableColResizeUd := user_data;
+  if Assigned(callback) then
+    tbl.OnColumnResize := @CabiRelayFor(tbl).HandleTableColResize
+  else
+    tbl.OnColumnResize := nil;
 end;
 
 procedure ft_table_on_column_click(table: Pointer; callback: TFtTableColumnClickCallback; user_data: Pointer); cdecl; export;
@@ -6503,7 +6719,12 @@ var
 begin
   if not Assigned(table) or not (TObject(table) is TFtTable) then Exit;
   tbl := TFtTable(table);
-  tbl.SetOnColumnClickCb(callback, user_data);
+  CabiRelayFor(tbl).TableColClickCb := callback;
+  CabiRelayFor(tbl).TableColClickUd := user_data;
+  if Assigned(callback) then
+    tbl.OnColumnClick := @CabiRelayFor(tbl).HandleTableColClick
+  else
+    tbl.OnColumnClick := nil;
 end;
 
 function ft_table_row_at(table: Pointer; x, y: cint32): cint32; cdecl; export;
@@ -6522,8 +6743,12 @@ end;
 procedure ft_table_on_start_drag(table: Pointer; callback: TFtTableStartDragCallback; user_data: Pointer); cdecl; export;
 begin
   if not Assigned(table) or not (TObject(table) is TFtTable) then Exit;
-  TFtTable(table).OnStartDragCb := callback;
-  TFtTable(table).OnStartDragUserData := user_data;
+  CabiRelayFor(TFtWidget(table)).TableStartDragCb := callback;
+  CabiRelayFor(TFtWidget(table)).TableStartDragUd := user_data;
+  if Assigned(callback) then
+    TFtTable(table).OnStartDrag := @CabiRelayFor(TFtWidget(table)).HandleTableStartDrag
+  else
+    TFtTable(table).OnStartDrag := nil;
 end;
 
 { ──────────────────────── Icon Views ────────────────────────────────── }
@@ -7014,8 +7239,12 @@ var
 begin
   if not Assigned(icon_view) or not (TObject(icon_view) is TFtIconView) then Exit;
   iv := TFtIconView(icon_view);
-  iv.OnSelectCb := callback;
-  iv.UserData := user_data;
+  CabiRelayFor(iv).IconSelectCb := callback;
+  CabiRelayFor(iv).IconSelectUd := user_data;
+  if Assigned(callback) then
+    iv.OnSelect := @CabiRelayFor(iv).HandleIconSelect
+  else
+    iv.OnSelect := nil;
 end;
 
 procedure ft_icon_view_on_activate(icon_view: Pointer; callback: TFtIconActivateCallback; user_data: Pointer); cdecl; export;
@@ -7024,8 +7253,12 @@ var
 begin
   if not Assigned(icon_view) or not (TObject(icon_view) is TFtIconView) then Exit;
   iv := TFtIconView(icon_view);
-  iv.OnActivateCb := callback;
-  iv.OnActivateUserData := user_data;
+  CabiRelayFor(iv).IconActivateCb := callback;
+  CabiRelayFor(iv).IconActivateUd := user_data;
+  if Assigned(callback) then
+    iv.OnActivate := @CabiRelayFor(iv).HandleIconActivate
+  else
+    iv.OnActivate := nil;
 end;
 
 procedure ft_icon_view_on_context_menu(icon_view: Pointer; callback: TFtIconContextMenuCallback; user_data: Pointer); cdecl; export;
@@ -7034,8 +7267,12 @@ var
 begin
   if not Assigned(icon_view) or not (TObject(icon_view) is TFtIconView) then Exit;
   iv := TFtIconView(icon_view);
-  iv.OnContextMenuCb := callback;
-  iv.OnContextMenuUserData := user_data;
+  CabiRelayFor(iv).IconContextMenuCb := callback;
+  CabiRelayFor(iv).IconContextMenuUd := user_data;
+  if Assigned(callback) then
+    iv.OnContextMenu := @CabiRelayFor(iv).HandleIconContextMenu
+  else
+    iv.OnContextMenu := nil;
 end;
 
 function ft_icon_view_item_at(icon_view: Pointer; x, y: cint32): cint32; cdecl; export;
@@ -7054,8 +7291,12 @@ end;
 procedure ft_icon_view_on_start_drag(icon_view: Pointer; callback: TFtIconStartDragCallback; user_data: Pointer); cdecl; export;
 begin
   if not Assigned(icon_view) or not (TObject(icon_view) is TFtIconView) then Exit;
-  TFtIconView(icon_view).OnStartDragCb := callback;
-  TFtIconView(icon_view).OnStartDragUserData := user_data;
+  CabiRelayFor(TFtWidget(icon_view)).IconStartDragCb := callback;
+  CabiRelayFor(TFtWidget(icon_view)).IconStartDragUd := user_data;
+  if Assigned(callback) then
+    TFtIconView(icon_view).OnStartDrag := @CabiRelayFor(TFtWidget(icon_view)).HandleIconStartDrag
+  else
+    TFtIconView(icon_view).OnStartDrag := nil;
 end;
 
 { ──────────────────────── File Dialogs ────────────────────────────────── }
@@ -7392,8 +7633,12 @@ procedure ft_drawing_area_on_paint(area: Pointer; callback: TFtDrawingPaintCallb
 begin
   if Assigned(area) and (TObject(area) is TFtDrawingArea) then
   begin
-    TFtDrawingArea(area).OnPaint := callback;
-    TFtDrawingArea(area).UserData := user_data;
+    CabiRelayFor(TFtWidget(area)).DrawPaintCb := callback;
+    CabiRelayFor(TFtWidget(area)).DrawPaintUd := user_data;
+    if Assigned(callback) then
+      TFtDrawingArea(area).OnPaint := @CabiRelayFor(TFtWidget(area)).HandleDrawPaint
+    else
+      TFtDrawingArea(area).OnPaint := nil;
   end;
 end;
 
@@ -7401,8 +7646,12 @@ procedure ft_drawing_area_on_mouse_down(area: Pointer; callback: TFtDrawingMouse
 begin
   if Assigned(area) and (TObject(area) is TFtDrawingArea) then
   begin
-    TFtDrawingArea(area).OnMouseDown := callback;
-    TFtDrawingArea(area).UserData := user_data;
+    CabiRelayFor(TFtWidget(area)).DrawMouseDownCb := callback;
+    CabiRelayFor(TFtWidget(area)).DrawMouseDownUd := user_data;
+    if Assigned(callback) then
+      TFtDrawingArea(area).OnMouseDown := @CabiRelayFor(TFtWidget(area)).HandleDrawMouseDown
+    else
+      TFtDrawingArea(area).OnMouseDown := nil;
   end;
 end;
 
@@ -7410,8 +7659,12 @@ procedure ft_drawing_area_on_mouse_up(area: Pointer; callback: TFtDrawingMouseEv
 begin
   if Assigned(area) and (TObject(area) is TFtDrawingArea) then
   begin
-    TFtDrawingArea(area).OnMouseUp := callback;
-    TFtDrawingArea(area).UserData := user_data;
+    CabiRelayFor(TFtWidget(area)).DrawMouseUpCb := callback;
+    CabiRelayFor(TFtWidget(area)).DrawMouseUpUd := user_data;
+    if Assigned(callback) then
+      TFtDrawingArea(area).OnMouseUp := @CabiRelayFor(TFtWidget(area)).HandleDrawMouseUp
+    else
+      TFtDrawingArea(area).OnMouseUp := nil;
   end;
 end;
 
@@ -7419,8 +7672,12 @@ procedure ft_drawing_area_on_mouse_move(area: Pointer; callback: TFtDrawingMouse
 begin
   if Assigned(area) and (TObject(area) is TFtDrawingArea) then
   begin
-    TFtDrawingArea(area).OnMouseMove := callback;
-    TFtDrawingArea(area).UserData := user_data;
+    CabiRelayFor(TFtWidget(area)).DrawMouseMoveCb := callback;
+    CabiRelayFor(TFtWidget(area)).DrawMouseMoveUd := user_data;
+    if Assigned(callback) then
+      TFtDrawingArea(area).OnMouseMove := @CabiRelayFor(TFtWidget(area)).HandleDrawMouseMove
+    else
+      TFtDrawingArea(area).OnMouseMove := nil;
   end;
 end;
 
@@ -7428,8 +7685,12 @@ procedure ft_drawing_area_on_mouse_wheel(area: Pointer; callback: TFtDrawingWhee
 begin
   if Assigned(area) and (TObject(area) is TFtDrawingArea) then
   begin
-    TFtDrawingArea(area).OnMouseWheel := callback;
-    TFtDrawingArea(area).UserData := user_data;
+    CabiRelayFor(TFtWidget(area)).DrawWheelCb := callback;
+    CabiRelayFor(TFtWidget(area)).DrawWheelUd := user_data;
+    if Assigned(callback) then
+      TFtDrawingArea(area).OnMouseWheel := @CabiRelayFor(TFtWidget(area)).HandleDrawWheel
+    else
+      TFtDrawingArea(area).OnMouseWheel := nil;
   end;
 end;
 
@@ -7437,8 +7698,12 @@ procedure ft_drawing_area_on_mouse_enter(area: Pointer; callback: TFtDrawingMous
 begin
   if Assigned(area) and (TObject(area) is TFtDrawingArea) then
   begin
-    TFtDrawingArea(area).OnMouseEnter := callback;
-    TFtDrawingArea(area).UserData := user_data;
+    CabiRelayFor(TFtWidget(area)).DrawEnterCb := callback;
+    CabiRelayFor(TFtWidget(area)).DrawEnterUd := user_data;
+    if Assigned(callback) then
+      TFtDrawingArea(area).OnMouseEnter := @CabiRelayFor(TFtWidget(area)).HandleDrawEnter
+    else
+      TFtDrawingArea(area).OnMouseEnter := nil;
   end;
 end;
 
@@ -7446,8 +7711,12 @@ procedure ft_drawing_area_on_mouse_leave(area: Pointer; callback: TFtDrawingMous
 begin
   if Assigned(area) and (TObject(area) is TFtDrawingArea) then
   begin
-    TFtDrawingArea(area).OnMouseLeave := callback;
-    TFtDrawingArea(area).UserData := user_data;
+    CabiRelayFor(TFtWidget(area)).DrawLeaveCb := callback;
+    CabiRelayFor(TFtWidget(area)).DrawLeaveUd := user_data;
+    if Assigned(callback) then
+      TFtDrawingArea(area).OnMouseLeave := @CabiRelayFor(TFtWidget(area)).HandleDrawLeave
+    else
+      TFtDrawingArea(area).OnMouseLeave := nil;
   end;
 end;
 
@@ -7455,8 +7724,12 @@ procedure ft_drawing_area_on_key_down(area: Pointer; callback: TFtDrawingKeyEven
 begin
   if Assigned(area) and (TObject(area) is TFtDrawingArea) then
   begin
-    TFtDrawingArea(area).OnKeyDown := callback;
-    TFtDrawingArea(area).UserData := user_data;
+    CabiRelayFor(TFtWidget(area)).DrawKeyDownCb := callback;
+    CabiRelayFor(TFtWidget(area)).DrawKeyDownUd := user_data;
+    if Assigned(callback) then
+      TFtDrawingArea(area).OnKeyDown := @CabiRelayFor(TFtWidget(area)).HandleDrawKeyDown
+    else
+      TFtDrawingArea(area).OnKeyDown := nil;
     TFtDrawingArea(area).SetFocusable(True);
   end;
 end;
@@ -7465,8 +7738,12 @@ procedure ft_drawing_area_on_key_up(area: Pointer; callback: TFtDrawingKeyEvent;
 begin
   if Assigned(area) and (TObject(area) is TFtDrawingArea) then
   begin
-    TFtDrawingArea(area).OnKeyUp := callback;
-    TFtDrawingArea(area).UserData := user_data;
+    CabiRelayFor(TFtWidget(area)).DrawKeyUpCb := callback;
+    CabiRelayFor(TFtWidget(area)).DrawKeyUpUd := user_data;
+    if Assigned(callback) then
+      TFtDrawingArea(area).OnKeyUp := @CabiRelayFor(TFtWidget(area)).HandleDrawKeyUp
+    else
+      TFtDrawingArea(area).OnKeyUp := nil;
   end;
 end;
 
@@ -7474,8 +7751,12 @@ procedure ft_drawing_area_on_resize(area: Pointer; callback: TFtDrawingResizeEve
 begin
   if Assigned(area) and (TObject(area) is TFtDrawingArea) then
   begin
-    TFtDrawingArea(area).OnResize := callback;
-    TFtDrawingArea(area).UserData := user_data;
+    CabiRelayFor(TFtWidget(area)).DrawResizeCb := callback;
+    CabiRelayFor(TFtWidget(area)).DrawResizeUd := user_data;
+    if Assigned(callback) then
+      TFtDrawingArea(area).OnResize := @CabiRelayFor(TFtWidget(area)).HandleDrawResize
+    else
+      TFtDrawingArea(area).OnResize := nil;
   end;
 end;
 
@@ -7531,8 +7812,12 @@ procedure ft_ruler_on_create_guide(ruler: Pointer; callback: TFtRulerGuideEvent;
 begin
   if Assigned(ruler) and (TObject(ruler) is TFtRuler) then
   begin
-    TFtRuler(ruler).OnCreateGuide := callback;
-    TFtRuler(ruler).UserData := user_data;
+    CabiRelayFor(TFtWidget(ruler)).RulerGuideCb := callback;
+    CabiRelayFor(TFtWidget(ruler)).RulerGuideUd := user_data;
+    if Assigned(callback) then
+      TFtRuler(ruler).OnCreateGuide := @CabiRelayFor(TFtWidget(ruler)).HandleRulerGuide
+    else
+      TFtRuler(ruler).OnCreateGuide := nil;
   end;
 end;
 
@@ -7622,8 +7907,12 @@ procedure ft_scrubber_on_change(scrubber: Pointer; callback: TFtScrubberChangeEv
 begin
   if Assigned(scrubber) and (TObject(scrubber) is TFtScrubber) then
   begin
-    TFtScrubber(scrubber).OnChange := callback;
-    TFtScrubber(scrubber).UserData := user_data;
+    CabiRelayFor(TFtWidget(scrubber)).ScrubberChangeCb := callback;
+    CabiRelayFor(TFtWidget(scrubber)).ScrubberChangeUd := user_data;
+    if Assigned(callback) then
+      TFtScrubber(scrubber).OnChange := @CabiRelayFor(TFtWidget(scrubber)).HandleScrubberChange
+    else
+      TFtScrubber(scrubber).OnChange := nil;
   end;
 end;
 
@@ -7831,6 +8120,199 @@ begin
     FtIconManager().SetMonochromeColors(sLight, sDark);
   except
   end;
+end;
+
+{ ──────────────────────── GPU & Tessellator C-ABI ──────────────────────── }
+
+function ft_gpu_is_available(): cint32; cdecl; export;
+begin
+  if FtGpuIsAvailable() then Result := 1 else Result := 0;
+end;
+
+function ft_batch_create(): Pointer; cdecl; export;
+begin
+  Result := Pointer(TFtRenderBatch.Create());
+end;
+
+procedure ft_batch_destroy(batch: Pointer); cdecl; export;
+begin
+  if Assigned(batch) and (TObject(batch) is TFtRenderBatch) then
+    TFtRenderBatch(batch).Free();
+end;
+
+procedure ft_batch_clear(batch: Pointer); cdecl; export;
+begin
+  if Assigned(batch) and (TObject(batch) is TFtRenderBatch) then
+    TFtRenderBatch(batch).Clear();
+end;
+
+procedure ft_batch_get_stats(batch: Pointer; stats: PFtBatchStats); cdecl; export;
+begin
+  if Assigned(batch) and (TObject(batch) is TFtRenderBatch) and Assigned(stats) then
+    stats^ := TFtRenderBatch(batch).GetStats();
+end;
+
+procedure ft_batch_emit_rect(batch: Pointer; x, y, w, h: Single; color: cuint32; blend_mode: cint32); cdecl; export;
+begin
+  if Assigned(batch) and (TObject(batch) is TFtRenderBatch) then
+    TFtRenderBatch(batch).EmitRect(x, y, w, h, color, blend_mode);
+end;
+
+procedure ft_batch_emit_textured_rect(batch: Pointer; x, y, w, h, u0, v0, u1, v1: Single;
+  tex_id: cuint32; opacity: Single; blend_mode: cint32); cdecl; export;
+begin
+  if Assigned(batch) and (TObject(batch) is TFtRenderBatch) then
+    TFtRenderBatch(batch).EmitTexturedRect(x, y, w, h, u0, v0, u1, v1, tex_id, opacity, blend_mode);
+end;
+
+procedure ft_batch_emit_rounded_rect(batch: Pointer; x, y, w, h, radius: Single;
+  fill_color, border_color: cuint32; border_width: Single; blend_mode: cint32); cdecl; export;
+begin
+  if Assigned(batch) and (TObject(batch) is TFtRenderBatch) then
+    TFtRenderBatch(batch).EmitRoundedRect(x, y, w, h, radius, fill_color, border_color, border_width, blend_mode);
+end;
+
+procedure ft_batch_emit_box_shadow(batch: Pointer; x, y, w, h, radius, offset_x, offset_y,
+  blur_radius, spread: Single; shadow_color: cuint32; blend_mode: cint32); cdecl; export;
+begin
+  if Assigned(batch) and (TObject(batch) is TFtRenderBatch) then
+    TFtRenderBatch(batch).EmitBoxShadow(x, y, w, h, radius, offset_x, offset_y, blur_radius, spread, shadow_color, blend_mode);
+end;
+
+procedure ft_batch_emit_linear_gradient(batch: Pointer; x, y, w, h: Single;
+  color_start, color_end: cuint32; angle_deg: Single; blend_mode: cint32); cdecl; export;
+begin
+  if Assigned(batch) and (TObject(batch) is TFtRenderBatch) then
+    TFtRenderBatch(batch).EmitLinearGradient(x, y, w, h, color_start, color_end, angle_deg, blend_mode);
+end;
+
+procedure ft_batch_emit_path_mesh(batch, mesh: Pointer; color: cuint32; blend_mode: cint32); cdecl; export;
+begin
+  if Assigned(batch) and (TObject(batch) is TFtRenderBatch) and
+     Assigned(mesh) and (TObject(mesh) is TFtTessMesh) then
+    TFtRenderBatch(batch).EmitPathMesh(TFtTessMesh(mesh), color, blend_mode);
+end;
+
+function ft_tessmesh_create(): Pointer; cdecl; export;
+begin
+  Result := Pointer(TFtTessMesh.Create());
+end;
+
+procedure ft_tessmesh_destroy(mesh: Pointer); cdecl; export;
+begin
+  if Assigned(mesh) and (TObject(mesh) is TFtTessMesh) then
+    TFtTessMesh(mesh).Free();
+end;
+
+procedure ft_tessmesh_clear(mesh: Pointer); cdecl; export;
+begin
+  if Assigned(mesh) and (TObject(mesh) is TFtTessMesh) then
+    TFtTessMesh(mesh).Clear();
+end;
+
+procedure ft_tessmesh_get_counts(mesh: Pointer; vertex_count, index_count: Pcint32); cdecl; export;
+begin
+  if Assigned(mesh) and (TObject(mesh) is TFtTessMesh) then
+  begin
+    if Assigned(vertex_count) then vertex_count^ := TFtTessMesh(mesh).VertexCount;
+    if Assigned(index_count) then index_count^ := TFtTessMesh(mesh).IndexCount;
+  end;
+end;
+
+function ft_tessellator_create(): Pointer; cdecl; export;
+begin
+  Result := Pointer(TFtGPUTessellator.Create());
+end;
+
+procedure ft_tessellator_destroy(tess: Pointer); cdecl; export;
+begin
+  if Assigned(tess) and (TObject(tess) is TFtGPUTessellator) then
+    TFtGPUTessellator(tess).Free();
+end;
+
+procedure ft_tessellator_stroke_polyline(tess, mesh: Pointer; points: PFtPoint2D; count: cint32;
+  closed: cint32; stroke_width: Single; join_style, cap_style: cint32;
+  miter_limit: Single; aa_fringe: cint32); cdecl; export;
+var
+  arr: array of TFtPoint2D;
+  i: Integer;
+begin
+  if Assigned(tess) and (TObject(tess) is TFtGPUTessellator) and
+     Assigned(mesh) and (TObject(mesh) is TFtTessMesh) and
+     Assigned(points) and (count > 0) then
+  begin
+    SetLength(arr, count);
+    for i := 0 to count - 1 do
+      arr[i] := points[i];
+    TFtGPUTessellator(tess).StrokePolyline(TFtTessMesh(mesh), arr, closed <> 0, stroke_width, join_style, cap_style, miter_limit, aa_fringe <> 0);
+  end;
+end;
+
+procedure ft_tessellator_stroke_bezier(tess, mesh: Pointer;
+  p0x, p0y, p1x, p1y, p2x, p2y, p3x, p3y, stroke_width: Single;
+  join_style, cap_style: cint32; miter_limit: Single; aa_fringe: cint32); cdecl; export;
+begin
+  if Assigned(tess) and (TObject(tess) is TFtGPUTessellator) and
+     Assigned(mesh) and (TObject(mesh) is TFtTessMesh) then
+    TFtGPUTessellator(tess).StrokeBezier(
+      TFtTessMesh(mesh),
+      FtPoint2D(p0x, p0y), FtPoint2D(p1x, p1y), FtPoint2D(p2x, p2y), FtPoint2D(p3x, p3y),
+      stroke_width, join_style, cap_style, miter_limit, aa_fringe <> 0);
+end;
+
+procedure ft_tessellator_fill_polygon(tess, mesh: Pointer; points: PFtPoint2D; count: cint32; aa_fringe: cint32); cdecl; export;
+var
+  arr: array of TFtPoint2D;
+  i: Integer;
+begin
+  if Assigned(tess) and (TObject(tess) is TFtGPUTessellator) and
+     Assigned(mesh) and (TObject(mesh) is TFtTessMesh) and
+     Assigned(points) and (count > 0) then
+  begin
+    SetLength(arr, count);
+    for i := 0 to count - 1 do
+      arr[i] := points[i];
+    TFtGPUTessellator(tess).FillPolygon(TFtTessMesh(mesh), arr, aa_fringe <> 0);
+  end;
+end;
+
+function ft_renderer_create(): Pointer; cdecl; export;
+begin
+  Result := Pointer(TFtGPURenderer.Create());
+end;
+
+procedure ft_renderer_destroy(renderer: Pointer); cdecl; export;
+begin
+  if Assigned(renderer) and (TObject(renderer) is TFtGPURenderer) then
+    TFtGPURenderer(renderer).Free();
+end;
+
+procedure ft_renderer_begin(renderer: Pointer; viewport_w, viewport_h: cint32); cdecl; export;
+begin
+  if Assigned(renderer) and (TObject(renderer) is TFtGPURenderer) then
+    TFtGPURenderer(renderer).BeginFrame(viewport_w, viewport_h);
+end;
+
+procedure ft_renderer_end(renderer: Pointer); cdecl; export;
+begin
+  if Assigned(renderer) and (TObject(renderer) is TFtGPURenderer) then
+    TFtGPURenderer(renderer).EndFrame();
+end;
+
+function ft_renderer_get_batch(renderer: Pointer): Pointer; cdecl; export;
+begin
+  if Assigned(renderer) and (TObject(renderer) is TFtGPURenderer) then
+    Result := Pointer(TFtGPURenderer(renderer).Batch)
+  else
+    Result := nil;
+end;
+
+function ft_renderer_get_tessellator(renderer: Pointer): Pointer; cdecl; export;
+begin
+  if Assigned(renderer) and (TObject(renderer) is TFtGPURenderer) then
+    Result := Pointer(TFtGPURenderer(renderer).Tessellator)
+  else
+    Result := nil;
 end;
 
 exports
