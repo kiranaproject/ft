@@ -5,7 +5,7 @@ unit Ft.Widget.Containers;
 interface
 
 uses
-  ctypes, SysUtils, Classes, Math, Floria.Canvas.Agg, Ft.Canvas, Floria.Font, Ft.Widget, Ft.Theme, Ft.Widget.ScrollBars, Ft.Css;
+  ctypes, SysUtils, Classes, Math, Floria.Canvas.CPU, Ft.Canvas, Floria.Font, Ft.Widget, Ft.Theme, Ft.Widget.ScrollBars, Ft.Css;
 
 type
   TFtContainer = class(TFtWidget)
@@ -249,7 +249,7 @@ var
   cw, ch, rx, ry, row: Integer;
   validX1, validX2, copyW, copyBytes: Integer;
 begin
-  if not Assigned(Canvas) or not (Canvas is TFtCanvasAgg) or not Assigned(TFtCanvasAgg(Canvas).Buffer) then Exit;
+  if not Assigned(Canvas) or not (Canvas is TFtCanvasCPU) or not Assigned(TFtCanvasCPU(Canvas).Buffer) then Exit;
   cw := Width;
   ch := Height;
   rx := X;
@@ -268,7 +268,7 @@ begin
     GetMem(FBackdropCache, FCacheW * FCacheH * 4);
   end;
 
-  srcPixels := PByte(TFtCanvasAgg(Canvas).Buffer);
+  srcPixels := PByte(TFtCanvasCPU(Canvas).Buffer);
   dstPixels := PByte(FBackdropCache);
 
   validX1 := Max(0, rx);
@@ -299,7 +299,7 @@ var
   row: Integer;
   copyBytes: Integer;
 begin
-  if not Assigned(Canvas) or not (Canvas is TFtCanvasAgg) or not Assigned(TFtCanvasAgg(Canvas).Buffer) or (FBackdropCache = nil) or not FCacheValid then Exit;
+  if not Assigned(Canvas) or not (Canvas is TFtCanvasCPU) or not Assigned(TFtCanvasCPU(Canvas).Buffer) or (FBackdropCache = nil) or not FCacheValid then Exit;
 
   bufWidth := Canvas.Width;
   bufHeight := Canvas.Height;
@@ -325,7 +325,7 @@ begin
   copyBytes := copyW * 4;
 
   srcPixels := PByte(FBackdropCache);
-  dstPixels := PByte(TFtCanvasAgg(Canvas).Buffer);
+  dstPixels := PByte(TFtCanvasCPU(Canvas).Buffer);
 
   for row := 0 to copyH - 1 do
   begin

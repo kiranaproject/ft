@@ -5,7 +5,7 @@ unit Ft.Widget.Menus;
 interface
 
 uses
-  SysUtils, Classes, Floria.Canvas.Agg, Ft.Canvas, Floria.Font, Ft.Widget, Ft.Theme;
+  SysUtils, Classes, Floria.Canvas.CPU, Ft.Canvas, Floria.Font, Ft.Widget, Ft.Theme;
 
 type
   { Forward declarations }

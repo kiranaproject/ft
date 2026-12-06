@@ -80,7 +80,7 @@ All visual elements inherit from `TFtWidget`:
 
 Floria Toolkit separates top-level window logic into an abstract base class and platform-specific backends:
 - **Abstract Base (`TFtWindow`)**:
-  - Manages double-buffered AGG software rendering (`FPixelBuffer`, `FCanvas: TFtCanvasAgg`).
+  - Manages double-buffered CPU software rendering (`FPixelBuffer`, `FCanvas: TFtCanvasCPU`).
   - Selective dirty rect tracking (`HasDirtyRect`, `DirtyLeft`, `DirtyTop`, `DirtyRight`, `DirtyBottom`, `NeedsRepaint`).
   - Active keyboard focus traversal (`FocusNext`) and focused widget state tracking.
   - Active popup menu tracking (`ActivePopup`, `GGrabbedPopup`) and outside-click dismissal.

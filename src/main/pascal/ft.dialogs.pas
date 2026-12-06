@@ -6,7 +6,7 @@ interface
 
 uses
   ctypes, SysUtils, Classes, Math, Types,
-  Floria.Image.Core, Floria.Canvas.Agg, Floria.Font,
+  Floria.Image.Core, Floria.Canvas.CPU, Floria.Font,
   Floria.SVG.DOM, Floria.SVG.Parser, Floria.SVG.Rasterizer,
   Ft.Widget, Ft.Widget.Buttons, Ft.Widget.TextInputs, Ft.Widget.Texts,
   Ft.Widget.Containers, Ft.Widget.Splitters, Ft.Widget.TreeViews,

@@ -6,7 +6,7 @@ interface
 
 uses
   SysUtils, Classes, Types, ctypes,
-  Floria.Canvas.Agg, Ft.Canvas, Ft.Widget, Ft.Theme, Ft.Css;
+  Floria.Canvas.CPU, Ft.Canvas, Ft.Widget, Ft.Theme, Ft.Css;
 
 type
   TFtWindowType = (
@@ -399,7 +399,7 @@ begin
   begin
     GetMem(FPixelBuffer, Width * Height * 4);
     FillChar(FPixelBuffer^, Width * Height * 4, 0);
-    FCanvas := TFtCanvasAgg.Create(FPixelBuffer, Width, Height);
+    FCanvas := TFtCanvasCPU.Create(FPixelBuffer, Width, Height);
   end
   else
   begin
@@ -634,7 +634,7 @@ begin
 
   GetMem(FPixelBuffer, Width * Height * 4);
   FillChar(FPixelBuffer^, Width * Height * 4, 0);
-  FCanvas := TFtCanvasAgg.Create(FPixelBuffer, Width, Height);
+  FCanvas := TFtCanvasCPU.Create(FPixelBuffer, Width, Height);
 
   if Assigned(FRootLayout) then
   begin

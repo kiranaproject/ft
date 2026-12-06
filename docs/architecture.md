@@ -29,8 +29,8 @@ Floria Toolkit (`Ft`) is engineered as a lightweight, modular desktop GUI framew
 │               - Dirty Rect Tracking, Repaint & Focus Mgmt   │
 │               - Clipboard, Primary Selection & Input Grab   │
 ├─────────────────────────────────────────────────────────────┤
-│      Vector Graphics Engine (florialib / Floria.Canvas.Agg) │
-│      - Subpixel Antialiasing & Curves (AggPas)              │
+│      Vector Graphics Engine (florialib / Floria.Canvas.CPU) │
+│      - Analytic AA Scanlines & Curves (Floria.Raster.*)   │
 │      - True 2D Gaussian Drop Shadows (Floria.Blur)          │
 │      - DPI Scaling & Subpixel Fonts (Floria.Font)           │
 │      - Pixel Buffers & SVG Renderer (Floria.Bitmap, .SVG)   │
@@ -68,7 +68,7 @@ Floria Toolkit provides a hybrid, polymorphic 2D graphics architecture through `
 ### 2. Window Abstraction Layer (`Ft.Window`)
 Floria Toolkit decouples widgets and menus from specific windowing systems via `TFtWindow`:
 - **Base Class `TFtWindow`**: Inherits from `TFtWidget` and encapsulates common top-level window logic:
-  - **Polymorphic Canvas Binding**: Supports both software `TFtCanvasAgg` and hardware `TFtHardwareCanvas` with automatic runtime negotiation.
+  - **Polymorphic Canvas Binding**: Supports both software `TFtCanvasCPU` and hardware `TFtCanvasGL` with automatic runtime negotiation.
   - **Modal Event Loop**: Native `ShowModal` and `ft_window_show_modal` running an isolated event loop that stack windows on top and handle dialog results.
   - **Dirty Rectangle Tracking**: Selective region invalidation (`InvalidateRect`) to minimize re-rasterization overhead.
   - **Focus & Selection Management**: Full keyboard traversal (`FocusNext`), active popup coordination, and abstract clipboard / primary selection APIs (`ClaimClipboard`, `FetchClipboardText`, `ClaimPrimarySelection`).

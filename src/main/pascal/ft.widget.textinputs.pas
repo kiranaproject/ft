@@ -5,7 +5,7 @@ unit Ft.Widget.TextInputs;
 interface
 
 uses
-  ctypes, SysUtils, Classes, Math, Floria.Canvas.Agg, Ft.Canvas, Floria.Font,
+  ctypes, SysUtils, Classes, Math, Floria.Canvas.CPU, Ft.Canvas, Floria.Font,
   Floria.Unicode.BiDi, Floria.Text.HarfBuzz,
   Ft.Widget, Ft.Theme, Ft.Window,
   Ft.Widget.ScrollBars, Ft.Widget.Containers, Ft.Widget.Menus, Ft.Css;

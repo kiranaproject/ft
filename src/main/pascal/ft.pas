@@ -26,7 +26,7 @@ uses
   Ft.Css,
   Ft.Animation,
   Ft.Canvas,
-  Floria.Canvas.Agg,
+  Floria.Canvas.CPU,
   Floria.Image.Core,
   Floria.Image.BMP,
   Floria.Image.PNG,

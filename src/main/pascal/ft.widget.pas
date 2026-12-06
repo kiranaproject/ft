@@ -5,7 +5,7 @@ unit Ft.Widget;
 interface
 
 uses
-  SysUtils, Classes, Floria.Canvas.Agg, Ft.Canvas, Floria.Font, Ft.Css, Ft.Animation;
+  SysUtils, Classes, Floria.Canvas.CPU, Ft.Canvas, Floria.Font, Ft.Css, Ft.Animation;
 
 const
   FT_CURSOR_DEFAULT   = 0;

@@ -5,7 +5,7 @@ unit Ft.Theme;
 interface
 
 uses
-  SysUtils, Classes, Floria.Canvas.Agg, Ft.Canvas, Floria.Font;
+  SysUtils, Classes, Floria.Canvas.CPU, Ft.Canvas, Floria.Font;
 
 type
   { Button interactive states }

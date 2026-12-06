@@ -3,7 +3,7 @@ unit Ft.Canvas;
 // Ft.Canvas
 // =========
 // Unified 2D graphics canvas abstraction for Floria Toolkit.
-// Re-exports TFloriaCanvas, TFloriaCanvasAgg, and TFloriaCanvasGL.
+// Re-exports TFloriaCanvas, TFloriaCanvasCPU, and TFloriaCanvasGL.
 
 {$mode objfpc}{$H+}
 
@@ -13,12 +13,12 @@ uses
   Math,
   Floria.Font,
   Floria.Canvas,
-  Floria.Canvas.Agg,
+  Floria.Canvas.CPU,
   Floria.Canvas.GL;
 
 type
   TFtCanvas    = Floria.Canvas.TFloriaCanvas;
-  TFtCanvasAgg = Floria.Canvas.Agg.TFloriaCanvasAgg;
+  TFtCanvasCPU = Floria.Canvas.CPU.TFloriaCanvasCPU;
   TFtCanvasGL  = Floria.Canvas.GL.TFloriaCanvasGL;
   TFtClipRect  = Floria.Canvas.TFtClipRect;
 

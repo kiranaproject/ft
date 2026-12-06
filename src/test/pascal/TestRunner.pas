@@ -8,7 +8,7 @@ uses
   Floria.SVG.DOM,
   Floria.SVG.Parser,
   Ft.Css, Floria.Image.Core, Floria.Image.BMP, Floria.Image.PNG, Floria.Image.GIF, Floria.Image.JPEG, Floria.Image.WebP, Floria.Image.Blur,
-  Ft.Canvas, Floria.Canvas, Floria.Canvas.Agg, Floria.Canvas.GL, Floria.GL, Floria.SVG.Rasterizer,
+  Ft.Canvas, Floria.Canvas, Floria.Canvas.CPU, Floria.Canvas.GL, Floria.GL, Floria.SVG.Rasterizer,
   Floria.Text.HarfBuzz, Floria.Unicode.BiDi,
   Ft.Widget, Ft.Widget.Containers, Ft.Widget.Images, Ft.Widget.ScrollBars,
   Ft.Widget.Tabs, Ft.Widget.Splitters, Ft.Widget.TreeViews, Ft.Widget.Tables, Ft.Widget.IconViews,
@@ -1397,13 +1397,13 @@ procedure TFtSvgTest.TestImageWidgetDrawAnimation();
 var
   img: TFtImage;
   surface: TFloriaImage;
-  canvas: TFtCanvasAgg;
+  canvas: TFtCanvasCPU;
 begin
   img := TFtImage.Create(nil, 10, 10, 80, 80);
   surface := TFloriaImage.Create(100, 100, fpfBGRA32);
   try
     surface.Clear(255, 255, 255, 255);
-    canvas := TFtCanvasAgg.Create(surface);
+    canvas := TFtCanvasCPU.Create(surface);
     try
       img.LoadFromMemory(@TEST_ANIM_GIF[0], Length(TEST_ANIM_GIF));
 
@@ -1648,7 +1648,7 @@ begin
     AssertEquals('EnsureTabVisible for first tab returned to 0.0', 0.0, nb.ScrollOffset);
 
     // 9. Drawing with clipped tabs and ellipsis
-    canvas := TFtCanvasAgg.Create(@buf[0, 0], 600, 400);
+    canvas := TFtCanvasCPU.Create(@buf[0, 0], 600, 400);
     try
       nb.Draw(canvas);
     finally
@@ -2180,7 +2180,7 @@ end;
 procedure TFtDesktopWidgetsTest.TestCanvasRoundedRectClipping();
 var
   buf: array[0..99, 0..99] of TBgraPixel;
-  canvas: TFtCanvasAgg;
+  canvas: TFtCanvasCPU;
   pBuf: PBgraPixel;
   x, y: Integer;
   centerPix, cornerPix: TBgraPixel;
@@ -2196,7 +2196,7 @@ begin
       buf[y, x].A := 255;
     end;
 
-  canvas := TFtCanvasAgg.Create(pBuf, 100, 100);
+  canvas := TFtCanvasCPU.Create(pBuf, 100, 100);
   try
     // Clip to rounded rect at (10, 10, 80, 80) with radius 20.0
     canvas.PushClipRoundedRect(10.0, 10.0, 80.0, 80.0, 20.0);
@@ -2242,7 +2242,7 @@ end;
 procedure TFtDesktopWidgetsTest.TestWindowButton();
 var
   btn: TFtWindowButton;
-  canvas: TFtCanvasAgg;
+  canvas: TFtCanvasCPU;
   k: TFtWindowButtonKind;
   s: TFtWindowButtonStyle;
   rawBuf: array of Byte;
@@ -2310,7 +2310,7 @@ begin
 
     // Direct rendering test for all kinds and styles in Canvas with hover transitions
     SetLength(rawBuf, 64 * 64 * 4);
-    canvas := TFtCanvasAgg.Create(@rawBuf[0], 64, 64);
+    canvas := TFtCanvasCPU.Create(@rawBuf[0], 64, 64);
     try
       for s := Low(TFtWindowButtonStyle) to High(TFtWindowButtonStyle) do
         for k := Low(TFtWindowButtonKind) to High(TFtWindowButtonKind) do
@@ -2337,7 +2337,7 @@ procedure TFtDesktopWidgetsTest.TestSwitch();
 var
   sw: TFtSwitch;
   rawBuf: array of Byte;
-  canvas: TFtCanvasAgg;
+  canvas: TFtCanvasCPU;
 begin
   sw := TFtSwitch.Create(nil);
   try
@@ -2356,7 +2356,7 @@ begin
 
     // Render pass
     SetLength(rawBuf, 128 * 64 * 4);
-    canvas := TFtCanvasAgg.Create(@rawBuf[0], 128, 64);
+    canvas := TFtCanvasCPU.Create(@rawBuf[0], 128, 64);
     try
       sw.Draw(canvas);
 
@@ -2547,7 +2547,7 @@ var
   sumChars: Integer;
   i: Integer;
   buf: array[0..99, 0..99] of TBgraPixel;
-  canvas: TFtCanvasAgg;
+  canvas: TFtCanvasCPU;
   pBuf: PBgraPixel;
   x, y: Integer;
 begin
@@ -2627,7 +2627,7 @@ begin
         buf[y, x].A := 255;
       end;
 
-    canvas := TFtCanvasAgg.Create(pBuf, 100, 100);
+    canvas := TFtCanvasCPU.Create(pBuf, 100, 100);
     try
       txt.X := 10;
       txt.Y := 10;
@@ -2684,7 +2684,7 @@ procedure TFtDesktopWidgetsTest.TestButtonIconAndCustomDrawing();
 var
   btn: TFtButton;
   buf: array[0..99, 0..99] of TBgraPixel;
-  canvas: TFtCanvasAgg;
+  canvas: TFtCanvasCPU;
   gw, gh: Integer;
 begin
   btn := TFtButton.Create(nil);
@@ -2730,7 +2730,7 @@ begin
     AssertEquals('Reloaded icon bitmap height is 24', 24, btn.Icon.Height);
 
     // 4. Rendering with icon
-    canvas := TFtCanvasAgg.Create(@buf[0, 0], 100, 100);
+    canvas := TFtCanvasCPU.Create(@buf[0, 0], 100, 100);
     try
       btn.Draw(canvas);
     finally
@@ -2743,7 +2743,7 @@ begin
     btn.OnPaintIcon := @TestButtonIconPainter;
     btn.OnPaint := @TestButtonOverlayPainter;
 
-    canvas := TFtCanvasAgg.Create(@buf[0, 0], 100, 100);
+    canvas := TFtCanvasCPU.Create(@buf[0, 0], 100, 100);
     try
       btn.Draw(canvas);
       AssertTrue('Custom icon paint callback invoked', g_TestIconPainted);
@@ -2767,7 +2767,7 @@ begin
 
     btn.IconPosition := ftbipLeft;
     btn.Text := 'Backups';
-    canvas := TFtCanvasAgg.Create(@buf[0, 0], 100, 100);
+    canvas := TFtCanvasCPU.Create(@buf[0, 0], 100, 100);
     try
       g_TestIconX := -1.0;
       g_TestIconY := -1.0;
@@ -2779,7 +2779,7 @@ begin
     end;
 
     btn.Text := 'Celluloid';
-    canvas := TFtCanvasAgg.Create(@buf[0, 0], 100, 100);
+    canvas := TFtCanvasCPU.Create(@buf[0, 0], 100, 100);
     try
       g_TestIconX := -1.0;
       g_TestIconY := -1.0;
@@ -2791,7 +2791,7 @@ begin
     end;
 
     btn.IconPosition := ftbipRight;
-    canvas := TFtCanvasAgg.Create(@buf[0, 0], 100, 100);
+    canvas := TFtCanvasCPU.Create(@buf[0, 0], 100, 100);
     try
       g_TestIconX := -1.0;
       g_TestIconY := -1.0;
@@ -2803,7 +2803,7 @@ begin
     end;
 
     btn.IconPosition := ftbipTop;
-    canvas := TFtCanvasAgg.Create(@buf[0, 0], 100, 100);
+    canvas := TFtCanvasCPU.Create(@buf[0, 0], 100, 100);
     try
       g_TestIconX := -1.0;
       g_TestIconY := -1.0;
@@ -2815,7 +2815,7 @@ begin
     end;
 
     btn.IconPosition := ftbipOnly;
-    canvas := TFtCanvasAgg.Create(@buf[0, 0], 100, 100);
+    canvas := TFtCanvasCPU.Create(@buf[0, 0], 100, 100);
     try
       g_TestIconX := -1.0;
       g_TestIconY := -1.0;
@@ -2831,7 +2831,7 @@ begin
     btn.Flat := True;
     AssertTrue('Button is flat after assignment', btn.Flat);
 
-    canvas := TFtCanvasAgg.Create(@buf[0, 0], 100, 100);
+    canvas := TFtCanvasCPU.Create(@buf[0, 0], 100, 100);
     try
       // Normal state flat draw (no exception, draws cleanly without plate/border)
       btn.Draw(canvas);
@@ -2856,7 +2856,7 @@ var
   w: Double;
   btn: TFtButton;
   buf: array[0..99, 0..199] of TBgraPixel;
-  canvas: TFtCanvasAgg;
+  canvas: TFtCanvasCPU;
   px: Integer;
 begin
   fnt := FtGetSystemFont();
@@ -2879,7 +2879,7 @@ begin
 
   // 4. Drawing containment: verify no text pixels bleed outside button bounds
   FillChar(buf, SizeOf(buf), 0);
-  canvas := TFtCanvasAgg.Create(@buf[0, 0], 200, 100);
+  canvas := TFtCanvasCPU.Create(@buf[0, 0], 200, 100);
   try
     btn := TFtButton.Create(nil);
     try
@@ -2986,7 +2986,7 @@ end;
 procedure TFtDesktopWidgetsTest.TestPathBar();
 var
   pb: TFtPathBar;
-  canvas: TFtCanvasAgg;
+  canvas: TFtCanvasCPU;
   buf: array[0..39, 0..399] of TBgraPixel;
   cursorType: Integer;
 begin
@@ -3014,7 +3014,7 @@ begin
     AssertEquals('Unfocused PathBar pseudo-class is empty', '', pb.GetStatePseudoClass());
 
     // 2. Render in Breadcrumbs Mode
-    canvas := TFtCanvasAgg.Create(@buf[0, 0], 400, 40);
+    canvas := TFtCanvasCPU.Create(@buf[0, 0], 400, 40);
     try
       pb.Draw(canvas);
     finally
@@ -3035,7 +3035,7 @@ begin
     AssertTrue('Edit mode IsFocusedForDrawing is true', pb.IsFocusedForDrawing());
 
     // 5. Render in Edit Mode
-    canvas := TFtCanvasAgg.Create(@buf[0, 0], 400, 40);
+    canvas := TFtCanvasCPU.Create(@buf[0, 0], 400, 40);
     try
       pb.Draw(canvas);
     finally
@@ -3121,7 +3121,7 @@ end;
 procedure TFtDesktopWidgetsTest.TestUrlEntry();
 var
   ue: TFtUrlBar;
-  canvas: TFtCanvasAgg;
+  canvas: TFtCanvasCPU;
   buf: array[0..39, 0..499] of TBgraPixel;
   cursorType: Integer;
 begin
@@ -3156,7 +3156,7 @@ begin
     AssertEquals('Unfocused UrlEntry pseudo-class is empty', '', ue.GetStatePseudoClass());
 
     // 2. Render in Display Mode (Domain Contrast)
-    canvas := TFtCanvasAgg.Create(@buf[0, 0], 500, 40);
+    canvas := TFtCanvasCPU.Create(@buf[0, 0], 500, 40);
     try
       ue.Draw(canvas);
     finally
@@ -3176,7 +3176,7 @@ begin
     AssertTrue('Edit mode IsFocusedForDrawing is true', ue.IsFocusedForDrawing());
 
     // 5. Render in Edit Mode
-    canvas := TFtCanvasAgg.Create(@buf[0, 0], 500, 40);
+    canvas := TFtCanvasCPU.Create(@buf[0, 0], 500, 40);
     try
       ue.Draw(canvas);
     finally
@@ -3726,7 +3726,7 @@ var
   nb: TFtNotebook;
   p1, p2, p3: TFtTabPage;
   buf: array[0..39, 0..199] of TBgraPixel;
-  canvas: TFtCanvasAgg;
+  canvas: TFtCanvasCPU;
 begin
   sc := TFtSegmentedControl.Create(nil);
   try
@@ -3794,7 +3794,7 @@ begin
     end;
 
     // Test drawing without crash
-    canvas := TFtCanvasAgg.Create(@buf[0, 0], 200, 40);
+    canvas := TFtCanvasCPU.Create(@buf[0, 0], 200, 40);
     try
       sc.Draw(canvas);
     finally
@@ -3807,13 +3807,13 @@ end;
 
 procedure TFtDesktopWidgetsTest.TestPopupMenuCanvasRendering();
 var
-  canvas: TFtCanvasAgg;
+  canvas: TFtCanvasCPU;
   buf: array[0..199, 0..199] of TBgraPixel;
   theme: TFtTheme;
   bg, hovBg: TFtRgbColor;
 begin
   FillChar(buf, SizeOf(buf), 0);
-  canvas := TFtCanvasAgg.Create(@buf[0, 0], 200, 200);
+  canvas := TFtCanvasCPU.Create(@buf[0, 0], 200, 200);
   try
     theme := FtGetTheme();
 
@@ -4156,7 +4156,7 @@ begin
   GetMem(buf, 200 * 200 * 4);
   try
     FillChar(buf^, 200 * 200 * 4, 0);
-    canvas := TFtCanvasAgg.Create(buf, 200, 200);
+    canvas := TFtCanvasCPU.Create(buf, 200, 200);
     try
       // Verify basic canvas polymorphic operations
       canvas.Clear(0.1, 0.1, 0.1);
@@ -4305,7 +4305,7 @@ var
   ta: TFtTextArea;
   lbl: TFtLabel;
   img: TFloriaImage;
-  canvasAgg: TFtCanvasAgg;
+  canvasCPU: TFtCanvasCPU;
   fnt: TFtFont;
   spans: TFloriaTextSpanArray;
   layout: TFloriaTextLayout;
@@ -4352,9 +4352,9 @@ begin
 
   img := TFloriaImage.Create(320, 220);
   try
-    canvasAgg := TFtCanvasAgg.Create(img);
+    canvasCPU := TFtCanvasCPU.Create(img);
     try
-      canvasAgg.Clear(1.0, 1.0, 1.0);
+      canvasCPU.Clear(1.0, 1.0, 1.0);
 
       entry := TFtTextInput.Create(nil);
       entry.SetBounds(10, 10, 300, 34);
@@ -4365,14 +4365,14 @@ begin
       entry.MouseMove(x2, 20);
       entry.MouseUp(x2, 20, 1);
       AssertTrue('Entry drag across mixed BiDi produced selection', entry.HasSelection());
-      entry.Draw(canvasAgg);
+      entry.Draw(canvasCPU);
       entry.Free();
 
       ta := TFtTextArea.Create(nil);
       ta.SetBounds(10, 54, 300, 90);
       ta.Text := 'مرحبا بالعالم' + #10 + 'Hello مرحبا 123';
       ta.SelectAll();
-      ta.Draw(canvasAgg);
+      ta.Draw(canvasCPU);
       ta.Free();
 
       lbl := TFtLabel.Create(nil, 'Hello مرحبا، عالم!');
@@ -4380,10 +4380,10 @@ begin
       lbl.Selectable := True;
       lbl.SelectWordAt(7);
       AssertEquals('TFtLabel SelectWordAt extracts Arabic word without comma', 'مرحبا', lbl.SelectedText);
-      lbl.Draw(canvasAgg);
+      lbl.Draw(canvasCPU);
       lbl.Free();
     finally
-      canvasAgg.Free();
+      canvasCPU.Free();
     end;
   finally
     img.Free();
@@ -5601,14 +5601,14 @@ procedure TFtCreativeFoundationsTest.TestRulerVerticalRotatedText();
 var
   rV: TFtRuler;
   img: TFloriaImage;
-  cv: TFtCanvasAgg;
+  cv: TFtCanvasCPU;
   foundPixel: Boolean;
   x, y: Integer;
   pix: PBgraPixel;
 begin
   rV := TFtRuler.Create(nil, ftoVertical);
   img := TFloriaImage.Create(20, 200, fpfBGRA32);
-  cv := TFtCanvasAgg.Create(img);
+  cv := TFtCanvasCPU.Create(img);
   try
     rV.SetBounds(0, 0, 20, 200);
     rV.SetOriginAndScale(50.0, 1.0);
@@ -5929,12 +5929,12 @@ const
   H = 80;
 var
   buf: array of Byte;
-  canvas: TFtCanvasAgg;
+  canvas: TFtCanvasCPU;
   theme: TFtTheme;
 begin
   SetLength(buf, W * H * 4);
   FillChar(buf[0], Length(buf), 0);
-  canvas := TFtCanvasAgg.Create(@buf[0], W, H);
+  canvas := TFtCanvasCPU.Create(@buf[0], W, H);
   theme := FtGetTheme();
   try
     // Both branches are covered by passing a background colour through the theme;
@@ -6461,14 +6461,14 @@ const
   H = 30;
 var
   buf: array of Byte;
-  canvas: TFtCanvasAgg;
+  canvas: TFtCanvasCPU;
   theme: TFtTheme;
   i: Integer;
   painted: Boolean;
 begin
   SetLength(buf, W * H * 4);
   FillChar(buf[0], Length(buf), 0);
-  canvas := TFtCanvasAgg.Create(@buf[0], W, H);
+  canvas := TFtCanvasCPU.Create(@buf[0], W, H);
   theme := FtGetTheme();
   try
     theme.DrawFocusRing(canvas, 10, 5, 40, 20, 6.0);

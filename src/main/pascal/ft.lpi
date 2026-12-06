@@ -27,9 +27,6 @@
       <Item>
         <PackageName Value="florialib"/>
       </Item>
-      <Item>
-        <PackageName Value="fpgui_toolkit"/>
-      </Item>
     </RequiredPackages>
     <Units>
       <Unit>

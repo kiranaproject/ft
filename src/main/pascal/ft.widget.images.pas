@@ -9,7 +9,7 @@ uses
   Floria.SVG.DOM,
   Floria.SVG.Parser,
   Floria.SVG.Rasterizer,
-  Floria.Canvas.Agg,
+  Floria.Canvas.CPU,
   Ft.Canvas,
   Floria.Image.Core,
   Floria.Image.BMP,
@@ -509,7 +509,7 @@ var
   targetW, targetH: Integer;
   imgToDraw: TFloriaImage;
   NowMs, Elapsed: QWord;
-  canvasAgg: TFloriaCanvasAgg;
+  canvasCPU: TFloriaCanvasCPU;
   animTicked: Boolean;
 begin
   if not Visible then Exit;
@@ -605,11 +605,11 @@ begin
       else if animTicked then
       begin
         FCachedSVG.Clear(0, 0, 0, 0);
-        canvasAgg := TFloriaCanvasAgg.Create(FCachedSVG.PixelBuffer, FCachedSVG.Width, FCachedSVG.Height);
+        canvasCPU := TFloriaCanvasCPU.Create(FCachedSVG.PixelBuffer, FCachedSVG.Width, FCachedSVG.Height);
         try
-          TFloriaSVGRenderer.Render(canvasAgg, FSVGDoc, 0.0, 0.0, targetW, targetH);
+          TFloriaSVGRenderer.Render(canvasCPU, FSVGDoc, 0.0, 0.0, targetW, targetH);
         finally
-          canvasAgg.Free();
+          canvasCPU.Free();
         end;
         FCachedSVG.InvalidateTexture();
       end;

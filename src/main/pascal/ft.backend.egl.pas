@@ -18,7 +18,7 @@ interface
 
 uses
   ctypes, SysUtils, Classes, Types, dynlibs,
-  Floria.EGL, Floria.GL, Floria.Canvas, Floria.Canvas.Agg, Floria.Canvas.GL,
+  Floria.EGL, Floria.GL, Floria.Canvas, Floria.Canvas.CPU, Floria.Canvas.GL,
   Floria.XCB,
   Ft.Canvas, Ft.Widget, Ft.Window, Ft.Backend.X11, Ft.Theme, Ft.Css;
 
@@ -791,7 +791,7 @@ begin
       begin
         if FPixelBuffer = nil then
           GetMem(FPixelBuffer, Width * Height * 4);
-        FCanvas := TFtCanvasAgg.Create(FPixelBuffer, Width, Height);
+        FCanvas := TFtCanvasCPU.Create(FPixelBuffer, Width, Height);
       end;
     end;
     FHardwareAccelerated := False;

@@ -5,7 +5,7 @@ unit Ft.Widget.PathBars;
 interface
 
 uses
-  ctypes, SysUtils, Classes, Math, StrUtils, Floria.Canvas.Agg, Ft.Canvas, Floria.Font,
+  ctypes, SysUtils, Classes, Math, StrUtils, Floria.Canvas.CPU, Ft.Canvas, Floria.Font,
   Ft.Widget, Ft.Theme, Ft.Widget.Containers, Ft.Widget.ScrollBars, Ft.Widget.TextInputs, Ft.Css;
 
 type

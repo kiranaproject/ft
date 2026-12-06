@@ -7,7 +7,7 @@ interface
 uses
   ctypes, SysUtils, Classes, dynlibs,
   Floria.XCB, Floria.XCB.Keysyms, Floria.XCB.Cursor, Floria.XCB.ICCCM, Floria.XCB.Shape, Floria.X11.KeySym,
-  Floria.Canvas.Agg, Ft.Canvas, Ft.Widget, Ft.Theme, Ft.Css, Ft.Animation, Ft.Window, Ft.Xdnd;
+  Floria.Canvas.CPU, Ft.Canvas, Ft.Widget, Ft.Theme, Ft.Css, Ft.Animation, Ft.Window, Ft.Xdnd;
 
 type
   TFtXcbRectArray = array of xcb_rectangle_t;
