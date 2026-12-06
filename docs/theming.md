@@ -20,15 +20,15 @@ Floria Toolkit (`Ft`) features a native CSS theming and styling engine powered b
 
 Floria Toolkit's theming pipeline separates styling from widget logic:
 - **Parser (`Floria.CSS`)**: Parses standards-compliant CSS grammar directly into a syntax tree (`TCSSStylesheet`).
-- **Resolver (`Ft.Css`)**: Resolves widget styles by querying the document hierarchy with specific specificity rules (inline style > `#id` > `.class` > element type).
+- **Resolver (`Floria.Toolkit.CSS`)**: Resolves widget styles by querying the document hierarchy with standard specificity rules (inline style > `#id` > `.class` > element type).
 - **Renderer (`Floria.Canvas.CPU`)**: Converts resolved color tuples, borders, shadows, and radii into vector primitives rendered by `Floria.Raster.*` via `florialib`.
-- **Animator (`Ft.Animation`)**: Intercepts style changes with active `transition` properties and animates them at 60 FPS.
+- **Animator (`Floria.Toolkit.Animation`)**: Intercepts style changes with active `transition` properties and animates them at 60 FPS.
 
 ---
 
 ## Built-in & Bundled Themes
 
-Floria Toolkit comes bundled with 7 themes located in the [`themes/`](../themes) directory:
+Floria Toolkit includes 7 bundled CSS themes (embedded in `ft_themes.res` inside `florialib/floria-toolkit` and mirrored in [`themes/`](../themes)):
 
 | Theme | File | Description |
 |---|---|---|

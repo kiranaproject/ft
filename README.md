@@ -1,6 +1,9 @@
-# Floria Toolkit (`Ft`)
+# Floria Toolkit (`Ft`) — C ABI Shared Library
 
-A lightweight, high-performance native GUI toolkit engineered with Free Pascal, Anti-Grain Geometry (`AGG`) subpixel vector rendering, modern CSS theming, smooth 60 FPS transitions, and a clean C ABI for universal language interoperability (C, C++, Python, Rust, Zig, Go).
+Standalone C ABI shared library (`libft.so`, `include/ft.h`) providing language-interoperability bindings (C, C++, Python, Rust, Zig, Go) over the native Object Pascal widget toolkit in [florialib](https://github.com/kiranaproject/florialib) (`floria-toolkit` module).
+
+- **Object Pascal applications** link statically against `florialib`'s `floria-toolkit` module (and optional `floria-ftml`) rather than `libft.so` or the retired `ftpas` bindings.
+- **C and FFI applications** link against `libft.so` via [`include/ft.h`](include/ft.h) or load it dynamically at runtime (e.g., Python `ctypes`).
 
 > **Why "Floria"?**  
 > The name **Floria** pays tribute to Free Pascal creator **Florian Klämpfl**.  
@@ -8,72 +11,53 @@ A lightweight, high-performance native GUI toolkit engineered with Free Pascal, 
 
 ---
 
-## Highlights
+## Capabilities
 
-- **Hardware-Accelerated GPU & Vector Rendering**:
-  - Dual rendering architecture: high-performance **EGL / OpenGL ES 2.0** hardware pipeline (`TFtHardwareCanvas`, dynamic vertex batching, AOT shaders, SDF pills and drop shadows) alongside mathematically rigorous **Anti-Grain Geometry (`AggPas`)** subpixel vector rasterization.
-  - AggPas serves as the premier software fallback and reference engine, guaranteeing pixel-perfect rendering across virtual machines, headless CI, and legacy hardware.
-  - Subpixel-accurate antialiasing for vector curves, text, and surfaces.
-  - True 2D Gaussian drop shadows with configurable offsets, blur, and opacity.
-  - Subpixel gamma-corrected font rendering and native display DPI scaling.
-  - Raster bitmap decoding and scalable vector SVG asset rendering (`TFtImage`).
-- **Pure CSS Theming Engine**:
+- **GPU & First-Party CPU Vector Rendering**:
+  - Dual rendering architecture powered by `florialib`: **EGL / OpenGL ES 2.0** hardware pipeline (`TFtCanvasGL` / `TFtHardwareCanvas`, dynamic vertex batching, AOT shaders, SDF pills and drop shadows) alongside first-party Object Pascal CPU rasterization (`Floria.Canvas.CPU`, `Floria.Raster.*`).
+  - Deterministic software fallback rendering for virtual machines, headless CI, and systems without 3D drivers.
+  - Subpixel antialiasing for vector curves, FreeType glyphs, and surfaces.
+  - Two-pass Gaussian/box blurs and drop shadows with configurable offsets, blur, and opacity.
+  - Subpixel gamma-corrected font rendering and display DPI scaling.
+  - Pure Pascal bitmap decoding and scalable vector SVG rendering (`TFtImage`).
+- **CSS Theming Engine**:
   - Standards-based `.css` stylesheets powered by `Floria.CSS` from `florialib`.
-  - First-class `:root` CSS custom properties (`var(--token)`) with automatic cascading and baseline defaults fallback.
-  - Bundled themes: **Amamizu (雨水)** (macOS Liquid Glass, frosted blur, pill capsules), **Default** (Breeze/Fusion), **Nord**, **Dracula**, **Gruvbox**, **GTK2**, and **Classic**.
-  - First-class **Light & Dark mode** with runtime hot-swapping and multi-window broadcasting.
-  - Full support for element selectors, class selectors (`.dark`), ID selectors (`#id`), and pseudo-classes (`:hover`, `:active`, `:focus`, `:checked`, `:disabled`).
+  - `:root` CSS custom properties (`var(--token)`) with cascading and baseline defaults fallback.
+  - Bundled themes (embedded in `ft_themes.res` inside `florialib/floria-toolkit` and mirrored in [`themes/`](themes/)): **Amamizu (雨水)**, **Default**, **Nord**, **Dracula**, **Gruvbox**, **GTK2**, and **Classic**.
+  - Runtime **Light & Dark mode** toggling and multi-window broadcasting.
+  - Element selectors, class selectors (`.dark`), ID selectors (`#id`), and pseudo-classes (`:hover`, `:active`, `:focus`, `:checked`, `:disabled`).
 - **CSS Transitions & Animation**:
-  - Smooth 60 FPS state transitions (e.g. hover effects, dark mode switches, window caption button glowing halos) with easing functions (`ease`, `ease-in`, `ease-out`, `ease-in-out`, `linear`).
-- **Modern Desktop Widgets**:
-  - **Window (`TFtWindow`)**: Platform-agnostic window abstraction with double-buffered rendering, modal event loops (`ft_window_show_modal`), dirty rectangle tracking, and pluggable platform backends (`TFtX11Window` on native X11/XCB with optional EGL hardware acceleration; WinAPI and Cocoa abstractions).
-  - **Window Button (`TFtWindowButton`)**: Titlebar and tab caption buttons (Close, Minimize, Maximize/Restore, Custom) with OS styles (Mac, GTK, Windows), glowing radial hover transitions, standalone rendering export (`ft_window_button_draw`), and dark mode adaptation.
-  - **Button & Toggle Button**: Interactive push and latching buttons with hover transitions and strict release-within-bounds primary action semantics.
-  - **Switch (`TFtSwitch`)**: Modern toggle switch with circular thumb slider, pill geometry (`border-radius: 9999px`), and accent highlights.
-  - **URL Omnibox (`TFtUrlBar`)**: Google Chrome-style address bar with SSL padlock / security badge, bookmark action button, HTTPS auto-prefixing, and selection controls.
-  - **Breadcrumb PathBar (`TFtPathBar`)**: Nautilus-style dual-mode file system navigation bar with clickable path pills, dropdown menu, and instant toggle to text input with vector edit icons.
-  - **Native File Dialog (`TFtFileDialog`)**: Modal file chooser and folder picker with quick-access bookmarks, directory tree browsing, filename filtering, and double-click activation (`ft_dialog_open_file`, `ft_dialog_save_file`, `ft_dialog_select_folder`).
-  - **CheckBox**: Crisp vector checkboxes with checkmark glyph and keyboard toggle.
-  - **RadioButton**: Mutually exclusive options with grouping support and circular indicator.
-  - **ComboBox**: Dropdown selection menu with popup list and optional editable entry.
-  - **Slider**: Horizontal and vertical continuous or stepped sliders with dragging and keyboard arrows.
-  - **ProgressBar**: Determinate percentage progress and 60 FPS indeterminate animated activity bar.
-  - **Text / Label (`TFtText`)**: Dual-mode text with selectable mouse-drag highlight, clipboard copy, multiline word wrapping, and bounds clipping.
-  - **Entry**: Single-line text input with blinking caret, selection, and clipboard support.
-  - **TextArea**: Multi-line text area with line navigation and dynamic scrollbars.
-  - **Notebook & Tabs (`TFtNotebook`, `TFtTabs`)**: Tabbed multi-page containers with close buttons, active tab indicators, and page switching.
-  - **Splitter (`TFtSplitter`)**: Resizable dual-pane container with horizontal or vertical splitter bar, grip handle, and live mouse dragging.
-  - **TreeView (`TFtTreeView`)**: Hierarchical tree viewer with expand/collapse vector carets, arbitrary node nesting, and selection tracking.
-  - **Table / DataGrid (`TFtTable`, `TFtGrid`)**: Multi-column tabular data grid with column headers, text alignment, zebra striping, cell selection, multi-row selection (`Ctrl`/`Shift` multi-select), and row double-click handlers.
-  - **Image (`TFtImage`)**: Raster image decoding (BMP, PNG, JPG) and scalable vector SVG rendering with scaling modes (`fit`, `fill`, `stretch`, `center`).
-  - **ScrollBar**: Standalone vector scrollbars with proportional thumb sizing and drag physics.
-  - **Container**: Scrolled viewport frame with automatic scrollbars and viewport scissor clipping.
-- **Desktop-First Ergonomics & Productivity**:
-  - Unapologetically desktop-first: dense data layouts, high-precision cursor interactions, menu bars, dockable splitters, and persistent scrollbars (no tablet/mobile hybrid compromises).
-  - Full keyboard focus traversal (`Tab` / `Shift+Tab`) with theme focus rings and mnemonic accelerators.
-- **First-Class Native X11 & WM Infrastructure**:
-  - Premier native X11/XCB integration with microsecond event dispatch, EWMH window management (`_NET_WM_WINDOW_TYPE_DOCK`), and desktop struts (`_NET_WM_STRUT_PARTIAL`).
-  - Pointer grab APIs (`ft_window_grab_input`, `ft_window_ungrab_input`), process-wide event filters (`ft_register_event_filter`), frame ticks (`ft_set_tick_callback`), frame-rate-independent timers (`ft_set_timer`), and direct backend handle access (`ft_window_get_native_handle`, `ft_window_get_egl_display`).
-  - Pluggable `TFtWindow` abstraction ready for future WinAPI and Cocoa backends.
+  - Frame-paced 60 FPS state transitions with cubic-bezier easing (`ease`, `ease-in`, `ease-out`, `ease-in-out`, `linear`).
+- **Desktop Widgets**:
+  - **Window (`TFtWindow`)**: Top-level window abstraction with double-buffered rendering, modal event loops (`ft_window_show_modal`), dirty rectangle tracking, and native X11/XCB (`TFtX11Window`) + optional EGL (`TFtEGLWindow`) presentation.
+  - **Window Button (`TFtWindowButton`)**: Titlebar and tab caption buttons (Close, Minimize, Maximize/Restore, Custom) with OS styles (Mac, GTK, Windows), radial hover transitions, standalone rendering export (`ft_window_button_draw`), and dark mode adaptation.
+  - **Button & Toggle Button**: Push and latching buttons with SVG/bitmap icons and release-within-bounds primary action semantics.
+  - **Switch (`TFtSwitch`)**: Toggle switch with circular thumb slider, pill geometry (`border-radius: 9999px`), and accent highlights.
+  - **URL Omnibox (`TFtUrlBar`)**: Address bar with SSL padlock / security badge, bookmark action button, HTTPS auto-prefixing, and selection controls.
+  - **Breadcrumb PathBar (`TFtPathBar`)**: Dual-mode file system navigation bar with clickable path pills, dropdown menu, and text input editing toggle.
+  - **File Dialog (`TFtFileDialog`)**: Modal file chooser and folder picker with quick-access bookmarks, directory tree browsing, filename filtering, and double-click activation (`ft_dialog_open_file`, `ft_dialog_save_file`, `ft_dialog_select_folder`).
+  - **CheckBox, RadioButton, ComboBox, SegmentedControl, Slider, ProgressBar**: Desktop form and progress controls with keyboard traversal and mouse tracking.
+  - **Text / Label (`TFtText` / `TFtLabel`), TextInput, TextArea**: Selectable labels, single-line text input, and scrollable multi-line text area.
+  - **Notebook & Tabs (`TFtNotebook`, `TFtTabs`), Splitter (`TFtSplitter`), TreeView (`TFtTreeView`), Table (`TFtTable`, `TFtGrid`), IconView (`TFtIconView`), ScrollBar, Container**: Dense desktop layouts, hierarchical views, virtualized tables, and clipped scrolled viewports.
+- **Native X11 & WM Integration**:
+  - X11/XCB event dispatch, EWMH window management (`_NET_WM_WINDOW_TYPE_DOCK`), and desktop struts (`_NET_WM_STRUT_PARTIAL`).
+  - Pointer grab APIs (`ft_window_grab_input`, `ft_window_ungrab_input`), process-wide event filters (`ft_register_event_filter`), frame ticks (`ft_set_tick_callback`), timers (`ft_set_timer`), XDnD drag-and-drop, and native handle access (`ft_window_get_native_handle`, `ft_window_get_egl_display`).
 - **Internationalization, BiDi & Script Shaping**:
-  - Full UTF-8 Unicode text rendering across global writing systems (Latin, Cyrillic, Greek, CJK, Thai, Indic/Devanagari, Arabic, Hebrew).
-  - Unicode Bidirectional Algorithm (UAX #9) visual reordering and bracket mirroring for RTL scripts.
-  - Pure-Pascal contextual Arabic cursive shaping supporting isolated, initial, medial, and final forms and Lam-Alef ligatures.
-- **Universal C ABI & Rock-Solid Stability**:
-  - Standalone shared library (`libft.so`) exposing a frozen, append-only C ABI via `include/ft.h`.
-  - Adopts the **Windows API standard of stability**: zero ABI churn between minor releases, opaque pointer handles, and permanent backward compatibility across language bindings (C, C++, Python, Rust, Zig, Go, Pascal).
+  - UTF-8 Unicode text rendering (Latin, Cyrillic, Greek, CJK, Thai, Indic/Devanagari, Arabic, Hebrew), UAX #9 BiDi visual reordering, and dynamic HarfBuzz shaping.
+- **Append-Only C ABI**:
+  - Shared library (`libft.so`) exposing opaque handles (`FtWidget`, `FtMenuItem`) and fixed C types via `include/ft.h`.
 
 ---
 
 ## Documentation
 
-Comprehensive documentation is available in the [`docs/`](docs/) directory:
+Documentation is available in the [`docs/`](docs/) directory:
 
-- 📖 **[C API Reference](docs/api-reference.md)**: Complete function listings, signatures, and descriptions for all toolkit APIs.
-- 🎨 **[Theming & CSS Guide](docs/theming.md)**: Guide to writing CSS stylesheets, selectors, properties, transitions, and dark mode.
-- 🧱 **[Widgets Architecture](docs/widgets.md)**: Widget hierarchy, coordinate systems, container clipping, and design patterns.
-- 🏗️ **[Architecture & Internals](docs/architecture.md)**: Overview of the AGG graphics pipe, X11 backend, animation scheduler, and FFI layer.
-- 💡 **[Design Rationale & Invariants](docs/design-rationale.md)**: Desktop-first philosophy, first-class X11 priority, Win32-grade ABI stability (avoiding GTK churn), and compositor integration invariants.
+- **[C API Reference](docs/api-reference.md)**: Function listings, signatures, and descriptions for exported C ABI functions.
+- **[Theming & CSS Guide](docs/theming.md)**: Writing CSS stylesheets, selectors, properties, transitions, and dark mode.
+- **[Widgets Architecture](docs/widgets.md)**: Widget hierarchy, coordinate systems, container clipping, and behavior invariants.
+- **[Architecture & Internals](docs/architecture.md)**: Overview of the `florialib` graphics/widget stack, X11/EGL backends, animation scheduler, and C FFI boundary.
+- **[Design Rationale & Invariants](docs/design-rationale.md)**: Desktop-first scope, X11/XCB priority, ABI stability policy, and compositor integration invariants.
 
 ---
 
@@ -101,7 +85,7 @@ Comprehensive documentation is available in the [`docs/`](docs/) directory:
 
 ### Reusable Containers & Scrolled Viewports
 ![Reusable Container Showcase](docs/screenshots/floria_containers.gif)
-*`TFtContainer` hosting heterogeneous child widgets with relative layout, dynamic render area conformance, auto scrollbars, and AGG viewport clipping.*
+*`TFtContainer` hosting child widgets with relative layout, dynamic render area conformance, auto scrollbars, and viewport scissor clipping.*
 
 ### Themes & Dynamic CSS Transitions
 ![Themes & CSS Transitions Showcase](docs/screenshots/floria_themes.gif)
@@ -177,32 +161,32 @@ ft.ft_quit()
 ## Building & Compiling
 
 #### Prerequisites
-- **Free Pascal Compiler** (`fpc` 3.2.0+) or **PasBuild** / **Lazarus**
+- **Free Pascal Compiler** (`fpc` 3.2.0+) and **PasBuild**
 - **GCC** or **Clang** (for C examples)
 - **Python 3** (for Python examples)
-- **X11 Development Headers** (`libX11`, `libXext`, `libxcb`)
+- **X11 / XCB Development Libraries** (`libX11`, `libxcb`)
 - **EGL & OpenGL ES 2.0** (`libEGL`, `libGLESv2` for hardware acceleration)
-- **aggpas:2.4.0-SNAPSHOT** (via PasBuild repository)
-- **florialib:0.0.1-SNAPSHOT** (via PasBuild repository)
+- **`florialib:0.0.1-SNAPSHOT`** installed in `~/.pasbuild/repository/` (via `florialib/build.sh install`, including the `floria-toolkit` module)
 
 ### 1. Build the Shared Library (`libft.so`)
 
-Using **PasBuild**:
 ```bash
-pasbuild compile
-# or
 ./build.sh
-```
-Or running unit tests:
-```bash
-pasbuild test
 # or
+pasbuild compile
+```
+Run C-ABI tests (`TestRunner` loading `target/libft.so` dynamically):
+```bash
 ./build.sh test
+# or
+pasbuild test
 ```
 
 ### 2. Build & Run C Examples
 
 ```bash
+./build.sh examples
+# or
 ./build_examples.sh
 
 # Run any example binary built in target/
@@ -250,95 +234,33 @@ floria-toolkit/
 ├── include/
 │   └── ft.h                  # C/C++ API header
 ├── src/main/pascal/
-│   ├── ft.pas                # Library entry point & C exports
-│   ├── ft.window.pas         # Abstract window base class (TFtWindow), window factory & focus logic
-│   ├── ft.css.pas            # CSS stylesheet engine, variable resolver & cascade
-│   ├── ft.animation.pas      # Transition & animation interpolation engine
-│   ├── ft.backend.x11.pas    # Native X11/XCB window backend & 60 FPS event loop (TFtX11Window)
-│   ├── ft.backend.egl.pas    # EGL 1.4/1.5 hardware presentation driver
-│   ├── ft.canvas.hardware.pas# Hardware-accelerated GPU canvas (TFtHardwareCanvas, GLES2 batching)
-│   ├── ft.theme.pas          # Theme manager & stylesheet loader
-│   ├── ft.dialogs.file.pas   # Native modal file & directory chooser (TFtFileDialog)
-│   ├── ft.widget.pas         # Base widget abstraction (uses florialib for vector canvas & fonts)
-│   ├── ft.widget.buttons.pas # Push, toggle, and window caption buttons (TFtWindowButton)
-│   ├── ft.widget.switches.pas# Animated toggle switch (TFtSwitch)
-│   ├── ft.widget.selectors.pas# CheckBox, RadioButton, ComboBox
-│   ├── ft.widget.meters.pas  # Slider and ProgressBar
-│   ├── ft.widget.texts.pas   # Selectable & static text labels with word wrapping & clipping
-│   ├── ft.widget.entries.pas # Single-line text input
-│   ├── ft.widget.urlentries.pas# Google Chrome-style Omnibox URL entry (TFtUrlBar)
-│   ├── ft.widget.pathbars.pas# Nautilus-style dual-mode breadcrumb navigation (TFtPathBar)
-│   ├── ft.widget.textareas.pas# Multi-line text area
-│   ├── ft.widget.scrollbars.pas# Scrollbar widget
-│   ├── ft.widget.containers.pas# Container box & viewport
-│   ├── ft.widget.tabs.pas    # Notebook & tabbed container (TFtNotebook, TFtTabs)
-│   ├── ft.widget.splitters.pas# Resizable dual-pane splitter (TFtSplitter)
-│   ├── ft.widget.treeviews.pas# Hierarchical tree view (TFtTreeView)
-│   ├── ft.widget.tables.pas  # Tabular data grid with multi-row selection (TFtTable, TFtGrid)
-│   ├── ft.widget.images.pas  # Raster image & SVG viewer (TFtImage)
-│   └── ft.widget.menus.pas   # Main menu bar & popup menus
-├── themes/                   # Bundled CSS theme stylesheets (*.css)
-│   ├── amamizu.css           # macOS Liquid Glass theme (frosted glass, pill capsules, cyan accents)
-│   ├── default.css           # Modern Breeze/Fusion theme (with :root variables)
-│   ├── nord.css              # Arctic frosty slate theme
-│   ├── dracula.css           # Dracula dark theme
-│   ├── gruvbox.css           # Retro warm Gruvbox theme
-│   ├── gtk2.css              # Industrial GTK2 gray theme
-│   └── classic.css           # Slate with emerald accents theme
+│   ├── ft.pas                # Shared library entry point and C ABI exports (delegating to Floria.Toolkit.*)
+│   ├── ft.cabi.callbacks.pas # C function-pointer callback trampolines for Object Pascal events
+│   └── ft.lpr                # Lazarus project source
+├── src/test/pascal/
+│   └── TestRunner.pas        # C-ABI shared-library tests (loads target/libft.so via dynlibs)
+├── themes/                   # Mirrored CSS theme stylesheets (embedded in florialib ft_themes.res)
 ├── examples/
 │   ├── c/                    # C demo applications (*.c)
-│   │   ├── amamizu_showcase.c # Amamizu theme showcase with frosted glass & switches
-│   │   ├── egl_gpu_showcase.c # EGL hardware-accelerated GPU compositor demo
-│   │   ├── gpu_vector_stress_test.c # 1,000+ shape GPU tessellation & batching stress test
-│   │   ├── url_entry.c       # Google Chrome Omnibox URL entry demo
-│   │   ├── pathbar.c         # Nautilus dual-mode breadcrumb pathbar demo
-│   │   ├── file_dialog.c     # Native modal file & directory chooser demo
-│   │   ├── advanced_desktop_widgets.c # Notebook, Splitter, TreeView, Table demo
-│   │   ├── custom_table.c    # Multi-column table with multi-row selection
-│   │   ├── window_button.c   # OS-styled window caption buttons & halos
-│   │   ├── form_controls.c   # CheckBoxes, RadioButtons, ComboBox, Sliders
-│   │   ├── menus.c           # Main menu bar & cascading submenus
-│   │   ├── outside_menu.c    # Floating popup context menus
-│   │   ├── widget_context_menus.c # Widget-attached right-click menus
-│   │   ├── containers.c      # Dynamic containers & scrolled viewports
-│   │   ├── container_render_area.c # Padding & custom render areas
-│   │   ├── css_button.c      # Pure CSS styled buttons & hover effects
-│   │   ├── css_animation.c   # 60 FPS CSS transitions & color morphing
-│   │   ├── squircle_button.c # Superellipse squircle shaped buttons
-│   │   ├── multilingual.c    # International Unicode text rendering
-│   │   ├── chinese.c         # CJK font rendering showcase
-│   │   ├── inputs.c          # Single-line entry & multiline text area
-│   │   ├── scrollbars.c      # Standalone vector scrollbars
-│   │   └── test_all_widgets_css.c # Comprehensive widget styling suite
 │   └── python/               # Python ctypes applications (*.py)
-│       ├── app.py            # Python quickstart application
-│       ├── fastfetch_ui.py   # Desktop system info viewer GUI
-│       ├── blur_showcase.py  # Window blur behind & elevation showcase
-│       ├── opacity.py        # Alpha transparency & window opacity demo
-│       ├── terminal_transparency.py # Translucent terminal mock-up
-│       ├── svg_vector.py     # Scalable vector SVG graphics demo
-│       ├── image_emoji.py    # Raster image decoding & emoji rendering
-│       ├── multilingual.py   # Multi-language Python GUI
-│       └── test_chinese.py   # CJK UTF-8 Python showcase
-└── project.xml               # PasBuild package manifest (dependencies: aggpas, florialib)
+└── project.xml               # PasBuild package manifest (depends on florialib)
 ```
+
+Note: The native Object Pascal toolkit implementation (`Floria.Toolkit.*`), widget units (`floria.toolkit.widget.*.pas`), SVG icon assets, and bundled CSS theme `.res` bundles now live in `florialib/floria-toolkit`.
 
 ---
 
 ## Roadmap
 
-Floria Toolkit is continuously evolving. High-priority initiatives include:
+High-priority initiatives include:
 
-- **Pluggable Graphics Architecture (`TFtCanvas`)**:
-  - Abstracting the vector canvas to support **Hardware-Accelerated GPU backends** (OpenGL / Vulkan) alongside **AggPas as the premier Software Fallback & Reference Engine** (ensuring zero-driver reliability in VMs, headless CI, and remote sessions).
-- **X11 Desktop Environment & Window Manager (DE/WM)**:
-  - First-class infrastructure for building an X11 Desktop Environment and Window Manager (comparable to KDE and GNOME): ICCCM/EWMH window reparenting, styled titlebars with `TFtWindowButton`, panels, docks, taskbars, application launchers, system tray, and compositing.
-  - Cross-platform standalone app backends for Windows (Win32) and macOS (Cocoa).
-- **Standard Dialogs & Modals**: Themed File Chooser, Directory Selector, Color Picker, and Alert/Confirmation dialogs (`ft_message_box`).
-- **Typography & i18n**: HarfBuzz complex text shaping, BiDi support, and IME integration (`ibus` / `fcitx5`).
-- **System Integration**: Cross-application drag-and-drop (XDnD) and desktop notification daemon integration.
+- **Graphics Backends (`TFtCanvas`)**: Extending GPU vector backends (OpenGL / Vulkan) alongside the first-party CPU reference engine (`Floria.Canvas.CPU` / `Floria.Raster.*`).
+- **X11 Desktop Environment & Window Manager (DE/WM)**: Expanding ICCCM/EWMH integration, styled titlebars (`TFtWindowButton`), panels, docks, taskbars, and compositing, with future Windows (Win32) and macOS (Cocoa) backends.
+- **Standard Dialogs & Modals**: File Chooser, Directory Selector, Color Picker, and Alert/Confirmation dialogs (`ft_message_dialog_*`).
+- **Typography & i18n**: HarfBuzz shaping, UAX #9 BiDi support, and IME integration (`ibus` / `fcitx5`).
+- **System Integration**: Cross-application drag-and-drop (XDnD) and desktop notifications.
 
-See the complete [ROADMAP.md](ROADMAP.md) for full architectural details and technical milestones.
+See [ROADMAP.md](ROADMAP.md) for detailed technical milestones.
 
 ---
 

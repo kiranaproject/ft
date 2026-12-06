@@ -9,9 +9,9 @@
 
 ## Dependencies
 
-- **`aggpas:2.4.0-SNAPSHOT`**: Independent 2D vector graphics rendering engine (decoupled from fpGUI).
-- **`florialib:0.0.1-SNAPSHOT`**: Floria core library (CSS, SVG, HTML, Image, Canvas, XCB, HarfBuzz, BiDi).
-- **`fpgui-framework` is not used**. Do not add `fpgui-framework` as a dependency.
+- **`florialib:0.0.1-SNAPSHOT`**: Contains the core subsystems (`Floria.*`) and native Object Pascal widget toolkit (`Floria.Toolkit.*` inside `floria-toolkit`), including `Floria.Canvas.CPU` / `Floria.Raster.*`, `Floria.Canvas.GL`, CSS, SVG, Image, XCB, HarfBuzz, and BiDi.
+- **`aggpas` and `fpgui-framework` are not used**. Do not add `aggpas` or `fpgui-framework` as dependencies.
+- **`ftpas` is retired**. Object Pascal apps depend directly on `florialib` (`floria-toolkit`, `floria-ftml`); this repository exposes strictly the C ABI (`libft.so`, `include/ft.h`).
 
 ## Pasbuild Configuration File
 
@@ -30,11 +30,10 @@
   2. Or wrap commands in `timeout <N>s`.
 - **Process Pattern Matching (`pkill -f`)**: Standard `pkill <name>` limits process name matching to 15 characters, causing hard failures on longer binary or script names. Always use `pkill -f <pattern>` when terminating test scripts or binaries by name.
 
-## Pascal Widget Unit Naming Invariant
+## C-ABI & Widget Unit Layout
 
-- **Pluralized Widget Filenames**: In `src/main/pascal/`, widget implementation units are strictly pluralized:
-  `ft.widget.buttons.pas`, `ft.widget.containers.pas`, `ft.widget.entries.pas`, `ft.widget.meters.pas`, `ft.widget.pathbars.pas`, `ft.widget.selectors.pas`, `ft.widget.splitters.pas`, `ft.widget.switches.pas`, `ft.widget.tables.pas`, `ft.widget.tabs.pas`, `ft.widget.textareas.pas`, `ft.widget.texts.pas`, `ft.widget.treeviews.pas`, `ft.widget.urlentries.pas`.
-  Never look for or target singular filenames like `ft.widget.treeview.pas` or `ft.widget.splitter.pas`.
+- **`ft.pas` + `ft.cabi.callbacks.pas`**: This repository builds `libft.so` by exposing C-ABI entry points over `Floria.Toolkit.*`.
+- **Native Widget Units in `florialib`**: All Object Pascal toolkit units (`floria.toolkit.widget.*.pas`, `floria.toolkit.window.pas`, `floria.toolkit.backend.*.pas`, `floria.toolkit.theme.pas`, `floria.toolkit.css.pas`, `floria.toolkit.dialogs.pas`) live in `florialib/floria-toolkit` using pluralized widget filenames (`buttons`, `containers`, `textinputs`, `meters`, `pathbars`, `selectors`, `splitters`, `switches`, `tables`, `tabs`, `textareas`, `texts`, `treeviews`, `urlbars`).
 
 ## GUI Interaction Invariants
 

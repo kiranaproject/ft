@@ -1,6 +1,6 @@
 # Widgets Architecture & Guide
 
-Floria Toolkit provides a rich suite of native desktop widgets designed with object-oriented Pascal principles, subpixel Anti-Grain Geometry (`AGG`) vector graphics, and standard desktop UX conventions (GTK, Qt, Lazarus LCL).
+Floria Toolkit provides a suite of native desktop widgets (implemented in `florialib/floria-toolkit` under `Floria.Toolkit.*` and exposed to C/FFI clients via `libft.so`) using first-party CPU vector rasterization (`Floria.Canvas.CPU`) and desktop UX conventions.
 
 ---
 
@@ -36,30 +36,37 @@ Floria Toolkit provides a rich suite of native desktop widgets designed with obj
 ## Widget Hierarchy
 
 ```
-TFtWidget (Ft.Widget)
-├── TFtWindow (Ft.Window)
-│   └── TFtX11Window (Ft.Backend.X11)
-├── TFtButton (Ft.Widget.Buttons)
-│   └── TFtWindowButton (Ft.Widget.Buttons)
-├── TFtSwitch (Ft.Widget.Switches)
-├── TFtCheckBox (Ft.Widget.Selectors)
-├── TFtRadioButton (Ft.Widget.Selectors)
-├── TFtComboBox (Ft.Widget.Selectors)
-├── TFtSlider (Ft.Widget.Meters)
-├── TFtProgressBar (Ft.Widget.Meters)
-├── TFtText / TFtLabel (Ft.Widget.Texts)
-├── TFtScrollBar (Ft.Widget.ScrollBars)
-├── TFtContainer (Ft.Widget.Containers)
-│   ├── TFtTextInput (Ft.Widget.TextInputs)
-│   ├── TFtTextArea (Ft.Widget.TextAreas)
-│   ├── TFtNotebook (Ft.Widget.Tabs)
-│   ├── TFtSplitter (Ft.Widget.Splitters)
-│   └── TFtTable / TFtGrid (Ft.Widget.Tables)
-├── TFtTabs (Ft.Widget.Tabs)
-├── TFtTreeView (Ft.Widget.TreeViews)
-├── TFtImage (Ft.Widget.Images)
-├── TFtMainMenu (Ft.Widget.Menus)
-└── TFtContextMenu (Ft.Widget.Menus)
+TFtWidget (Floria.Toolkit.Widget)
+├── TFtWindow (Floria.Toolkit.Window)
+│   ├── TFtX11Window (Floria.Toolkit.Backend.X11)
+│   └── TFtEGLWindow (Floria.Toolkit.Backend.EGL)
+├── TFtButton (Floria.Toolkit.Widget.Buttons)
+│   └── TFtWindowButton (Floria.Toolkit.Widget.Buttons)
+├── TFtSwitch (Floria.Toolkit.Widget.Switches)
+├── TFtCheckBox (Floria.Toolkit.Widget.Selectors)
+├── TFtRadioButton (Floria.Toolkit.Widget.Selectors)
+├── TFtComboBox (Floria.Toolkit.Widget.Selectors)
+├── TFtSegmentedControl (Floria.Toolkit.Widget.Selectors)
+├── TFtSlider (Floria.Toolkit.Widget.Meters)
+├── TFtProgressBar (Floria.Toolkit.Widget.Meters)
+├── TFtText / TFtLabel (Floria.Toolkit.Widget.Texts)
+├── TFtScrollBar (Floria.Toolkit.Widget.ScrollBars)
+├── TFtContainer (Floria.Toolkit.Widget.Containers)
+│   ├── TFtTextInput (Floria.Toolkit.Widget.TextInputs)
+│   ├── TFtTextArea (Floria.Toolkit.Widget.TextAreas)
+│   ├── TFtNotebook (Floria.Toolkit.Widget.Tabs)
+│   ├── TFtSplitter (Floria.Toolkit.Widget.Splitters)
+│   ├── TFtTreeView (Floria.Toolkit.Widget.TreeViews)
+│   ├── TFtTable (Floria.Toolkit.Widget.Tables)
+│   ├── TFtIconView (Floria.Toolkit.Widget.IconViews)
+│   ├── TFtGrid / TFtFormGrid (Floria.Toolkit.Widget.Layouts)
+│   └── TFtFlexBox / TFtHBox / TFtVBox (Floria.Toolkit.Widget.Layouts)
+├── TFtTabs (Floria.Toolkit.Widget.Tabs)
+├── TFtImage (Floria.Toolkit.Widget.Images)
+├── TFtUrlBar (Floria.Toolkit.Widget.UrlBars)
+├── TFtPathBar (Floria.Toolkit.Widget.PathBars)
+├── TFtMainMenu (Floria.Toolkit.Widget.Menus)
+└── TFtContextMenu (Floria.Toolkit.Widget.Menus)
 ```
 
 ---
@@ -194,7 +201,7 @@ A modern toggle switch inspired by modern mobile and desktop operating systems:
 
 - **Scrolled Viewport**: Hosts child widgets placed with relative coordinates.
 - **Auto ScrollBars**: Integrated vertical and horizontal `TFtScrollBar` instances with dynamic policy (`None`, `HorizontalOnly`, `VerticalOnly`, `AutoBoth`).
-- **AGG Scissor Clipping**: Stacked scissor clipping rects ensure children never bleed outside the container plate.
+- **Scissor Clipping**: Stacked scissor clipping rects (`PushClipRect` / `PushRoundedClip`) ensure children do not bleed outside the container plate.
 - **Mouse Wheel**: Smooth wheel scrolling with automatic child event bubbling.
 
 ---

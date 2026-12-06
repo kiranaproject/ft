@@ -13,7 +13,7 @@ This document captures the architectural decisions, design invariants, and lesso
    - [Subpixel Vector Fidelity & Clean Separation](#15-subpixel-vector-fidelity--clean-separation)
 2. [Native Windowing & Compositor Cleanliness](#2-native-windowing--compositor-cleanliness)
 3. [Window Abstraction Layer (`TFtWindow`)](#3-window-abstraction-layer-tftwindow)
-4. [Graphics Engine: AggPas as the Reference Standard](#4-graphics-engine-aggpas-as-the-reference-standard)
+4. [Graphics Engine: First-Party CPU Rasterizer and EGL Pipeline](#4-graphics-engine-first-party-cpu-rasterizer-and-egl-pipeline)
 5. [CSS Engine, Specificity & Semantic Theming](#5-css-engine-specificity--semantic-theming)
 6. [Rendering Pipeline & Partial Invalidation](#6-rendering-pipeline--partial-invalidation)
    - [Zero CPU Waste at Idle](#zero-cpu-waste-at-idle)
@@ -48,7 +48,7 @@ The Linux desktop development ecosystem has suffered from severe fragmentation a
 - **The Windows API Standard**: In contrast, the classic Microsoft Windows API (Win32) established the industry standard for long-term binary stability: software compiled against Win32 decades ago continues to run, link, and render reliably on modern operating systems.
 - **Floria Toolkit's Stability Invariant**: Floria Toolkit adopts the **Windows API standard of stability**. Our C ABI (`include/ft.h`, `libft.so`) is designed to be permanent, dependable, and strictly backward-compatible:
   - **No ABI churn**: We do not break binary or API compatibility every two minor releases.
-  - **Opaque Handle Architecture**: All public entities ([`FtWidget`](file:///home/afumi/Documents/projects/floria-toolkit/include/ft.h), [`FtMenuItem`](file:///home/afumi/Documents/projects/floria-toolkit/include/ft.h)) are opaque handles. Internal Pascal classes, memory layouts, and virtual method tables remain hidden behind the C boundary.
+  - **Opaque Handle Architecture**: All public entities ([`FtWidget`](../include/ft.h), [`FtMenuItem`](../include/ft.h)) are opaque handles. Internal Pascal classes, memory layouts, and virtual method tables remain hidden behind the C boundary.
   - **Append-Only Evolution**: New features and parameters are introduced through new, additive functions without altering or removing existing symbols.
   - **Reliable Long-Term Platform**: Developers writing software in C, C++, Python, Rust, Zig, Go, or Pascal can rely on `libft.so` as a rock-solid, permanent foundation that will not break underneath them.
 
@@ -56,7 +56,7 @@ The Linux desktop development ecosystem has suffered from severe fragmentation a
 Unlike Web/Electron/Chromium wrappers (which consume hundreds of megabytes of memory and introduce noticeable event loop latency) or monolithic C++ frameworks (with fragile compiler-specific ABIs and gigabyte-scale toolchains), Floria Toolkit compiles down to a compact, standalone native shared object (`libft.so` / `libft.dll`) using modern Free Pascal. It starts up in microseconds and maintains a near-zero idle CPU and memory footprint.
 
 ### 1.5 Subpixel Vector Fidelity & Clean Separation
-Rather than relying on lowest-common-denominator OS 2D drawing primitives, all curves, rounded corners, text glyphs, and elevation shadows are rendered with subpixel-accurate Anti-Grain Geometry (`AGG`). Widget mechanics (layout, focus traversal, event routing) are strictly decoupled from visual styling (CSS stylesheet engine) and windowing backends.
+All curves, rounded corners, text glyphs, and elevation shadows are rendered with first-party analytic scanline vector rasterization (`Floria.Canvas.CPU` and `Floria.Raster.*`) or optional EGL/GLES2 shaders (`Floria.Canvas.GL`). Widget mechanics (layout, focus traversal, event routing) are decoupled from visual styling (CSS stylesheet engine) and windowing backends.
 
 ---
 
@@ -87,21 +87,21 @@ A popup menu is a short-lived override-redirect window, created lazily and destr
 ## 3. Window Abstraction Layer (`TFtWindow`)
 
 ### Decoupling Widgets from Platform Backends
-Initially, widgets and popup menus interacted directly with `Ft.Backend.X11` and `TFtX11Window`. To ensure straightforward adoption of new backends (WinAPI for Windows, Cocoa for macOS) without refactoring application or widget code, Floria Toolkit introduces the [`TFtWindow`](file:///home/afumi/Documents/projects/floria-toolkit/src/main/pascal/ft.window.pas) abstraction layer:
-- **Encapsulated Surface Management**: `TFtWindow` holds the double-buffered software surface (`FPixelBuffer`) and the AggPas drawing interface (`FCanvas: TFtCanvasAgg`).
-- **Standardized Focus & Popup Grab**: Focus traversal (`FocusNext`), focused widget notification, and grabbed popup dismissal logic reside in `TFtWindow`, independent of platform events.
-- **Factory Registration Pattern**: Native backends register their implementation class using `FtRegisterWindowClass()`. Calling `FtCreateWindow()` instantiates the registered platform backend transparently.
-- **Platform Hook Methods**: Backends implement clean virtual methods (`Show()`, `Hide()`, `Repaint()`, `Resize()`, `SetPosition()`, `ClientToScreen()`, `ClaimClipboard()`, etc.).
+`TFtCustomWindow` / `TFtWindow` (implemented in `florialib`'s `Floria.Toolkit.Window` unit) abstracts platform backends (`Floria.Toolkit.Backend.X11`, `Floria.Toolkit.Backend.EGL`) away from widget implementations:
+- **Encapsulated Surface Management**: `TFtCustomWindow` holds the double-buffered software surface (`FPixelBuffer`) and CPU canvas (`FCanvas: TFtCanvasCPU`).
+- **Standardized Focus & Popup Grab**: Focus traversal (`FocusNext`), focused widget notification, and grabbed popup dismissal logic reside in `TFtCustomWindow`, independent of platform events.
+- **Factory Registration Pattern**: Native backends register their implementation class (`FtRegisterWindowClass()`), instantiated via `FtCreateWindow()`.
+- **Platform Hook Methods**: Backends implement virtual methods (`Show()`, `Hide()`, `Repaint()`, `Resize()`, `SetPosition()`, `ClientToScreen()`, `ClaimClipboard()`, `SetHardwareAccelerated()`, etc.).
 
 ---
 
-## 4. Graphics Engine: AggPas as the Reference Standard
+## 4. Graphics Engine: First-Party CPU Rasterizer and EGL Pipeline
 
 ### Subpixel Vector Accuracy & Drop Shadows
-Floria Toolkit employs Anti-Grain Geometry (`AGG` / `AggPas`) via `florialib` for all vector rendering:
-- **Subpixel Antialiasing**: Evaluates fractional coverage values for every pixel along vector boundaries, eliminating jagged stair-stepping.
-- **2D Gaussian Drop Shadows**: Employs dual-pass separable Gaussian box blurs (`Floria.Blur`) to produce elevation drop shadows for in-window cards, buttons, and switches.
-- **Zero-Driver Reliability**: As hardware-accelerated GPU backends (OpenGL, Vulkan) are introduced via `TFtCanvas`, AggPas remains the toolkit's primary zero-dependency **Software Reference and Fallback Engine**. This ensures flawless rendering in headless CI runners, containerized environments, remote X11/VNC sessions, and virtual machines without requiring 3D GPU drivers.
+Floria Toolkit uses `florialib`'s pure Object Pascal CPU rasterizer (`Floria.Canvas.CPU`, `Floria.Raster.*`, `Floria.Font.FreeType`) and optional GPU backend (`Floria.Canvas.GL`):
+- **Subpixel Antialiasing**: Evaluates 24.8 fixed-point coverage values along vector boundaries.
+- **2D Drop Shadows**: Employs multi-pass separable blurs (`Floria.Image.Blur`) and SDF analytical box shadows (`Floria.GPU.*`).
+- **Zero-Driver Reliability**: `Floria.Canvas.CPU` operates with zero 3D driver or external AggPas dependencies, ensuring deterministic rendering in headless CI runners, containers, remote X11/VNC sessions, and virtual machines.
 
 ---
 
@@ -125,7 +125,7 @@ Floria Toolkit is engineered to achieve 60 FPS fluidity when animated while drop
 - **Partial Invalidation**: Indeterminate progress bars, glowing buttons, and hover transitions only invalidate the bounding box of the active widget (`InvalidateRect`). The event loop blits only the damaged dirty region to the display.
 - **Paced Event Loop**: The backend loop runs whatever is due, then sleeps until the next deadline — the earlier of the next frame boundary and the next timer deadline — or blocks in `poll()` / `epoll()` indefinitely when nothing is scheduled. Frame pacing waits for the *remainder* of the frame, so work already done is not paid for twice.
 - **Update Rate Is Not Frame Rate**: Slow periodic work (a clock, status polling) uses `ft_set_timer` at its own interval rather than a per-frame tick callback. Driving a 1 Hz clock from a 60 Hz callback costs 60 wake-ups a second to discover 59 no-ops; measured at 0.021 cores versus 0.010 on a timer, and 0.000 with no tick callback at all because the loop blocks between fires.
-- **Hierarchical Scissor Clipping**: Nested containers maintain a scissor rectangle stack in `TFtCanvasAgg`. Child widgets outside container viewports are clipped mathematically with zero overdraw.
+- **Hierarchical Scissor Clipping**: Nested containers maintain a scissor rectangle stack in `TFtCanvasCPU`. Child widgets outside container viewports are clipped mathematically without overdraw.
 
 ### Virtualized Data Grids & The "Cell Stamp" Flyweight Pattern
 When rendering massive datasets (such as hundreds of thousands or millions of tabular rows):
@@ -153,6 +153,6 @@ When authoring Python bindings:
 ## 8. Modularity & Linker Invariants
 
 ### Smart-Linking and Image Codecs
-- **Explicit Codec Unit Import**: When utilizing `Floria.Image.Core` or image widgets (`TFtImage`, `ft_image_*`), consumer units (`ft.pas`, `ft.widget.images.pas`, `TestRunner.pas`) must explicitly list the desired codec units (`Floria.Image.PNG`, `Floria.Image.BMP`, `Floria.Image.JPEG`) in their `uses` clause.
+- **Explicit Codec Unit Import**: When utilizing `Floria.Image.Core` or image widgets (`TFtImage`, `ft_image_*`), consumer units (`ft.pas`, `floria.toolkit.widget.images.pas`, `TestRunner.pas`) must explicitly list the desired codec units (`Floria.Image.PNG`, `Floria.Image.BMP`, `Floria.Image.JPEG`, `Floria.Image.GIF`, `Floria.Image.WebP`) in their `uses` clause.
 - **Preventing Codec Pruning**: Pascal image codecs register their handlers dynamically in their unit `initialization` blocks. If the consumer does not explicitly import the codec units, Free Pascal's smart-linker strips them as dead code, triggering runtime `"Unsupported or unrecognized image format"` errors.
 - **PasBuild Descriptor Invariant**: The single, authoritative configuration file for PasBuild is `project.xml`. No JSON or YAML config exists.
