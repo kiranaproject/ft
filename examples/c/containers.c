@@ -126,10 +126,10 @@ int main(void) {
     ft_label_set_selectable(c1_t1, 0);
 
     ft_label_create(s_cont1, 8, 34, 120, 18, "Username:");
-    ft_entry_create(s_cont1, 8, 54, 300, 32, "florian_kaempfl");
+    ft_text_input_create(s_cont1, 8, 54, 300, 32, "florian_kaempfl");
 
     ft_label_create(s_cont1, 8, 94, 120, 18, "Email Address:");
-    ft_entry_create(s_cont1, 8, 114, 300, 32, "florian@freepascal.org");
+    ft_text_input_create(s_cont1, 8, 114, 300, 32, "florian@freepascal.org");
 
     ft_label_create(s_cont1, 8, 154, 250, 18, "Environment Preferences:");
     ft_switch_create(s_cont1, 8, 178, 220, 24, "Hardware Accelerated AGG");
@@ -212,7 +212,7 @@ int main(void) {
     // Explanation Note
     FtWidget note = ft_label_create(win, 20, 490, 720, 60,
         "Notes: TFtContainer manages plate borders, focus rings, scrollbars, and inner AGG scissor clipping.\n"
-        "TFtTextArea and TFtEntry now inherit from TFtContainer, sharing identical plate rendering and theme styling.\n"
+        "TFtTextArea and TFtTextInput now inherit from TFtContainer, sharing identical plate rendering and theme styling.\n"
         "Child widgets placed inside TFtContainer use relative coordinates and automatically scroll with zero drift.");
     ft_label_set_selectable(note, 0);
 

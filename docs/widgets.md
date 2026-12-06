@@ -18,7 +18,7 @@ Floria Toolkit provides a rich suite of native desktop widgets designed with obj
 11. [ProgressBar (`TFtProgressBar`)](#progressbar-tftprogressbar)
 12. [Text / Label (`TFtText`)](#text--label-tfttext)
 13. [Container Box & Viewport (`TFtContainer`)](#container-box--viewport-tftcontainer)
-14. [Single-Line Text Entry (`TFtEntry`)](#single-line-text-entry-tftentry)
+14. [Single-Line Text Entry (`TFtTextInput`)](#single-line-text-entry-tftentry)
 15. [Multi-Line Text Area (`TFtTextArea`)](#multi-line-text-area-tfttextarea)
 16. [Notebook & Tabs (`TFtNotebook`, `TFtTabs`)](#notebook--tabs-tftnotebook-tfttabs)
 17. [Dual-Pane Splitter (`TFtSplitter`)](#dual-pane-splitter-tftsplitter)
@@ -27,7 +27,7 @@ Floria Toolkit provides a rich suite of native desktop widgets designed with obj
 20. [Image & SVG Viewer (`TFtImage`)](#image--svg-viewer-tftimage)
 21. [Vector ScrollBar (`TFtScrollBar`)](#vector-scrollbar-tftscrollbar)
 22. [Main Menu & Popup Context Menus](#main-menu--popup-context-menus)
-23. [Google Chrome-Style Omnibox (`TFtUrlEntry`)](#google-chrome-style-omnibox-tfturlentry)
+23. [Google Chrome-Style Omnibox (`TFtUrlBar`)](#google-chrome-style-omnibox-tfturlentry)
 24. [Nautilus-Style Breadcrumb PathBar (`TFtPathBar`)](#nautilus-style-breadcrumb-pathbar-tftpathbar)
 25. [Native Modal File Dialog (`TFtFileDialog`)](#native-modal-file-dialog-tftfiledialog)
 
@@ -50,7 +50,7 @@ TFtWidget (Ft.Widget)
 ├── TFtText / TFtLabel (Ft.Widget.Texts)
 ├── TFtScrollBar (Ft.Widget.ScrollBars)
 ├── TFtContainer (Ft.Widget.Containers)
-│   ├── TFtEntry (Ft.Widget.Entries)
+│   ├── TFtTextInput (Ft.Widget.TextInputs)
 │   ├── TFtTextArea (Ft.Widget.TextAreas)
 │   ├── TFtNotebook (Ft.Widget.Tabs)
 │   ├── TFtSplitter (Ft.Widget.Splitters)
@@ -59,7 +59,7 @@ TFtWidget (Ft.Widget)
 ├── TFtTreeView (Ft.Widget.TreeViews)
 ├── TFtImage (Ft.Widget.Images)
 ├── TFtMainMenu (Ft.Widget.Menus)
-└── TFtPopupMenu (Ft.Widget.Menus)
+└── TFtContextMenu (Ft.Widget.Menus)
 ```
 
 ---
@@ -72,7 +72,7 @@ All visual elements inherit from `TFtWidget`:
 - **Event Dispatching**: `MouseDown`, `MouseUp`, `MouseMove`, `MouseEnter`, `MouseLeave`, `KeyDown`, `KeyUp`.
 - **CSS Styling**: `StyleClass`, `StyleId`, `InlineStyle`, and cached style resolution via `GetResolvedStyle()`.
 - **Focus Ring**: Manages keyboard focus state and renders theme-aware focus outlines.
-- **Context Menu**: Attachable `TFtPopupMenu` triggered on right-click events.
+- **Context Menu**: Attachable `TFtContextMenu` triggered on right-click events.
 
 ---
 
@@ -199,7 +199,7 @@ A modern toggle switch inspired by modern mobile and desktop operating systems:
 
 ---
 
-## Single-Line Text Entry (`TFtEntry`)
+## Single-Line Text Entry (`TFtTextInput`)
 *Equivalent to `GtkEntry` in GTK and `QLineEdit` in Qt.*
 
 Inherits from `TFtContainer`:
@@ -291,14 +291,14 @@ Inherits from `TFtContainer`:
 ## Main Menu & Popup Context Menus
 
 - **Window Main Menu (`TFtMainMenu`)**: Horizontal menu bar attached to the top of a window. Supports click-to-open dropdowns, sweep tracking across open menus, and keyboard navigation.
-- **Popup & Context Menu (`TFtPopupMenu`)**: Independent borderless top-level windows (`_NET_WM_WINDOW_TYPE_POPUP_MENU`) that can extend outside the parent window boundary unconstrained.
+- **Popup & Context Menu (`TFtContextMenu`)**: Independent borderless top-level windows (`_NET_WM_WINDOW_TYPE_POPUP_MENU`) that can extend outside the parent window boundary unconstrained.
 - **Cascading Submenus**: Infinite nesting depth with automatic screen edge clamping (`▶`).
 - **Toggle Items**: Checkable menu items with crisp vector checkmarks (`✓`).
 - **Context Menus**: Right-click context menus attachable to any widget or top-level window.
 
 ---
 
-## Google Chrome-Style Omnibox (`TFtUrlEntry`)
+## Google Chrome-Style Omnibox (`TFtUrlBar`)
 *Equivalent to Google Chrome Omnibox / Web browser location bar.*
 
 - **Pill Capsule Styling**: Modern capsule pill design (`border-radius: 9999px`) adhering to browser UI standards.

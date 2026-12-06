@@ -128,7 +128,7 @@ button:disabled {
     opacity: 0.6;
 }
 
-entry, textarea, pathbar, urlentry {
+textinput, textarea, pathbar, urlbar {
     background-color: var(--surface-bg);
     color: var(--text-dark);
     border-color: var(--border-color);
@@ -138,11 +138,11 @@ entry, textarea, pathbar, urlentry {
     transition: border-color 150ms ease;
 }
 
-urlentry, urlentry.dark {
+urlbar, urlbar.dark {
     border-radius: 9999px;
 }
 
-entry:focus, textarea:focus, pathbar:focus, urlentry:focus {
+textinput:focus, textarea:focus, pathbar:focus, urlbar:focus {
     border-color: var(--accent-focus);
 }
 
@@ -193,7 +193,7 @@ menu:disabled {
     color: var(--text-disabled);
 }
 
-panel, card {
+panel {
     background-color: var(--surface-bg);
     border-color: var(--border-color);
     border-width: 1px;

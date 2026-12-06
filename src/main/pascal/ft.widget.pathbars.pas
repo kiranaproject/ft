@@ -6,7 +6,7 @@ interface
 
 uses
   ctypes, SysUtils, Classes, Math, StrUtils, Floria.Canvas.Agg, Ft.Canvas, Floria.Font,
-  Ft.Widget, Ft.Theme, Ft.Widget.Containers, Ft.Widget.ScrollBars, Ft.Widget.Entries, Ft.Css;
+  Ft.Widget, Ft.Theme, Ft.Widget.Containers, Ft.Widget.ScrollBars, Ft.Widget.TextInputs, Ft.Css;
 
 type
   TFtPathBarMode = (ftpbmBreadcrumbs = 0, ftpbmEdit = 1);
@@ -28,7 +28,7 @@ type
   TFtPathBar = class;
 
   { Internal sub-entry for inline text editing }
-  TFtPathBarEntry = class(TFtEntry)
+  TFtPathBarInput = class(TFtTextInput)
   private
     FPathBar: TFtPathBar;
     procedure AutoCompletePath();
@@ -46,7 +46,7 @@ type
   private
     FPath: string;
     FMode: TFtPathBarMode;
-    FEntry: TFtPathBarEntry;
+    FInput: TFtPathBarInput;
     FSegments: array of TFtPathSegment;
     FHoverSegment: Integer;
     FPressedSegment: Integer;
@@ -67,7 +67,7 @@ type
     procedure SetRootDisplayName(const AValue: string);
     procedure ParsePath(const APath: string);
     procedure ComputeLayout();
-    procedure UpdateEntryBounds();
+    procedure UpdateInputBounds();
     function GetToggleRect(out AX, AY, AW, AH: Double): Boolean;
     function IsOverEmptyArea(AX, AY: Integer): Boolean;
     procedure SetDropHighlightSegment(AValue: Integer);
@@ -101,7 +101,7 @@ type
     property Mode: TFtPathBarMode read FMode write SetMode;
     property ShowEditButton: Boolean read FShowEditButton write SetShowEditButton;
     property RootDisplayName: string read FRootDisplayName write SetRootDisplayName;
-    property Entry: TFtPathBarEntry read FEntry;
+    property Input: TFtPathBarInput read FInput;
     property IsSwitchingMode: Boolean read FSwitchingMode;
     property OnNavigate: TFtPathBarNavigateCallback read FOnNavigate write FOnNavigate;
     property OnModeChange: TFtPathBarModeChangeCallback read FOnModeChange write FOnModeChange;
@@ -109,9 +109,9 @@ type
 
 implementation
 
-{ TFtPathBarEntry }
+{ TFtPathBarInput }
 
-constructor TFtPathBarEntry.Create(APathBar: TFtPathBar);
+constructor TFtPathBarInput.Create(APathBar: TFtPathBar);
 begin
   inherited Create(APathBar, '');
   FPathBar := APathBar;
@@ -122,12 +122,12 @@ begin
   Visible := False;
 end;
 
-procedure TFtPathBarEntry.DrawBackground(Canvas: TFtCanvas);
+procedure TFtPathBarInput.DrawBackground(Canvas: TFtCanvas);
 begin
   // Seamless inside TFtPathBar: do not draw separate background or frame
 end;
 
-procedure TFtPathBarEntry.AutoCompletePath();
+procedure TFtPathBarInput.AutoCompletePath();
 var
   curr, expanded, dirPart, prefix, candidate, commonPref, subDir: string;
   homeDir, fullDir, fullCandidate: string;
@@ -242,7 +242,7 @@ begin
     FPathBar.Invalidate();
 end;
 
-procedure TFtPathBarEntry.KeyDown(AKeySym: Cardinal; AState: Cardinal; const AChar: string);
+procedure TFtPathBarInput.KeyDown(AKeySym: Cardinal; AState: Cardinal; const AChar: string);
 const
   ControlMask = 4;
 begin
@@ -280,7 +280,7 @@ begin
   inherited KeyDown(AKeySym, AState, AChar);
 end;
 
-procedure TFtPathBarEntry.GotFocus();
+procedure TFtPathBarInput.GotFocus();
 begin
   inherited GotFocus();
   if Assigned(FPathBar) then
@@ -290,7 +290,7 @@ begin
   end;
 end;
 
-procedure TFtPathBarEntry.LostFocus();
+procedure TFtPathBarInput.LostFocus();
 begin
   inherited LostFocus();
   if Assigned(FPathBar) then
@@ -328,7 +328,7 @@ begin
   FOnNavigate := nil;
   FOnModeChange := nil;
 
-  FEntry := TFtPathBarEntry.Create(Self);
+  FInput := TFtPathBarInput.Create(Self);
   SetPath(APath);
 end;
 
@@ -345,7 +345,7 @@ end;
 
 function TFtPathBar.IsFocusedForDrawing(): Boolean;
 begin
-  Result := FFocused or (FMode = ftpbmEdit) or (Assigned(FEntry) and FEntry.Focused);
+  Result := FFocused or (FMode = ftpbmEdit) or (Assigned(FInput) and FInput.Focused);
 end;
 
 procedure TFtPathBar.SetDropHighlightSegment(AValue: Integer);
@@ -374,8 +374,8 @@ procedure TFtPathBar.SetPath(const AValue: string);
 begin
   if FPath = AValue then Exit;
   FPath := AValue;
-  if Assigned(FEntry) and not FSwitchingMode then
-    FEntry.Text := FPath;
+  if Assigned(FInput) and not FSwitchingMode then
+    FInput.Text := FPath;
   ParsePath(FPath);
   Invalidate();
 end;
@@ -389,16 +389,16 @@ begin
       FMode := AValue;
       if FMode = ftpbmEdit then
       begin
-        UpdateEntryBounds();
-        FEntry.Text := FPath;
-        FEntry.Visible := True;
-        FEntry.SelectAll();
-        FEntry.SetFocus();
+        UpdateInputBounds();
+        FInput.Text := FPath;
+        FInput.Visible := True;
+        FInput.SelectAll();
+        FInput.SetFocus();
       end
       else
       begin
-        FEntry.Visible := False;
-        FEntry.KillFocus();
+        FInput.Visible := False;
+        FInput.KillFocus();
         ParsePath(FPath);
       end;
     finally
@@ -416,7 +416,7 @@ begin
   if FShowEditButton <> AValue then
   begin
     FShowEditButton := AValue;
-    UpdateEntryBounds();
+    UpdateInputBounds();
     Invalidate();
   end;
 end;
@@ -556,19 +556,19 @@ begin
   end;
 end;
 
-procedure TFtPathBar.UpdateEntryBounds();
+procedure TFtPathBar.UpdateInputBounds();
 var
   availW: Double;
 begin
-  if Assigned(FEntry) then
+  if Assigned(FInput) then
   begin
-    FEntry.X := Round(X + FPaddingX);
-    FEntry.Y := Round(Y + FPaddingY);
+    FInput.X := Round(X + FPaddingX);
+    FInput.Y := Round(Y + FPaddingY);
     availW := Width - (FPaddingX * 2.0);
     if FShowEditButton then
       availW := availW - FEditButtonWidth - 4.0;
-    FEntry.Width := Math.Max(0, Round(availW));
-    FEntry.Height := Math.Max(0, Round(Height - (FPaddingY * 2.0)));
+    FInput.Width := Math.Max(0, Round(availW));
+    FInput.Height := Math.Max(0, Round(Height - (FPaddingY * 2.0)));
   end;
 end;
 
@@ -899,7 +899,7 @@ begin
   FLastCommitTime := GetTickCount64();
   if FMode = ftpbmEdit then
   begin
-    newPath := Trim(FEntry.Text);
+    newPath := Trim(FInput.Text);
     if newPath <> '' then
       FPath := newPath;
     SetMode(ftpbmBreadcrumbs);
@@ -913,7 +913,7 @@ begin
   FLastCommitTime := GetTickCount64();
   if FMode = ftpbmEdit then
   begin
-    FEntry.Text := FPath;
+    FInput.Text := FPath;
     SetMode(ftpbmBreadcrumbs);
   end;
 end;
@@ -1074,7 +1074,7 @@ procedure TFtPathBar.DrawContent(Canvas: TFtCanvas);
 begin
   inherited DrawContent(Canvas);
 
-  UpdateEntryBounds();
+  UpdateInputBounds();
 
   if FMode = ftpbmBreadcrumbs then
   begin

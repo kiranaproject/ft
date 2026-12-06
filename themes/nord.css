@@ -27,7 +27,7 @@ button:active {
     color: #eceff4;
 }
 
-entry, textarea, pathbar, urlentry {
+textinput, textarea, pathbar, urlbar {
     background-color: #3b4252;
     color: #eceff4;
     border-color: #4c566a;
@@ -36,11 +36,11 @@ entry, textarea, pathbar, urlentry {
     transition: border-color 150ms ease;
 }
 
-urlentry, urlentry.dark {
+urlbar, urlbar.dark {
     border-radius: 9999px;
 }
 
-entry:focus, textarea:focus, pathbar:focus, urlentry:focus {
+textinput:focus, textarea:focus, pathbar:focus, urlbar:focus {
     border-color: #88c0d0;
 }
 
@@ -91,7 +91,7 @@ menu:disabled {
     color: #7b88a1;
 }
 
-panel, card {
+panel {
     background-color: #3b4252;
     border-color: #4c566a;
     border-width: 1px;

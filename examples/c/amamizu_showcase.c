@@ -186,10 +186,10 @@ int main(void) {
     ft_widget_set_enabled(g_btn_disabled, 0);
 
     /* UrlEntry capsule (pill shape) inside glass card */
-    g_url_entry = ft_url_entry_create(g_glass_card, 20, 92, 672, 34, "https://floria.dev/themes/amamizu.css");
+    g_url_entry = ft_url_bar_create(g_glass_card, 20, 92, 672, 34, "https://floria.dev/themes/amamizu.css");
 
     /* Glass Recess Entry */
-    g_entry = ft_entry_create(g_glass_card, 20, 136, 672, 34, "Amamizu crystalline text input recess with specular glow");
+    g_entry = ft_text_input_create(g_glass_card, 20, 136, 672, 34, "Amamizu crystalline text input recess with specular glow");
 
     /* Glass Multi-line TextArea */
     const char* sample_text =

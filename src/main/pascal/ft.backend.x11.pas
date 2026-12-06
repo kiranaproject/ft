@@ -801,13 +801,13 @@ end;
 // Children[0] when this window is a menu popup that actually hosts a menu. A popup
 // window without a menu child dispatches like any other window: the menu branches must
 // not run for it, or its child widget never sees the events.
-function PopupMenuChildOf(AWindow: TFtX11Window): TFtPopupMenu;
+function PopupMenuChildOf(AWindow: TFtX11Window): TFtContextMenu;
 begin
   Result := nil;
   if not (AWindow.FWindowType in [ftwtPopupMenu, ftwtDropdownMenu]) then Exit;
   if (AWindow.Children.Count = 0) or
-     not (TFtWidget(AWindow.Children[0]) is TFtPopupMenu) then Exit;
-  Result := TFtPopupMenu(AWindow.Children[0]);
+     not (TFtWidget(AWindow.Children[0]) is TFtContextMenu) then Exit;
+  Result := TFtContextMenu(AWindow.Children[0]);
 end;
 
 // Closes whatever popup currently owns the grab: a menu through its own dismissal,
@@ -816,7 +816,7 @@ end;
 procedure DismissGrabbedPopup();
 begin
   if Assigned(GGrabbedPopup) then
-    TFtPopupMenu(GGrabbedPopup).DismissAll()
+    TFtContextMenu(GGrabbedPopup).DismissAll()
   else if Assigned(GGrabbedPopupWindow) then
     // DismissPopup releases the grab before calling the handler, so the handler can
     // hide or free the window without leaving the pointer captured.
@@ -3506,8 +3506,8 @@ var
   ctxWidget: TFtWidget;
   keysym: Cardinal;
   strUtf8: string;
-  navPop: TFtPopupMenu;
-  menuChild: TFtPopupMenu;
+  navPop: TFtContextMenu;
+  menuChild: TFtContextMenu;
   clickedIdx: Integer;
   wasSameItem: Boolean;
   wasOtherWin: Boolean;
@@ -3688,7 +3688,7 @@ begin
           clickedIdx := TFtMainMenu(FMainMenu).ItemAt(bp^.event_x, bp^.event_y);
           wasSameItem := (TFtMainMenu(FMainMenu).ActiveIndex >= 0) and (clickedIdx = TFtMainMenu(FMainMenu).ActiveIndex);
 
-          TFtPopupMenu(GGrabbedPopup).DismissAll();
+          TFtContextMenu(GGrabbedPopup).DismissAll();
 
           if (bp^.detail = 1) and (clickedIdx >= 0) and not wasSameItem then
           begin
@@ -3698,7 +3698,7 @@ begin
         end
         else
         begin
-          TFtPopupMenu(GGrabbedPopup).DismissAll();
+          TFtContextMenu(GGrabbedPopup).DismissAll();
           if bp^.detail = 3 then
           begin
             Target := HitTest(bp^.event_x, bp^.event_y);
@@ -3715,9 +3715,9 @@ begin
               ctxWidget := ctxWidget.Parent;
 
             if Assigned(ctxWidget) and Assigned(ctxWidget.ContextMenu) then
-              TFtPopupMenu(ctxWidget.ContextMenu).Popup(bp^.root_x, bp^.root_y)
+              TFtContextMenu(ctxWidget.ContextMenu).Popup(bp^.root_x, bp^.root_y)
             else if Assigned(FContextMenu) then
-              TFtPopupMenu(FContextMenu).Popup(bp^.root_x, bp^.root_y);
+              TFtContextMenu(FContextMenu).Popup(bp^.root_x, bp^.root_y);
           end;
         end;
       end
@@ -3737,9 +3737,9 @@ begin
           ctxWidget := ctxWidget.Parent;
 
         if Assigned(ctxWidget) and Assigned(ctxWidget.ContextMenu) then
-          TFtPopupMenu(ctxWidget.ContextMenu).Popup(bp^.root_x, bp^.root_y)
+          TFtContextMenu(ctxWidget.ContextMenu).Popup(bp^.root_x, bp^.root_y)
         else if Assigned(FContextMenu) then
-          TFtPopupMenu(FContextMenu).Popup(bp^.root_x, bp^.root_y);
+          TFtContextMenu(FContextMenu).Popup(bp^.root_x, bp^.root_y);
       end
       else
       begin
@@ -3828,15 +3828,15 @@ begin
       end;
       strUtf8 := KeySymToUtf8(keysym);
 
-      if Assigned(GGrabbedPopup) and TFtPopupMenu(GGrabbedPopup).IsOpen then
+      if Assigned(GGrabbedPopup) and TFtContextMenu(GGrabbedPopup).IsOpen then
       begin
-        navPop := TFtPopupMenu(GGrabbedPopup);
+        navPop := TFtContextMenu(GGrabbedPopup);
         while Assigned(navPop.ActiveSubMenu) and navPop.ActiveSubMenu.IsOpen do
           navPop := navPop.ActiveSubMenu;
 
         case keysym of
           XK_Escape:
-            TFtPopupMenu(GGrabbedPopup).DismissAll();
+            TFtContextMenu(GGrabbedPopup).DismissAll();
           XK_Down:
             navPop.SelectNext();
           XK_Up:

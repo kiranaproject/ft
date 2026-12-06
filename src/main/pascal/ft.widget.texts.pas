@@ -46,7 +46,7 @@ type
     FLastClickTime: QWord;
     FClickCount: Integer;
 
-    FDefaultMenu: TFtPopupMenu;
+    FDefaultMenu: TFtContextMenu;
     FItemSelectAll: TFtMenuItem;
     FItemCut: TFtMenuItem;
     FItemCopy: TFtMenuItem;
@@ -842,7 +842,7 @@ end;
 procedure TFtLabel.CreateDefaultMenu();
 begin
   if Assigned(FDefaultMenu) then Exit;
-  FDefaultMenu := TFtPopupMenu.Create(Self);
+  FDefaultMenu := TFtContextMenu.Create(Self);
   FItemSelectAll := FDefaultMenu.AddItem('Select All', @TextMenuSelectAllCallback, Pointer(Self));
   FItemSelectAll.Shortcut := 'Ctrl+A';
   FDefaultMenu.AddSeparator();

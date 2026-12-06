@@ -30,7 +30,7 @@ This document provides a comprehensive reference for the Floria Toolkit C ABI ex
 23. [Theme Management](#theme-management)
 24. [CSS Styling & Animation](#css-styling--animation)
 25. [Typography & Screen DPI](#typography--screen-dpi)
-26. [URL Omnibox (`TFtUrlEntry`)](#url-omnibox)
+26. [URL Omnibox (`TFtUrlBar`)](#url-omnibox)
 27. [Breadcrumb PathBar (`TFtPathBar`)](#breadcrumb-pathbar)
 28. [Native Modal File Dialog (`TFtFileDialog`)](#native-modal-file-dialog)
 29. [Desktop Integration, Struts & Event Filters](#desktop-integration-struts--event-filters)
@@ -338,16 +338,16 @@ assume a fixed ~60 Hz cadence:
 
 | Function | Description |
 |---|---|
-| `FtWidget ft_entry_create(FtWidget parent, int32_t x, int32_t y, int32_t w, int32_t h, const char* text)` | Creates a single-line text input box. |
-| `void ft_entry_set_text(FtWidget entry, const char* text)` | Sets entry text. |
-| `const char* ft_entry_get_text(FtWidget entry)` | Retrieves entry text. |
-| `void ft_entry_set_placeholder(FtWidget entry, const char* placeholder)` | Sets grayed-out placeholder hint. |
-| `const char* ft_entry_get_placeholder(FtWidget entry)` | Retrieves placeholder string. |
-| `void ft_entry_set_readonly(FtWidget entry, int32_t readonly_mode)` | Enables (`1`) or disables (`0`) read-only mode. |
-| `int32_t ft_entry_get_readonly(FtWidget entry)` | Returns `1` if read-only, `0` otherwise. |
-| `void ft_entry_on_change(FtWidget entry, FtTextChangeCallback cb, void* user_data)` | Registers text modification callback (`void (*)(FtWidget, const char*, void*)`). |
-| `void ft_entry_on_submit(FtWidget entry, FtTextSubmitCallback cb, void* user_data)` | Registers Enter/Return submit callback (`void (*)(FtWidget, const char*, void*)`). |
-| `void ft_entry_set_corner_radius(FtWidget entry, double radius)` | Sets per-widget corner radius. |
+| `FtWidget ft_text_input_create(FtWidget parent, int32_t x, int32_t y, int32_t w, int32_t h, const char* text)` | Creates a single-line text input box. |
+| `void ft_text_input_set_text(FtWidget entry, const char* text)` | Sets entry text. |
+| `const char* ft_text_input_get_text(FtWidget entry)` | Retrieves entry text. |
+| `void ft_text_input_set_placeholder(FtWidget entry, const char* placeholder)` | Sets grayed-out placeholder hint. |
+| `const char* ft_text_input_get_placeholder(FtWidget entry)` | Retrieves placeholder string. |
+| `void ft_text_input_set_readonly(FtWidget entry, int32_t readonly_mode)` | Enables (`1`) or disables (`0`) read-only mode. |
+| `int32_t ft_text_input_get_readonly(FtWidget entry)` | Returns `1` if read-only, `0` otherwise. |
+| `void ft_text_input_on_change(FtWidget entry, FtTextChangeCallback cb, void* user_data)` | Registers text modification callback (`void (*)(FtWidget, const char*, void*)`). |
+| `void ft_text_input_on_submit(FtWidget entry, FtTextSubmitCallback cb, void* user_data)` | Registers Enter/Return submit callback (`void (*)(FtWidget, const char*, void*)`). |
+| `void ft_text_input_set_corner_radius(FtWidget entry, double radius)` | Sets per-widget corner radius. |
 
 ---
 
@@ -439,17 +439,17 @@ assume a fixed ~60 Hz cadence:
 
 | Function | Description |
 |---|---|
-| `FtWidget ft_popup_menu_create(FtWidget parent)` | Creates a standalone popup menu. |
-| `FtMenuItem ft_popup_menu_add_item(FtWidget popup, const char* caption, FtMenuCallback cb, void* user_data)` | Appends an interactive menu item with callback. |
-| `FtMenuItem ft_popup_menu_add_check_item(FtWidget popup, const char* caption, int32_t checked, FtMenuCallback cb, void* user_data)` | Appends a toggleable checkmark item. |
-| `FtMenuItem ft_popup_menu_add_separator(FtWidget popup)` | Appends a horizontal separator line. |
-| `FtMenuItem ft_popup_menu_add_submenu(FtWidget popup, const char* caption, FtWidget submenu)` | Appends a cascading child submenu (`▶`). |
-| `int32_t ft_popup_menu_item_count(FtWidget popup)` | Returns item count in menu. |
-| `FtMenuItem ft_popup_menu_get_item(FtWidget popup, int32_t index)` | Retrieves menu item at index. |
-| `void ft_popup_menu_show(FtWidget popup, int32_t x, int32_t y)` | Opens popup menu at window coordinates `(x, y)`. |
-| `void ft_popup_menu_close(FtWidget popup)` | Closes popup menu and all active submenus. |
-| `void ft_popup_menu_clear(FtWidget popup)` | Removes all items from the popup menu. |
-| `void ft_popup_menu_set_corner_radius(FtWidget popup, double radius)` | Sets corner radius override for menu plate. |
+| `FtWidget ft_context_menu_create(FtWidget parent)` | Creates a standalone popup menu. |
+| `FtMenuItem ft_context_menu_add_item(FtWidget popup, const char* caption, FtMenuCallback cb, void* user_data)` | Appends an interactive menu item with callback. |
+| `FtMenuItem ft_context_menu_add_check_item(FtWidget popup, const char* caption, int32_t checked, FtMenuCallback cb, void* user_data)` | Appends a toggleable checkmark item. |
+| `FtMenuItem ft_context_menu_add_separator(FtWidget popup)` | Appends a horizontal separator line. |
+| `FtMenuItem ft_context_menu_add_submenu(FtWidget popup, const char* caption, FtWidget submenu)` | Appends a cascading child submenu (`▶`). |
+| `int32_t ft_context_menu_item_count(FtWidget popup)` | Returns item count in menu. |
+| `FtMenuItem ft_context_menu_get_item(FtWidget popup, int32_t index)` | Retrieves menu item at index. |
+| `void ft_context_menu_show(FtWidget popup, int32_t x, int32_t y)` | Opens popup menu at window coordinates `(x, y)`. |
+| `void ft_context_menu_close(FtWidget popup)` | Closes popup menu and all active submenus. |
+| `void ft_context_menu_clear(FtWidget popup)` | Removes all items from the popup menu. |
+| `void ft_context_menu_set_corner_radius(FtWidget popup, double radius)` | Sets corner radius override for menu plate. |
 
 ---
 
@@ -467,7 +467,7 @@ assume a fixed ~60 Hz cadence:
 | `int32_t ft_menu_item_get_checked(FtMenuItem item)` | Returns checked state. |
 | `void ft_menu_item_set_checkable(FtMenuItem item, int32_t checkable)` | Enables or disables checkable mode. |
 | `int32_t ft_menu_item_get_checkable(FtMenuItem item)` | Returns `1` if item can toggle check state. |
-| `void ft_menu_item_set_submenu(FtMenuItem item, FtWidget submenu)` | Attaches a cascading child `TFtPopupMenu`. |
+| `void ft_menu_item_set_submenu(FtMenuItem item, FtWidget submenu)` | Attaches a cascading child `TFtContextMenu`. |
 | `FtWidget ft_menu_item_get_submenu(FtMenuItem item)` | Returns attached child submenu or `NULL`. |
 | `void ft_menu_item_on_click(FtMenuItem item, FtMenuCallback cb, void* user_data)` | Registers item click handler. |
 | `void ft_menu_item_set_tag(FtMenuItem item, int64_t tag)` | Attaches user integer/pointer tag. |
@@ -594,29 +594,29 @@ assume a fixed ~60 Hz cadence:
 
 ---
 
-## URL Omnibox (`TFtUrlEntry`)
+## URL Omnibox (`TFtUrlBar`)
 
 | Function | Description |
 |---|---|
-| `FtWidget ft_url_entry_create(FtWidget parent, int32_t x, int32_t y, int32_t w, int32_t h, const char* initial_url)` | Creates a Google Chrome-style URL entry with pill borders and icons. |
-| `void ft_url_entry_set_url(FtWidget url_entry, const char* url)` | Sets displayed URL text. |
-| `const char* ft_url_entry_get_url(FtWidget url_entry)` | Retrieves current URL string. |
-| `void ft_url_entry_set_security_state(FtWidget url_entry, int32_t security_state)` | Sets security state (`FT_URL_SECURITY_SECURE`, `INSECURE`, `INTERNAL`, `FILE`). |
-| `int32_t ft_url_entry_get_security_state(FtWidget url_entry)` | Returns active security state. |
-| `void ft_url_entry_set_bookmarked(FtWidget url_entry, int32_t bookmarked)` | Updates bookmark star state (`1` = bookmarked, `0` = not bookmarked). |
-| `int32_t ft_url_entry_get_bookmarked(FtWidget url_entry)` | Returns `1` if currently bookmarked. |
-| `void ft_url_entry_set_show_security_chip(FtWidget url_entry, int32_t show_chip)` | Toggles leading security icon chip visibility. |
-| `int32_t ft_url_entry_get_show_security_chip(FtWidget url_entry)` | Returns `1` if security chip is visible. |
-| `void ft_url_entry_set_show_bookmark_button(FtWidget url_entry, int32_t show_button)` | Toggles trailing bookmark star button visibility. |
-| `int32_t ft_url_entry_get_show_bookmark_button(FtWidget url_entry)` | Returns `1` if bookmark button is visible. |
-| `void ft_url_entry_set_auto_prefix_https(FtWidget url_entry, int32_t auto_prefix)` | When enabled (`1`), automatically prepends `https://` if protocol omitted. |
-| `int32_t ft_url_entry_get_auto_prefix_https(FtWidget url_entry)` | Returns `1` if auto-prefixing is enabled. |
-| `void ft_url_entry_set_corner_radius(FtWidget url_entry, double radius)` | Customizes outer pill corner radius. |
-| `double ft_url_entry_get_corner_radius(FtWidget url_entry)` | Returns configured corner radius. |
-| `void ft_url_entry_on_submit(FtWidget url_entry, FtUrlEntrySubmitCallback callback, void* user_data)` | Registers callback invoked when user presses Enter to navigate. |
-| `void ft_url_entry_on_security_click(FtWidget url_entry, FtUrlEntrySecurityClickCallback callback, void* user_data)` | Registers callback when clicking the security chip/lock icon. |
-| `void ft_url_entry_on_bookmark_click(FtWidget url_entry, FtUrlEntryBookmarkClickCallback callback, void* user_data)` | Registers callback when clicking the bookmark button. |
-| `FtWidget ft_url_entry_get_entry(FtWidget url_entry)` | Returns underlying text entry handle. |
+| `FtWidget ft_url_bar_create(FtWidget parent, int32_t x, int32_t y, int32_t w, int32_t h, const char* initial_url)` | Creates a Google Chrome-style URL entry with pill borders and icons. |
+| `void ft_url_bar_set_url(FtWidget url_entry, const char* url)` | Sets displayed URL text. |
+| `const char* ft_url_bar_get_url(FtWidget url_entry)` | Retrieves current URL string. |
+| `void ft_url_bar_set_security_state(FtWidget url_entry, int32_t security_state)` | Sets security state (`FT_URL_SECURITY_SECURE`, `INSECURE`, `INTERNAL`, `FILE`). |
+| `int32_t ft_url_bar_get_security_state(FtWidget url_entry)` | Returns active security state. |
+| `void ft_url_bar_set_bookmarked(FtWidget url_entry, int32_t bookmarked)` | Updates bookmark star state (`1` = bookmarked, `0` = not bookmarked). |
+| `int32_t ft_url_bar_get_bookmarked(FtWidget url_entry)` | Returns `1` if currently bookmarked. |
+| `void ft_url_bar_set_show_security_chip(FtWidget url_entry, int32_t show_chip)` | Toggles leading security icon chip visibility. |
+| `int32_t ft_url_bar_get_show_security_chip(FtWidget url_entry)` | Returns `1` if security chip is visible. |
+| `void ft_url_bar_set_show_bookmark_button(FtWidget url_entry, int32_t show_button)` | Toggles trailing bookmark star button visibility. |
+| `int32_t ft_url_bar_get_show_bookmark_button(FtWidget url_entry)` | Returns `1` if bookmark button is visible. |
+| `void ft_url_bar_set_auto_prefix_https(FtWidget url_entry, int32_t auto_prefix)` | When enabled (`1`), automatically prepends `https://` if protocol omitted. |
+| `int32_t ft_url_bar_get_auto_prefix_https(FtWidget url_entry)` | Returns `1` if auto-prefixing is enabled. |
+| `void ft_url_bar_set_corner_radius(FtWidget url_entry, double radius)` | Customizes outer pill corner radius. |
+| `double ft_url_bar_get_corner_radius(FtWidget url_entry)` | Returns configured corner radius. |
+| `void ft_url_bar_on_submit(FtWidget url_entry, FtUrlBarSubmitCallback callback, void* user_data)` | Registers callback invoked when user presses Enter to navigate. |
+| `void ft_url_bar_on_security_click(FtWidget url_entry, FtUrlBarSecurityClickCallback callback, void* user_data)` | Registers callback when clicking the security chip/lock icon. |
+| `void ft_url_bar_on_bookmark_click(FtWidget url_entry, FtUrlBarBookmarkClickCallback callback, void* user_data)` | Registers callback when clicking the bookmark button. |
+| `FtWidget ft_url_bar_get_input(FtWidget url_entry)` | Returns underlying text entry handle. |
 
 ---
 
@@ -631,7 +631,7 @@ assume a fixed ~60 Hz cadence:
 | `int32_t ft_path_bar_get_mode(FtWidget pathbar)` | Returns active pathbar mode. |
 | `void ft_path_bar_on_navigate(FtWidget pathbar, FtPathBarNavigateCallback callback, void* user_data)` | Registers callback when user navigates to a new directory path. |
 | `void ft_path_bar_on_mode_change(FtWidget pathbar, FtPathBarModeChangeCallback callback, void* user_data)` | Registers callback when switching between breadcrumbs and edit mode. |
-| `FtWidget ft_path_bar_get_entry(FtWidget pathbar)` | Returns underlying text entry handle used in edit mode. |
+| `FtWidget ft_path_bar_get_input(FtWidget pathbar)` | Returns underlying text entry handle used in edit mode. |
 | `void ft_path_bar_set_show_edit_button(FtWidget pathbar, int32_t show_button)` | Toggles edit pencil/checkmark button visibility. |
 | `int32_t ft_path_bar_get_show_edit_button(FtWidget pathbar)` | Returns `1` if edit button is visible. |
 | `void ft_path_bar_set_root_display_name(FtWidget pathbar, const char* display_name)` | Sets custom label for filesystem root pill (default: `"/"`). |

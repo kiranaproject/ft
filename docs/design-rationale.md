@@ -63,7 +63,7 @@ Rather than relying on lowest-common-denominator OS 2D drawing primitives, all c
 ## 2. Native Windowing & Compositor Cleanliness
 
 ### The Problem: Double Shadows and Clipped Corners
-Top-level popup menus (`TFtPopupMenu`), dropdown menus, and hint/tooltip windows (`TFtHintWindow`) are native operating system windows (e.g., setting `_NET_WM_WINDOW_TYPE_POPUP_MENU` and `_NET_WM_WINDOW_TYPE_TOOLTIP` in X11/XCB). 
+Top-level popup menus (`TFtContextMenu`), dropdown menus, and hint/tooltip windows (`TFtHintWindow`) are native operating system windows (e.g., setting `_NET_WM_WINDOW_TYPE_POPUP_MENU` and `_NET_WM_WINDOW_TYPE_TOOLTIP` in X11/XCB). 
 
 When a toolkit renders internal software drop shadows (`Canvas.DrawShadow`) or software rounded corners (`Canvas.DrawRoundedRect`) inside these window buffers:
 1. **Double Shadows**: Modern window managers and compositors (Picom, KWin, Mutter, Windows DWM, macOS WindowServer) automatically generate elevation shadows for windows based on their EWMH type. Drawing a software shadow inside the buffer creates a dark, muddy "double shadow" effect.
@@ -71,14 +71,14 @@ When a toolkit renders internal software drop shadows (`Canvas.DrawShadow`) or s
 3. **Fragile User Hacks**: Users are forced to write fragile compositor configuration rules (e.g. `shadow-exclude = [ "_NET_WM_WINDOW_TYPE_TOOLTIP" ]` or custom `corner-radius-rules` in `picom.conf`).
 
 ### The Invariant: Flat Rectangular Plates for Native Popups
-All native top-level popup surfaces (`TFtPopupMenu`, `TFtHintWindow`, `ftwtTooltip`, `ftwtPopupMenu`, `ftwtDropdownMenu`) **must render as clean flat rectangular plates**:
+All native top-level popup surfaces (`TFtContextMenu`, `TFtHintWindow`, `ftwtTooltip`, `ftwtPopupMenu`, `ftwtDropdownMenu`) **must render as clean flat rectangular plates**:
 - **Zero Software Radius**: Pass `CustomRadius := 0.0`.
 - **Zero Software Shadow**: Omit calls to `Canvas.DrawShadow`.
 - **Clean 1px Border Outline**: Draw a flat filled rectangle with a 1px border outline (`Canvas.DrawRect` + `Canvas.DrawRoundedRectOutline(X, Y, W, H, 0.0, 1.0, ...)`).
 - **Let the Compositor Work**: Allow the user's window manager and compositor to natively handle window-level corner radius, elevation drop shadows, and blur behind regions according to their system preferences.
 
 ### The Invariant: Popup Windows Render on the Software Path (WM-29)
-Popup-menu windows created by `TFtPopupMenu.Create` are forced onto the software rendering path (`TFtEGLWindow.IsHardwareAccelerated := False`), even when the EGL backend is active. This is deliberate, not an oversight to be "optimized" back to EGL.
+Popup-menu windows created by `TFtContextMenu.Create` are forced onto the software rendering path (`TFtEGLWindow.IsHardwareAccelerated := False`), even when the EGL backend is active. This is deliberate, not an oversight to be "optimized" back to EGL.
 
 A popup menu is a short-lived override-redirect window, created lazily and destroyed often. On the EGL path its teardown (`CleanupGLPipeline` + `eglDestroySurface` / `eglDestroyContext`) corrupts the Composite-redirected backing storage of the *other* EGL windows in the same process: measurably, destroying a task's context menu blanked the shellsama bottom panel under any compositor (wmsama and Marco alike), while `eglSwapBuffers` on the panel kept returning `EGL_TRUE`. Menus are small and drawn once per open, so software rendering costs nothing and eliminates the entire failure class. See `wmsama/docs/roadmap.md` WM-29 for the full investigation.
 

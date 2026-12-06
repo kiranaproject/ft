@@ -30,7 +30,7 @@ A lightweight, high-performance native GUI toolkit engineered with Free Pascal, 
   - **Window Button (`TFtWindowButton`)**: Titlebar and tab caption buttons (Close, Minimize, Maximize/Restore, Custom) with OS styles (Mac, GTK, Windows), glowing radial hover transitions, standalone rendering export (`ft_window_button_draw`), and dark mode adaptation.
   - **Button & Toggle Button**: Interactive push and latching buttons with hover transitions and strict release-within-bounds primary action semantics.
   - **Switch (`TFtSwitch`)**: Modern toggle switch with circular thumb slider, pill geometry (`border-radius: 9999px`), and accent highlights.
-  - **URL Omnibox (`TFtUrlEntry`)**: Google Chrome-style address bar with SSL padlock / security badge, bookmark action button, HTTPS auto-prefixing, and selection controls.
+  - **URL Omnibox (`TFtUrlBar`)**: Google Chrome-style address bar with SSL padlock / security badge, bookmark action button, HTTPS auto-prefixing, and selection controls.
   - **Breadcrumb PathBar (`TFtPathBar`)**: Nautilus-style dual-mode file system navigation bar with clickable path pills, dropdown menu, and instant toggle to text input with vector edit icons.
   - **Native File Dialog (`TFtFileDialog`)**: Modal file chooser and folder picker with quick-access bookmarks, directory tree browsing, filename filtering, and double-click activation (`ft_dialog_open_file`, `ft_dialog_save_file`, `ft_dialog_select_folder`).
   - **CheckBox**: Crisp vector checkboxes with checkmark glyph and keyboard toggle.
@@ -81,7 +81,7 @@ Comprehensive documentation is available in the [`docs/`](docs/) directory:
 
 ### Creative Viewport, Rulers & Interactive Canvas
 ![Creative Viewport and Rulers Showcase](docs/screenshots/floria_creative_canvas.gif)
-*Infinite 2D vector workspace with native subpixel horizontal & vertical rulers (`TFtRuler`), camera zoom & pan navigation, dynamic number scrubbers (`TFtNumberScrubber`) with live mouse scrubbing and cursor cues, interactive vector shapes, and instant CSS dark mode switching.*
+*Infinite 2D vector workspace with native subpixel horizontal & vertical rulers (`TFtRuler`), camera zoom & pan navigation, dynamic number scrubbers (`TFtScrubber`) with live mouse scrubbing and cursor cues, interactive vector shapes, and instant CSS dark mode switching.*
 
 ### Hardware-Accelerated GPU Vector Core & Stress Test
 ![GPU Vector Core Stress Test Showcase](docs/screenshots/floria_gpu_vector_stress_test.gif)
@@ -266,7 +266,7 @@ floria-toolkit/
 │   ├── ft.widget.meters.pas  # Slider and ProgressBar
 │   ├── ft.widget.texts.pas   # Selectable & static text labels with word wrapping & clipping
 │   ├── ft.widget.entries.pas # Single-line text input
-│   ├── ft.widget.urlentries.pas# Google Chrome-style Omnibox URL entry (TFtUrlEntry)
+│   ├── ft.widget.urlentries.pas# Google Chrome-style Omnibox URL entry (TFtUrlBar)
 │   ├── ft.widget.pathbars.pas# Nautilus-style dual-mode breadcrumb navigation (TFtPathBar)
 │   ├── ft.widget.textareas.pas# Multi-line text area
 │   ├── ft.widget.scrollbars.pas# Scrollbar widget

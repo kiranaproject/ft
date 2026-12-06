@@ -49,8 +49,8 @@ Targets widgets based on their core type:
 - `window`: Top-level native X11 window.
 - `button`: Push buttons, toggle buttons, and window caption buttons.
 - `switch`: Modern toggle switches.
-- `entry`: Single-line text input fields (`TFtEntry`).
-- `urlentry`: Omnibox address bar (`TFtUrlEntry`).
+- `textinput`: Single-line text input fields (`TFtTextInput`).
+- `urlbar`: Omnibox address bar (`TFtUrlBar`).
 - `pathbar`: Breadcrumb path navigation bar (`TFtPathBar`).
 - `textarea`: Multi-line text input areas (`TFtTextArea`).
 - `container`: Scrolled viewports and container boxes (`TFtContainer`).

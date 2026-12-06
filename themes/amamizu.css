@@ -179,7 +179,7 @@ windowbutton {
 }
 
 /* ── Glass Recess Controls (Entry, TextArea, PathBar, UrlEntry) ── */
-entry, textarea, pathbar, urlentry {
+textinput, textarea, pathbar, urlbar {
     background-color: var(--surface-inset);
     color: var(--text-dark);
     border-color: var(--border-dark);
@@ -189,11 +189,11 @@ entry, textarea, pathbar, urlentry {
     transition: border-color 160ms ease;
 }
 
-urlentry, urlentry.dark {
+urlbar, urlbar.dark {
     border-radius: 9999px;
 }
 
-entry:focus, textarea:focus, pathbar:focus, urlentry:focus {
+textinput:focus, textarea:focus, pathbar:focus, urlbar:focus {
     border-color: var(--accent-focus);
     background-color: var(--surface-bg);
 }
@@ -255,7 +255,7 @@ menu:disabled {
 }
 
 /* ── Frosted Glass Panels & Card Surfaces ── */
-panel, card, table, treeview, notebook, tabpage {
+panel, table, treeview, notebook, tabpage {
     background-color: var(--surface-bg);
     border-color: var(--surface-border);
     border-width: 1px;

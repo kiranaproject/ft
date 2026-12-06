@@ -102,7 +102,7 @@ int main(void) {
     FtWidget lbl_entry = ft_label_create(glass_card, 24, 120, 200, 24, "GPU Texture Streaming Input:");
     ft_widget_set_style(lbl_entry, "color: #94a3b8; font-size: 13px;");
 
-    FtWidget entry = ft_entry_create(glass_card, 24, 146, 420, 38, "Type here to observe zero-latency GPU invalidation...");
+    FtWidget entry = ft_text_input_create(glass_card, 24, 146, 420, 38, "Type here to observe zero-latency GPU invalidation...");
     ft_widget_set_style(entry,
         "background: rgba(15, 23, 42, 0.5);"
         "border: 1px solid rgba(255, 255, 255, 0.15);"

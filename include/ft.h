@@ -379,24 +379,24 @@ void ft_clipboard_set_text(const char* text);
 const char* ft_clipboard_get_text(void);
 
 /* Callbacks for Text Input */
-typedef void (*FtEntryChangeCallback)(FtWidget widget, const char* text, void* user_data);
-typedef void (*FtEntrySubmitCallback)(FtWidget widget, const char* text, void* user_data);
+typedef void (*FtTextInputChangeCallback)(FtWidget widget, const char* text, void* user_data);
+typedef void (*FtTextInputSubmitCallback)(FtWidget widget, const char* text, void* user_data);
 typedef void (*FtTextAreaChangeCallback)(FtWidget widget, const char* text, void* user_data);
 
 /* Widgets: Entry (Single-Line Inline Input Box / LineEdit) */
-FtWidget ft_entry_create(FtWidget parent, int32_t x, int32_t y, int32_t w, int32_t h, const char* text);
-void ft_entry_set_text(FtWidget entry, const char* text);
-const char* ft_entry_get_text(FtWidget entry);
-void ft_entry_set_placeholder(FtWidget entry, const char* placeholder);
-const char* ft_entry_get_placeholder(FtWidget entry);
-void ft_entry_set_readonly(FtWidget entry, int32_t readonly_mode);
-int32_t ft_entry_get_readonly(FtWidget entry);
-void ft_entry_on_change(FtWidget entry, FtEntryChangeCallback callback, void* user_data);
-void ft_entry_on_submit(FtWidget entry, FtEntrySubmitCallback callback, void* user_data);
-void ft_entry_set_corner_radius(FtWidget entry, double radius);
-double ft_entry_get_corner_radius(FtWidget entry);
-void ft_entry_select_all(FtWidget entry);
-void ft_entry_clear_selection(FtWidget entry);
+FtWidget ft_text_input_create(FtWidget parent, int32_t x, int32_t y, int32_t w, int32_t h, const char* text);
+void ft_text_input_set_text(FtWidget entry, const char* text);
+const char* ft_text_input_get_text(FtWidget entry);
+void ft_text_input_set_placeholder(FtWidget entry, const char* placeholder);
+const char* ft_text_input_get_placeholder(FtWidget entry);
+void ft_text_input_set_readonly(FtWidget entry, int32_t readonly_mode);
+int32_t ft_text_input_get_readonly(FtWidget entry);
+void ft_text_input_on_change(FtWidget entry, FtTextInputChangeCallback callback, void* user_data);
+void ft_text_input_on_submit(FtWidget entry, FtTextInputSubmitCallback callback, void* user_data);
+void ft_text_input_set_corner_radius(FtWidget entry, double radius);
+double ft_text_input_get_corner_radius(FtWidget entry);
+void ft_text_input_select_all(FtWidget entry);
+void ft_text_input_clear_selection(FtWidget entry);
 
 /* Widgets: PathBar (Nautilus-Style Breadcrumb Path Entry) */
 typedef enum {
@@ -414,7 +414,7 @@ void ft_path_bar_set_mode(FtWidget pathbar, int32_t mode);
 int32_t ft_path_bar_get_mode(FtWidget pathbar);
 void ft_path_bar_on_navigate(FtWidget pathbar, FtPathBarNavigateCallback callback, void* user_data);
 void ft_path_bar_on_mode_change(FtWidget pathbar, FtPathBarModeChangeCallback callback, void* user_data);
-FtWidget ft_path_bar_get_entry(FtWidget pathbar);
+FtWidget ft_path_bar_get_input(FtWidget pathbar);
 void ft_path_bar_set_show_edit_button(FtWidget pathbar, int32_t show_button);
 int32_t ft_path_bar_get_show_edit_button(FtWidget pathbar);
 void ft_path_bar_set_root_display_name(FtWidget pathbar, const char* display_name);
@@ -438,36 +438,36 @@ typedef enum {
     FT_URL_ACTION_BOOKMARK = 1
 } FtUrlActionId;
 
-typedef void (*FtUrlEntrySubmitCallback)(FtWidget url_entry, const char* url, void* user_data);
-typedef void (*FtUrlEntrySecurityClickCallback)(FtWidget url_entry, int32_t security_state, void* user_data);
-typedef void (*FtUrlEntryBookmarkClickCallback)(FtWidget url_entry, int32_t bookmarked, void* user_data);
-typedef void (*FtUrlEntryActionClickCallback)(FtWidget url_entry, int32_t action_id, void* user_data);
+typedef void (*FtUrlBarSubmitCallback)(FtWidget url_entry, const char* url, void* user_data);
+typedef void (*FtUrlBarSecurityClickCallback)(FtWidget url_entry, int32_t security_state, void* user_data);
+typedef void (*FtUrlBarBookmarkClickCallback)(FtWidget url_entry, int32_t bookmarked, void* user_data);
+typedef void (*FtUrlBarActionClickCallback)(FtWidget url_entry, int32_t action_id, void* user_data);
 
-FtWidget ft_url_entry_create(FtWidget parent, int32_t x, int32_t y, int32_t w, int32_t h, const char* initial_url);
-void ft_url_entry_set_url(FtWidget url_entry, const char* url);
-const char* ft_url_entry_get_url(FtWidget url_entry);
-void ft_url_entry_set_security_state(FtWidget url_entry, int32_t security_state);
-int32_t ft_url_entry_get_security_state(FtWidget url_entry);
-void ft_url_entry_set_bookmarked(FtWidget url_entry, int32_t bookmarked);
-int32_t ft_url_entry_get_bookmarked(FtWidget url_entry);
-void ft_url_entry_set_show_security_chip(FtWidget url_entry, int32_t show_chip);
-int32_t ft_url_entry_get_show_security_chip(FtWidget url_entry);
-void ft_url_entry_set_show_security_badge_text(FtWidget url_entry, int32_t show_badge_text);
-int32_t ft_url_entry_get_show_security_badge_text(FtWidget url_entry);
-void ft_url_entry_set_show_bookmark_button(FtWidget url_entry, int32_t show_button);
-int32_t ft_url_entry_get_show_bookmark_button(FtWidget url_entry);
-void ft_url_entry_set_auto_prefix_https(FtWidget url_entry, int32_t auto_prefix);
-int32_t ft_url_entry_get_auto_prefix_https(FtWidget url_entry);
-void ft_url_entry_set_corner_radius(FtWidget url_entry, double radius);
-double ft_url_entry_get_corner_radius(FtWidget url_entry);
-void ft_url_entry_set_editing(FtWidget url_entry, int32_t editing);
-int32_t ft_url_entry_get_editing(FtWidget url_entry);
+FtWidget ft_url_bar_create(FtWidget parent, int32_t x, int32_t y, int32_t w, int32_t h, const char* initial_url);
+void ft_url_bar_set_url(FtWidget url_entry, const char* url);
+const char* ft_url_bar_get_url(FtWidget url_entry);
+void ft_url_bar_set_security_state(FtWidget url_entry, int32_t security_state);
+int32_t ft_url_bar_get_security_state(FtWidget url_entry);
+void ft_url_bar_set_bookmarked(FtWidget url_entry, int32_t bookmarked);
+int32_t ft_url_bar_get_bookmarked(FtWidget url_entry);
+void ft_url_bar_set_show_security_chip(FtWidget url_entry, int32_t show_chip);
+int32_t ft_url_bar_get_show_security_chip(FtWidget url_entry);
+void ft_url_bar_set_show_security_badge_text(FtWidget url_entry, int32_t show_badge_text);
+int32_t ft_url_bar_get_show_security_badge_text(FtWidget url_entry);
+void ft_url_bar_set_show_bookmark_button(FtWidget url_entry, int32_t show_button);
+int32_t ft_url_bar_get_show_bookmark_button(FtWidget url_entry);
+void ft_url_bar_set_auto_prefix_https(FtWidget url_entry, int32_t auto_prefix);
+int32_t ft_url_bar_get_auto_prefix_https(FtWidget url_entry);
+void ft_url_bar_set_corner_radius(FtWidget url_entry, double radius);
+double ft_url_bar_get_corner_radius(FtWidget url_entry);
+void ft_url_bar_set_editing(FtWidget url_entry, int32_t editing);
+int32_t ft_url_bar_get_editing(FtWidget url_entry);
 
-void ft_url_entry_on_submit(FtWidget url_entry, FtUrlEntrySubmitCallback callback, void* user_data);
-void ft_url_entry_on_security_click(FtWidget url_entry, FtUrlEntrySecurityClickCallback callback, void* user_data);
-void ft_url_entry_on_bookmark_click(FtWidget url_entry, FtUrlEntryBookmarkClickCallback callback, void* user_data);
-void ft_url_entry_on_action_click(FtWidget url_entry, FtUrlEntryActionClickCallback callback, void* user_data);
-FtWidget ft_url_entry_get_entry(FtWidget url_entry);
+void ft_url_bar_on_submit(FtWidget url_entry, FtUrlBarSubmitCallback callback, void* user_data);
+void ft_url_bar_on_security_click(FtWidget url_entry, FtUrlBarSecurityClickCallback callback, void* user_data);
+void ft_url_bar_on_bookmark_click(FtWidget url_entry, FtUrlBarBookmarkClickCallback callback, void* user_data);
+void ft_url_bar_on_action_click(FtWidget url_entry, FtUrlBarActionClickCallback callback, void* user_data);
+FtWidget ft_url_bar_get_input(FtWidget url_entry);
 
 /* Widgets: TextArea (Multi-Line Text Area / TextView) */
 FtWidget ft_text_area_create(FtWidget parent, int32_t x, int32_t y, int32_t w, int32_t h, const char* text);
@@ -754,17 +754,17 @@ FtMenuItem ft_main_menu_get_item(FtWidget main_menu, int32_t index);
 void ft_main_menu_close(FtWidget main_menu);
 
 /* Menus: Pop-up / Context Menu */
-FtWidget ft_popup_menu_create(FtWidget parent);
-FtMenuItem ft_popup_menu_add_item(FtWidget popup_menu, const char* caption, FtMenuCallback callback, void* user_data);
-FtMenuItem ft_popup_menu_add_check_item(FtWidget popup_menu, const char* caption, int32_t checked, FtMenuCallback callback, void* user_data);
-FtMenuItem ft_popup_menu_add_separator(FtWidget popup_menu);
-FtMenuItem ft_popup_menu_add_submenu(FtWidget popup_menu, const char* caption, FtWidget submenu);
-int32_t ft_popup_menu_item_count(FtWidget popup_menu);
-FtMenuItem ft_popup_menu_get_item(FtWidget popup_menu, int32_t index);
-void ft_popup_menu_show(FtWidget popup_menu, int32_t x, int32_t y);
-void ft_popup_menu_close(FtWidget popup_menu);
-void ft_popup_menu_clear(FtWidget popup_menu);
-void ft_popup_menu_set_corner_radius(FtWidget popup_menu, double radius);
+FtWidget ft_context_menu_create(FtWidget parent);
+FtMenuItem ft_context_menu_add_item(FtWidget popup_menu, const char* caption, FtMenuCallback callback, void* user_data);
+FtMenuItem ft_context_menu_add_check_item(FtWidget popup_menu, const char* caption, int32_t checked, FtMenuCallback callback, void* user_data);
+FtMenuItem ft_context_menu_add_separator(FtWidget popup_menu);
+FtMenuItem ft_context_menu_add_submenu(FtWidget popup_menu, const char* caption, FtWidget submenu);
+int32_t ft_context_menu_item_count(FtWidget popup_menu);
+FtMenuItem ft_context_menu_get_item(FtWidget popup_menu, int32_t index);
+void ft_context_menu_show(FtWidget popup_menu, int32_t x, int32_t y);
+void ft_context_menu_close(FtWidget popup_menu);
+void ft_context_menu_clear(FtWidget popup_menu);
+void ft_context_menu_set_corner_radius(FtWidget popup_menu, double radius);
 
 /* Canvas Popup Menu Rendering */
 void ft_menu_plate_draw(void* canvas, double x, double y, double w, double h, double radius, int32_t dark_mode);
@@ -1338,17 +1338,17 @@ void     ft_ruler_on_create_guide(FtWidget ruler, FtRulerGuideEvent callback, vo
 
 typedef void (*FtScrubberChangeEvent)(FtWidget widget, double new_value, void* user_data);
 
-FtWidget ft_number_scrubber_create(FtWidget parent, int32_t x, int32_t y, int32_t w, int32_t h, const char* label_text);
-void     ft_number_scrubber_set_value(FtWidget scrubber, double value);
-double   ft_number_scrubber_get_value(FtWidget scrubber);
-void     ft_number_scrubber_set_range(FtWidget scrubber, double min_val, double max_val);
-double   ft_number_scrubber_get_min(FtWidget scrubber);
-double   ft_number_scrubber_get_max(FtWidget scrubber);
-void     ft_number_scrubber_set_step(FtWidget scrubber, double step);
-void     ft_number_scrubber_set_decimals(FtWidget scrubber, int32_t decimals);
-void     ft_number_scrubber_set_suffix(FtWidget scrubber, const char* suffix);
-void     ft_number_scrubber_set_prefix(FtWidget scrubber, const char* prefix);
-void     ft_number_scrubber_on_change(FtWidget scrubber, FtScrubberChangeEvent callback, void* user_data);
+FtWidget ft_scrubber_create(FtWidget parent, int32_t x, int32_t y, int32_t w, int32_t h, const char* label_text);
+void     ft_scrubber_set_value(FtWidget scrubber, double value);
+double   ft_scrubber_get_value(FtWidget scrubber);
+void     ft_scrubber_set_range(FtWidget scrubber, double min_val, double max_val);
+double   ft_scrubber_get_min(FtWidget scrubber);
+double   ft_scrubber_get_max(FtWidget scrubber);
+void     ft_scrubber_set_step(FtWidget scrubber, double step);
+void     ft_scrubber_set_decimals(FtWidget scrubber, int32_t decimals);
+void     ft_scrubber_set_suffix(FtWidget scrubber, const char* suffix);
+void     ft_scrubber_set_prefix(FtWidget scrubber, const char* prefix);
+void     ft_scrubber_on_change(FtWidget scrubber, FtScrubberChangeEvent callback, void* user_data);
 
 /* ─── 2D Camera / Viewport Transform Engine ───────────────────────────── */
 

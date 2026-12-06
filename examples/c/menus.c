@@ -65,7 +65,7 @@ static void on_menu_exit(FtMenuItem item, void* user_data) {
 static void on_show_popup_btn(FtWidget btn, void* user_data) {
     /* Explicitly trigger popup menu at fixed coordinates */
     if (g_context_menu) {
-        ft_popup_menu_show(g_context_menu, 260, 220);
+        ft_context_menu_show(g_context_menu, 260, 220);
         set_status("Triggered Popup Menu programmatically at (260, 220)");
     }
 }
@@ -85,74 +85,74 @@ int main(int argc, char** argv) {
 
     /* --- File Menu --- */
     FtWidget file_menu = ft_main_menu_add_menu(main_menu, "File");
-    FtMenuItem item_new = ft_popup_menu_add_item(file_menu, "New Project", on_menu_action, (void*)"File -> New Project");
+    FtMenuItem item_new = ft_context_menu_add_item(file_menu, "New Project", on_menu_action, (void*)"File -> New Project");
     ft_menu_item_set_shortcut(item_new, "Ctrl+N");
 
-    FtMenuItem item_open = ft_popup_menu_add_item(file_menu, "Open...", on_menu_action, (void*)"File -> Open...");
+    FtMenuItem item_open = ft_context_menu_add_item(file_menu, "Open...", on_menu_action, (void*)"File -> Open...");
     ft_menu_item_set_shortcut(item_open, "Ctrl+O");
 
-    FtMenuItem item_save = ft_popup_menu_add_item(file_menu, "Save", on_menu_action, (void*)"File -> Save");
+    FtMenuItem item_save = ft_context_menu_add_item(file_menu, "Save", on_menu_action, (void*)"File -> Save");
     ft_menu_item_set_shortcut(item_save, "Ctrl+S");
 
-    ft_popup_menu_add_separator(file_menu);
+    ft_context_menu_add_separator(file_menu);
 
     /* Recent Files Cascading Submenu */
-    FtWidget recent_menu = ft_popup_menu_create(file_menu);
-    ft_popup_menu_add_item(recent_menu, "floria_core.pas", on_menu_action, (void*)"Opened floria_core.pas");
-    ft_popup_menu_add_item(recent_menu, "widget_menus.pas", on_menu_action, (void*)"Opened widget_menus.pas");
-    ft_popup_menu_add_item(recent_menu, "libft_export.c", on_menu_action, (void*)"Opened libft_export.c");
-    ft_popup_menu_add_submenu(file_menu, "Recent Files", recent_menu);
+    FtWidget recent_menu = ft_context_menu_create(file_menu);
+    ft_context_menu_add_item(recent_menu, "floria_core.pas", on_menu_action, (void*)"Opened floria_core.pas");
+    ft_context_menu_add_item(recent_menu, "widget_menus.pas", on_menu_action, (void*)"Opened widget_menus.pas");
+    ft_context_menu_add_item(recent_menu, "libft_export.c", on_menu_action, (void*)"Opened libft_export.c");
+    ft_context_menu_add_submenu(file_menu, "Recent Files", recent_menu);
 
-    ft_popup_menu_add_separator(file_menu);
-    FtMenuItem item_exit = ft_popup_menu_add_item(file_menu, "Exit", on_menu_exit, NULL);
+    ft_context_menu_add_separator(file_menu);
+    FtMenuItem item_exit = ft_context_menu_add_item(file_menu, "Exit", on_menu_exit, NULL);
     ft_menu_item_set_shortcut(item_exit, "Ctrl+Q");
 
     /* --- Edit Menu --- */
     FtWidget edit_menu = ft_main_menu_add_menu(main_menu, "Edit");
-    FtMenuItem item_undo = ft_popup_menu_add_item(edit_menu, "Undo", on_menu_action, (void*)"Edit -> Undo");
+    FtMenuItem item_undo = ft_context_menu_add_item(edit_menu, "Undo", on_menu_action, (void*)"Edit -> Undo");
     ft_menu_item_set_shortcut(item_undo, "Ctrl+Z");
-    FtMenuItem item_redo = ft_popup_menu_add_item(edit_menu, "Redo", on_menu_action, (void*)"Edit -> Redo");
+    FtMenuItem item_redo = ft_context_menu_add_item(edit_menu, "Redo", on_menu_action, (void*)"Edit -> Redo");
     ft_menu_item_set_shortcut(item_redo, "Ctrl+Y");
-    ft_popup_menu_add_separator(edit_menu);
-    FtMenuItem item_cut = ft_popup_menu_add_item(edit_menu, "Cut", on_menu_action, (void*)"Edit -> Cut");
+    ft_context_menu_add_separator(edit_menu);
+    FtMenuItem item_cut = ft_context_menu_add_item(edit_menu, "Cut", on_menu_action, (void*)"Edit -> Cut");
     ft_menu_item_set_shortcut(item_cut, "Ctrl+X");
-    FtMenuItem item_copy = ft_popup_menu_add_item(edit_menu, "Copy", on_menu_action, (void*)"Edit -> Copy");
+    FtMenuItem item_copy = ft_context_menu_add_item(edit_menu, "Copy", on_menu_action, (void*)"Edit -> Copy");
     ft_menu_item_set_shortcut(item_copy, "Ctrl+C");
-    FtMenuItem item_paste = ft_popup_menu_add_item(edit_menu, "Paste", on_menu_action, (void*)"Edit -> Paste");
+    FtMenuItem item_paste = ft_context_menu_add_item(edit_menu, "Paste", on_menu_action, (void*)"Edit -> Paste");
     ft_menu_item_set_shortcut(item_paste, "Ctrl+V");
 
     /* --- View Menu --- */
     FtWidget view_menu = ft_main_menu_add_menu(main_menu, "View");
-    g_item_status_bar = ft_popup_menu_add_check_item(view_menu, "Show Status Bar", 1, on_toggle_view_option, (void*)"Show Status Bar");
-    g_item_line_nums = ft_popup_menu_add_check_item(view_menu, "Show Line Numbers", 1, on_toggle_view_option, (void*)"Show Line Numbers");
-    g_item_dark_mode = ft_popup_menu_add_check_item(view_menu, "Dark Mode", ft_theme_get_dark_mode(), on_toggle_dark_mode, NULL);
-    ft_popup_menu_add_separator(view_menu);
+    g_item_status_bar = ft_context_menu_add_check_item(view_menu, "Show Status Bar", 1, on_toggle_view_option, (void*)"Show Status Bar");
+    g_item_line_nums = ft_context_menu_add_check_item(view_menu, "Show Line Numbers", 1, on_toggle_view_option, (void*)"Show Line Numbers");
+    g_item_dark_mode = ft_context_menu_add_check_item(view_menu, "Dark Mode", ft_theme_get_dark_mode(), on_toggle_dark_mode, NULL);
+    ft_context_menu_add_separator(view_menu);
 
     /* Themes Cascading Submenu */
-    FtWidget theme_sub = ft_popup_menu_create(view_menu);
-    ft_popup_menu_add_item(theme_sub, "Default (Breeze/Fusion)", on_theme_select, (void*)"default");
-    ft_popup_menu_add_item(theme_sub, "Nord Theme", on_theme_select, (void*)"nord");
-    ft_popup_menu_add_item(theme_sub, "Dracula Theme", on_theme_select, (void*)"dracula");
-    ft_popup_menu_add_item(theme_sub, "Gruvbox Theme", on_theme_select, (void*)"gruvbox");
-    ft_popup_menu_add_submenu(view_menu, "Color Themes", theme_sub);
+    FtWidget theme_sub = ft_context_menu_create(view_menu);
+    ft_context_menu_add_item(theme_sub, "Default (Breeze/Fusion)", on_theme_select, (void*)"default");
+    ft_context_menu_add_item(theme_sub, "Nord Theme", on_theme_select, (void*)"nord");
+    ft_context_menu_add_item(theme_sub, "Dracula Theme", on_theme_select, (void*)"dracula");
+    ft_context_menu_add_item(theme_sub, "Gruvbox Theme", on_theme_select, (void*)"gruvbox");
+    ft_context_menu_add_submenu(view_menu, "Color Themes", theme_sub);
 
     /* --- Help Menu --- */
     FtWidget help_menu = ft_main_menu_add_menu(main_menu, "Help");
-    FtMenuItem item_doc = ft_popup_menu_add_item(help_menu, "Documentation", on_menu_action, (void*)"Help -> Documentation");
+    FtMenuItem item_doc = ft_context_menu_add_item(help_menu, "Documentation", on_menu_action, (void*)"Help -> Documentation");
     ft_menu_item_set_shortcut(item_doc, "F1");
-    ft_popup_menu_add_separator(help_menu);
-    ft_popup_menu_add_item(help_menu, "About Floria Toolkit...", on_menu_action, (void*)"Floria Toolkit 1.0 (Feat)");
+    ft_context_menu_add_separator(help_menu);
+    ft_context_menu_add_item(help_menu, "About Floria Toolkit...", on_menu_action, (void*)"Floria Toolkit 1.0 (Feat)");
 
     /* 2. Create Context Menus (Right-Click) */
 
     /* Window-level context menu */
-    g_context_menu = ft_popup_menu_create(g_window);
-    ft_popup_menu_add_item(g_context_menu, "Select All", on_menu_action, (void*)"Context -> Select All");
-    ft_popup_menu_add_item(g_context_menu, "Paste Here", on_menu_action, (void*)"Context -> Paste");
-    ft_popup_menu_add_separator(g_context_menu);
-    ft_popup_menu_add_item(g_context_menu, "Toggle Dark Mode", on_toggle_dark_mode, NULL);
-    ft_popup_menu_add_separator(g_context_menu);
-    ft_popup_menu_add_item(g_context_menu, "Inspect Window", on_menu_action, (void*)"Window Inspector Opened");
+    g_context_menu = ft_context_menu_create(g_window);
+    ft_context_menu_add_item(g_context_menu, "Select All", on_menu_action, (void*)"Context -> Select All");
+    ft_context_menu_add_item(g_context_menu, "Paste Here", on_menu_action, (void*)"Context -> Paste");
+    ft_context_menu_add_separator(g_context_menu);
+    ft_context_menu_add_item(g_context_menu, "Toggle Dark Mode", on_toggle_dark_mode, NULL);
+    ft_context_menu_add_separator(g_context_menu);
+    ft_context_menu_add_item(g_context_menu, "Inspect Window", on_menu_action, (void*)"Window Inspector Opened");
     ft_window_set_context_menu(g_window, g_context_menu);
 
     /* 3. Build Window Body UI */
@@ -180,7 +180,7 @@ int main(int argc, char** argv) {
     FtWidget cont_title = ft_label_create(container, 10, 10, 420, 24, "Right-Click This Box for Custom Context Menu");
     ft_widget_set_font(cont_title, "Inter:size=11:bold");
 
-    FtWidget entry = ft_entry_create(container, 10, 45, 410, 34, "Editable Text Entry (Right click or type)");
+    FtWidget entry = ft_text_input_create(container, 10, 45, 410, 34, "Editable Text Entry (Right click or type)");
     ft_widget_set_font(entry, "Inter:size=10");
 
     FtWidget textarea = ft_text_area_create(container, 10, 95, 410, 120, 
@@ -192,11 +192,11 @@ int main(int argc, char** argv) {
     ft_widget_set_font(textarea, "Inter:size=10");
 
     /* Create custom context menu for this container */
-    g_widget_menu = ft_popup_menu_create(container);
-    ft_popup_menu_add_item(g_widget_menu, "Inspect Container Widget", on_menu_action, (void*)"Container -> Inspect");
-    ft_popup_menu_add_item(g_widget_menu, "Clear Container Content", on_menu_action, (void*)"Container -> Clear");
-    ft_popup_menu_add_separator(g_widget_menu);
-    ft_popup_menu_add_item(g_widget_menu, "Properties...", on_menu_action, (void*)"Container -> Properties");
+    g_widget_menu = ft_context_menu_create(container);
+    ft_context_menu_add_item(g_widget_menu, "Inspect Container Widget", on_menu_action, (void*)"Container -> Inspect");
+    ft_context_menu_add_item(g_widget_menu, "Clear Container Content", on_menu_action, (void*)"Container -> Clear");
+    ft_context_menu_add_separator(g_widget_menu);
+    ft_context_menu_add_item(g_widget_menu, "Properties...", on_menu_action, (void*)"Container -> Properties");
     ft_widget_set_context_menu(container, g_widget_menu);
 
     /* Side Control Panel */

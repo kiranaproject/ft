@@ -64,17 +64,17 @@ int main(void) {
     FtWidget lbl_entry1 = ft_label_create(win, 30, 46, 460, 20, "Single-Line Entry (GtkEntry / QLineEdit):");
     ft_label_set_selectable(lbl_entry1, 0);
 
-    FtWidget entry1 = ft_entry_create(win, 30, 70, 460, 36, "Floria Toolkit native vector input box");
-    ft_entry_on_change(entry1, on_entry_change, (void*)"Entry1");
-    ft_entry_on_submit(entry1, on_entry_submit, (void*)"Entry1");
+    FtWidget entry1 = ft_text_input_create(win, 30, 70, 460, 36, "Floria Toolkit native vector input box");
+    ft_text_input_on_change(entry1, on_entry_change, (void*)"Entry1");
+    ft_text_input_on_submit(entry1, on_entry_submit, (void*)"Entry1");
 
     FtWidget lbl_entry2 = ft_label_create(win, 30, 114, 460, 20, "Entry with Placeholder:");
     ft_label_set_selectable(lbl_entry2, 0);
 
-    FtWidget entry2 = ft_entry_create(win, 30, 138, 460, 36, "");
-    ft_entry_set_placeholder(entry2, "Type here and press Enter to submit...");
-    ft_entry_on_change(entry2, on_entry_change, (void*)"Entry2");
-    ft_entry_on_submit(entry2, on_entry_submit, (void*)"Entry2");
+    FtWidget entry2 = ft_text_input_create(win, 30, 138, 460, 36, "");
+    ft_text_input_set_placeholder(entry2, "Type here and press Enter to submit...");
+    ft_text_input_on_change(entry2, on_entry_change, (void*)"Entry2");
+    ft_text_input_on_submit(entry2, on_entry_submit, (void*)"Entry2");
 
     // Section 3: Multi-Line Text Area (GtkTextView / QTextEdit)
     FtWidget lbl_textarea = ft_label_create(win, 30, 184, 460, 20, "Multi-Line Text Area (GtkTextView / QTextEdit):");

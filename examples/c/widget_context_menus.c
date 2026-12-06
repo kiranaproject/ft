@@ -38,17 +38,17 @@ int main(void) {
     ft_label_set_selectable(txt_non_selectable, 0);
 
     // 3. Editable Entry
-    FtWidget lbl_entry_title = ft_label_create(win, 30, 148, 580, 22, "3. Editable Single-Line Entry (TFtEntry, ReadOnly = 0):");
+    FtWidget lbl_entry_title = ft_label_create(win, 30, 148, 580, 22, "3. Editable Single-Line Entry (TFtTextInput, ReadOnly = 0):");
     ft_label_set_selectable(lbl_entry_title, 0);
 
-    FtWidget entry_editable = ft_entry_create(win, 30, 174, 580, 36, "Editable text inside TFtEntry - right click here!");
+    FtWidget entry_editable = ft_text_input_create(win, 30, 174, 580, 36, "Editable text inside TFtTextInput - right click here!");
 
     // 4. Read-Only Entry
-    FtWidget lbl_entry_ro_title = ft_label_create(win, 30, 220, 580, 22, "4. Read-Only Single-Line Entry (TFtEntry, ReadOnly = 1):");
+    FtWidget lbl_entry_ro_title = ft_label_create(win, 30, 220, 580, 22, "4. Read-Only Single-Line Entry (TFtTextInput, ReadOnly = 1):");
     ft_label_set_selectable(lbl_entry_ro_title, 0);
 
-    FtWidget entry_readonly = ft_entry_create(win, 30, 246, 580, 36, "Read-only TFtEntry content (Cut, Paste, Delete greyed out).");
-    ft_entry_set_readonly(entry_readonly, 1);
+    FtWidget entry_readonly = ft_text_input_create(win, 30, 246, 580, 36, "Read-only TFtTextInput content (Cut, Paste, Delete greyed out).");
+    ft_text_input_set_readonly(entry_readonly, 1);
 
     // 5. Editable TextArea
     FtWidget lbl_ta_title = ft_label_create(win, 30, 292, 580, 22, "5. Editable Multi-Line TextArea (TFtTextArea, ReadOnly = 0):");
@@ -74,10 +74,10 @@ int main(void) {
     ft_label_set_selectable(s_status_lbl, 1);
 
     // Attach a custom Window context menu to verify that non-selectable text bubbles up!
-    FtWidget win_menu = ft_popup_menu_create(win);
-    ft_popup_menu_add_item(win_menu, "Window Action: Inspect Background", on_custom_menu_action, (void*)"Window Background Inspected");
-    ft_popup_menu_add_separator(win_menu);
-    ft_popup_menu_add_item(win_menu, "Window Action: Refresh Canvas", on_custom_menu_action, (void*)"Window Canvas Refreshed");
+    FtWidget win_menu = ft_context_menu_create(win);
+    ft_context_menu_add_item(win_menu, "Window Action: Inspect Background", on_custom_menu_action, (void*)"Window Background Inspected");
+    ft_context_menu_add_separator(win_menu);
+    ft_context_menu_add_item(win_menu, "Window Action: Refresh Canvas", on_custom_menu_action, (void*)"Window Canvas Refreshed");
     ft_window_set_context_menu(win, win_menu);
 
     ft_widget_show(win);

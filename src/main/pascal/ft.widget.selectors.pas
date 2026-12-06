@@ -115,7 +115,7 @@ type
     FState: TFtButtonState;
     FIsMouseDown: Boolean;
     FCornerRadius: Double;
-    FPopupMenu: TFtPopupMenu;
+    FPopupMenu: TFtContextMenu;
     FOnChange: TFtComboChangeCallback;
     FUserData: Pointer;
     procedure SetSelectedIndex(AValue: Integer);
@@ -943,7 +943,7 @@ begin
   if Assigned(FPopupMenu) then
     FreeAndNil(FPopupMenu);
 
-  FPopupMenu := TFtPopupMenu.Create(Self);
+  FPopupMenu := TFtContextMenu.Create(Self);
   FPopupMenu.MinWidth := Width;
 
   for i := 0 to FItems.Count - 1 do

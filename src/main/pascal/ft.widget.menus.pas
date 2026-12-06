@@ -10,7 +10,7 @@ uses
 type
   { Forward declarations }
   TFtMenuItem = class;
-  TFtPopupMenu = class;
+  TFtContextMenu = class;
   TFtMainMenu = class;
 
   { Callback types }
@@ -25,7 +25,7 @@ type
     FChecked: Boolean;
     FCheckable: Boolean;
     FIsSeparator: Boolean;
-    FSubMenu: TFtPopupMenu;
+    FSubMenu: TFtContextMenu;
     FParentMenu: TFtWidget;
     FOnClick: TFtMenuCallback;
     FUserData: Pointer;
@@ -49,7 +49,7 @@ type
     property Checked: Boolean read FChecked write SetChecked;
     property Checkable: Boolean read FCheckable write FCheckable;
     property IsSeparator: Boolean read FIsSeparator write FIsSeparator;
-    property SubMenu: TFtPopupMenu read FSubMenu write FSubMenu;
+    property SubMenu: TFtContextMenu read FSubMenu write FSubMenu;
     property ParentMenu: TFtWidget read FParentMenu;
     property OnClick: TFtMenuCallback read FOnClick write FOnClick;
     property UserData: Pointer read FUserData write FUserData;
@@ -57,15 +57,15 @@ type
     property Tag: Int64 read FTag write FTag;
   end;
 
-  { TFtPopupMenu }
-  TFtPopupMenu = class(TFtWidget)
+  { TFtContextMenu }
+  TFtContextMenu = class(TFtWidget)
   private
     FPopupWindow: TFtWidget;
     FOwnerWidget: TFtWidget;
     FParentMainMenu: TFtMainMenu;
     FItems: TFPList;
-    FActiveSubMenu: TFtPopupMenu;
-    FParentPopupMenu: TFtPopupMenu;
+    FActiveSubMenu: TFtContextMenu;
+    FParentContextMenu: TFtContextMenu;
     FParentMenuItem: TFtMenuItem;
     FHoverIndex: Integer;
     FPressedIndex: Integer;
@@ -80,7 +80,7 @@ type
     function AddItem(const ACaption: string; AOnClick: TFtMenuCallback = nil; AUserData: Pointer = nil): TFtMenuItem;
     function AddCheckItem(const ACaption: string; AChecked: Boolean; AOnClick: TFtMenuCallback = nil; AUserData: Pointer = nil): TFtMenuItem;
     function AddSeparator(): TFtMenuItem;
-    function AddSubMenu(const ACaption: string; ASubMenu: TFtPopupMenu): TFtMenuItem;
+    function AddSubMenu(const ACaption: string; ASubMenu: TFtContextMenu): TFtMenuItem;
     function ItemCount(): Integer;
     function GetItem(AIndex: Integer): TFtMenuItem;
     procedure Clear();
@@ -93,7 +93,7 @@ type
     procedure Draw(Canvas: TFtCanvas); override;
     procedure DrawCascade(Canvas: TFtCanvas);
     function HitTest(AX, AY: Integer): TFtWidget; override;
-    function HitTestCascade(AX, AY: Integer; out HitPopup: TFtPopupMenu; out HitItem: TFtMenuItem): Boolean;
+    function HitTestCascade(AX, AY: Integer; out HitPopup: TFtContextMenu; out HitItem: TFtMenuItem): Boolean;
     function ItemAt(AX, AY: Integer): Integer;
 
     procedure MouseMove(AX, AY: Integer); override;
@@ -109,8 +109,8 @@ type
     property ParentMainMenu: TFtMainMenu read FParentMainMenu write FParentMainMenu;
     property Items: TFPList read FItems;
     property IsOpen: Boolean read FIsOpen;
-    property ActiveSubMenu: TFtPopupMenu read FActiveSubMenu;
-    property ParentPopupMenu: TFtPopupMenu read FParentPopupMenu;
+    property ActiveSubMenu: TFtContextMenu read FActiveSubMenu;
+    property ParentPopupMenu: TFtContextMenu read FParentContextMenu;
     property ParentMenuItem: TFtMenuItem read FParentMenuItem;
     property HoverIndex: Integer read FHoverIndex write FHoverIndex;
     property ItemHeight: Integer read FItemHeight write FItemHeight;
@@ -129,8 +129,8 @@ type
     constructor Create(AParent: TFtWidget); override;
     destructor Destroy(); override;
 
-    function AddMenu(const ACaption: string): TFtPopupMenu;
-    function AddItem(const ACaption: string; ASubMenu: TFtPopupMenu): TFtMenuItem;
+    function AddMenu(const ACaption: string): TFtContextMenu;
+    function AddItem(const ACaption: string; ASubMenu: TFtContextMenu): TFtMenuItem;
     function ItemCount(): Integer;
     function GetItem(AIndex: Integer): TFtMenuItem;
     procedure Clear();
@@ -237,9 +237,9 @@ begin
     FOnClickEvent(Self);
 end;
 
-{ TFtPopupMenu }
+{ TFtContextMenu }
 
-constructor TFtPopupMenu.Create(AParent: TFtWidget);
+constructor TFtContextMenu.Create(AParent: TFtWidget);
 var
   popWin: TFtWindow;
 begin
@@ -248,7 +248,7 @@ begin
   FParentMainMenu := nil;
   FItems := TFPList.Create();
   FActiveSubMenu := nil;
-  FParentPopupMenu := nil;
+  FParentContextMenu := nil;
   FParentMenuItem := nil;
   FHoverIndex := -1;
   FPressedIndex := -1;
@@ -280,7 +280,7 @@ begin
   Visible := False;
 end;
 
-destructor TFtPopupMenu.Destroy();
+destructor TFtContextMenu.Destroy();
 var
   I: Integer;
 begin
@@ -304,7 +304,7 @@ begin
   inherited Destroy();
 end;
 
-function TFtPopupMenu.AddItem(const ACaption: string; AOnClick: TFtMenuCallback = nil; AUserData: Pointer = nil): TFtMenuItem;
+function TFtContextMenu.AddItem(const ACaption: string; AOnClick: TFtMenuCallback = nil; AUserData: Pointer = nil): TFtMenuItem;
 var
   item: TFtMenuItem;
 begin
@@ -316,7 +316,7 @@ begin
   Result := item;
 end;
 
-function TFtPopupMenu.AddCheckItem(const ACaption: string; AChecked: Boolean; AOnClick: TFtMenuCallback = nil; AUserData: Pointer = nil): TFtMenuItem;
+function TFtContextMenu.AddCheckItem(const ACaption: string; AChecked: Boolean; AOnClick: TFtMenuCallback = nil; AUserData: Pointer = nil): TFtMenuItem;
 var
   item: TFtMenuItem;
 begin
@@ -330,7 +330,7 @@ begin
   Result := item;
 end;
 
-function TFtPopupMenu.AddSeparator(): TFtMenuItem;
+function TFtContextMenu.AddSeparator(): TFtMenuItem;
 var
   item: TFtMenuItem;
 begin
@@ -341,7 +341,7 @@ begin
   Result := item;
 end;
 
-function TFtPopupMenu.AddSubMenu(const ACaption: string; ASubMenu: TFtPopupMenu): TFtMenuItem;
+function TFtContextMenu.AddSubMenu(const ACaption: string; ASubMenu: TFtContextMenu): TFtMenuItem;
 var
   item: TFtMenuItem;
 begin
@@ -350,19 +350,19 @@ begin
   item.SubMenu := ASubMenu;
   if Assigned(ASubMenu) then
   begin
-    ASubMenu.FParentPopupMenu := Self;
+    ASubMenu.FParentContextMenu := Self;
     ASubMenu.FParentMenuItem := item;
   end;
   FItems.Add(item);
   Result := item;
 end;
 
-function TFtPopupMenu.ItemCount(): Integer;
+function TFtContextMenu.ItemCount(): Integer;
 begin
   Result := FItems.Count;
 end;
 
-function TFtPopupMenu.GetItem(AIndex: Integer): TFtMenuItem;
+function TFtContextMenu.GetItem(AIndex: Integer): TFtMenuItem;
 begin
   if (AIndex >= 0) and (AIndex < FItems.Count) then
     Result := TFtMenuItem(FItems[AIndex])
@@ -370,7 +370,7 @@ begin
     Result := nil;
 end;
 
-procedure TFtPopupMenu.Clear();
+procedure TFtContextMenu.Clear();
 var
   I: Integer;
 begin
@@ -380,7 +380,7 @@ begin
   FItems.Clear();
 end;
 
-procedure TFtPopupMenu.RecalcLayout();
+procedure TFtContextMenu.RecalcLayout();
 var
   I: Integer;
   item: TFtMenuItem;
@@ -458,7 +458,7 @@ begin
   end;
 end;
 
-procedure TFtPopupMenu.Popup(AX, AY: Integer);
+procedure TFtContextMenu.Popup(AX, AY: Integer);
 var
   popWin: TFtWindow;
   screenW, screenH: Integer;
@@ -489,7 +489,7 @@ begin
   FHoverIndex := -1;
   FPressedIndex := -1;
 
-  if not Assigned(FParentPopupMenu) then
+  if not Assigned(FParentContextMenu) then
   begin
     GGrabbedPopup := Self;
     if Assigned(popWin) then
@@ -500,7 +500,7 @@ begin
     popWin.Repaint();
 end;
 
-procedure TFtPopupMenu.Close();
+procedure TFtContextMenu.Close();
 var
   popWin: TFtWindow;
 begin
@@ -519,14 +519,14 @@ begin
     popWin.Hide();
 end;
 
-procedure TFtPopupMenu.DismissAll();
+procedure TFtContextMenu.DismissAll();
 var
-  rootPop: TFtPopupMenu;
+  rootPop: TFtContextMenu;
   popWin: TFtWindow;
 begin
   rootPop := Self;
-  while Assigned(rootPop.FParentPopupMenu) do
-    rootPop := rootPop.FParentPopupMenu;
+  while Assigned(rootPop.FParentContextMenu) do
+    rootPop := rootPop.FParentContextMenu;
 
   if GGrabbedPopup = rootPop then
   begin
@@ -542,7 +542,7 @@ begin
     rootPop.FParentMainMenu.CloseMenu();
 end;
 
-procedure TFtPopupMenu.Draw(Canvas: TFtCanvas);
+procedure TFtContextMenu.Draw(Canvas: TFtCanvas);
 var
   I: Integer;
   item: TFtMenuItem;
@@ -568,13 +568,13 @@ begin
   end;
 end;
 
-procedure TFtPopupMenu.DrawCascade(Canvas: TFtCanvas);
+procedure TFtContextMenu.DrawCascade(Canvas: TFtCanvas);
 begin
   if not FIsOpen then Exit;
   Self.Draw(Canvas);
 end;
 
-function TFtPopupMenu.HitTest(AX, AY: Integer): TFtWidget;
+function TFtContextMenu.HitTest(AX, AY: Integer): TFtWidget;
 begin
   Result := nil;
   if not FIsOpen or not Visible then Exit;
@@ -582,14 +582,14 @@ begin
     Result := Self;
 end;
 
-function TFtPopupMenu.HitTestCascade(AX, AY: Integer; out HitPopup: TFtPopupMenu; out HitItem: TFtMenuItem): Boolean;
+function TFtContextMenu.HitTestCascade(AX, AY: Integer; out HitPopup: TFtContextMenu; out HitItem: TFtMenuItem): Boolean;
 begin
   HitPopup := nil;
   HitItem := nil;
   Result := False;
 end;
 
-function TFtPopupMenu.ItemAt(AX, AY: Integer): Integer;
+function TFtContextMenu.ItemAt(AX, AY: Integer): Integer;
 var
   I: Integer;
   item: TFtMenuItem;
@@ -607,7 +607,7 @@ begin
   end;
 end;
 
-procedure TFtPopupMenu.MouseMove(AX, AY: Integer);
+procedure TFtContextMenu.MouseMove(AX, AY: Integer);
 var
   newIdx: Integer;
   item: TFtMenuItem;
@@ -634,7 +634,7 @@ begin
           if Assigned(FActiveSubMenu) then
             FActiveSubMenu.Close();
           FActiveSubMenu := item.SubMenu;
-          FActiveSubMenu.FParentPopupMenu := Self;
+          FActiveSubMenu.FParentContextMenu := Self;
           FActiveSubMenu.FParentMenuItem := item;
           FActiveSubMenu.RecalcLayout();
 
@@ -672,7 +672,7 @@ begin
   end;
 end;
 
-procedure TFtPopupMenu.MouseDown(AX, AY: Integer; AButton: Integer);
+procedure TFtContextMenu.MouseDown(AX, AY: Integer; AButton: Integer);
 var
   idx: Integer;
 begin
@@ -689,7 +689,7 @@ begin
   end;
 end;
 
-procedure TFtPopupMenu.MouseUp(AX, AY: Integer; AButton: Integer);
+procedure TFtContextMenu.MouseUp(AX, AY: Integer; AButton: Integer);
 var
   idx: Integer;
   item: TFtMenuItem;
@@ -715,12 +715,12 @@ begin
   end;
 end;
 
-procedure TFtPopupMenu.Click();
+procedure TFtContextMenu.Click();
 begin
   { Click dispatch handled through MouseUp or KeyPress }
 end;
 
-procedure TFtPopupMenu.SelectNext();
+procedure TFtContextMenu.SelectNext();
 var
   startIdx, idx, cnt: Integer;
   item: TFtMenuItem;
@@ -742,7 +742,7 @@ begin
   until idx = startIdx;
 end;
 
-procedure TFtPopupMenu.SelectPrev();
+procedure TFtContextMenu.SelectPrev();
 var
   startIdx, idx, cnt: Integer;
   item: TFtMenuItem;
@@ -765,7 +765,7 @@ begin
   until idx = startIdx;
 end;
 
-procedure TFtPopupMenu.ActivateSelected();
+procedure TFtContextMenu.ActivateSelected();
 var
   item: TFtMenuItem;
 begin
@@ -818,12 +818,12 @@ begin
   inherited Destroy();
 end;
 
-function TFtMainMenu.AddMenu(const ACaption: string): TFtPopupMenu;
+function TFtMainMenu.AddMenu(const ACaption: string): TFtContextMenu;
 var
-  pop: TFtPopupMenu;
+  pop: TFtContextMenu;
   item: TFtMenuItem;
 begin
-  pop := TFtPopupMenu.Create(Self);
+  pop := TFtContextMenu.Create(Self);
   pop.ParentMainMenu := Self;
   item := TFtMenuItem.Create(Self);
   item.Text := ACaption;
@@ -834,7 +834,7 @@ begin
   Result := pop;
 end;
 
-function TFtMainMenu.AddItem(const ACaption: string; ASubMenu: TFtPopupMenu): TFtMenuItem;
+function TFtMainMenu.AddItem(const ACaption: string; ASubMenu: TFtContextMenu): TFtMenuItem;
 var
   item: TFtMenuItem;
 begin
@@ -904,7 +904,7 @@ end;
 procedure TFtMainMenu.CloseMenu();
 var
   item: TFtMenuItem;
-  rootPop: TFtPopupMenu;
+  rootPop: TFtContextMenu;
   popWin: TFtWindow;
 begin
   if FActiveIndex >= 0 then
@@ -913,8 +913,8 @@ begin
     if Assigned(item.SubMenu) then
     begin
       rootPop := item.SubMenu;
-      while Assigned(rootPop.FParentPopupMenu) do
-        rootPop := rootPop.FParentPopupMenu;
+      while Assigned(rootPop.FParentContextMenu) do
+        rootPop := rootPop.FParentContextMenu;
 
       if GGrabbedPopup = rootPop then
       begin

@@ -66,7 +66,7 @@ static void sync_rulers_and_status(void) {
         ft_label_set_text(s_status_zoom, buf);
     }
     if (s_scrub_zoom) {
-        ft_number_scrubber_set_value(s_scrub_zoom, zoom * 100.0);
+        ft_scrubber_set_value(s_scrub_zoom, zoom * 100.0);
     }
 }
 
@@ -475,37 +475,37 @@ int main(int argc, char** argv) {
     FtWidget card_lbl = ft_label_create(prop_bar, 0, 0, 100, 26, "Vector Card:");
     ft_widget_set_style(card_lbl, "font-size: 11px; font-weight: bold; color: #64748b;");
 
-    s_scrub_x = ft_number_scrubber_create(prop_bar, 0, 0, 95, 26, "X");
-    ft_number_scrubber_set_value(s_scrub_x, s_shape_x);
-    ft_number_scrubber_set_suffix(s_scrub_x, "px");
-    ft_number_scrubber_on_change(s_scrub_x, on_scrub_x, NULL);
+    s_scrub_x = ft_scrubber_create(prop_bar, 0, 0, 95, 26, "X");
+    ft_scrubber_set_value(s_scrub_x, s_shape_x);
+    ft_scrubber_set_suffix(s_scrub_x, "px");
+    ft_scrubber_on_change(s_scrub_x, on_scrub_x, NULL);
 
-    s_scrub_y = ft_number_scrubber_create(prop_bar, 0, 0, 95, 26, "Y");
-    ft_number_scrubber_set_value(s_scrub_y, s_shape_y);
-    ft_number_scrubber_set_suffix(s_scrub_y, "px");
-    ft_number_scrubber_on_change(s_scrub_y, on_scrub_y, NULL);
+    s_scrub_y = ft_scrubber_create(prop_bar, 0, 0, 95, 26, "Y");
+    ft_scrubber_set_value(s_scrub_y, s_shape_y);
+    ft_scrubber_set_suffix(s_scrub_y, "px");
+    ft_scrubber_on_change(s_scrub_y, on_scrub_y, NULL);
 
-    s_scrub_w = ft_number_scrubber_create(prop_bar, 0, 0, 95, 26, "W");
-    ft_number_scrubber_set_value(s_scrub_w, s_shape_w);
-    ft_number_scrubber_set_suffix(s_scrub_w, "px");
-    ft_number_scrubber_on_change(s_scrub_w, on_scrub_w, NULL);
+    s_scrub_w = ft_scrubber_create(prop_bar, 0, 0, 95, 26, "W");
+    ft_scrubber_set_value(s_scrub_w, s_shape_w);
+    ft_scrubber_set_suffix(s_scrub_w, "px");
+    ft_scrubber_on_change(s_scrub_w, on_scrub_w, NULL);
 
-    s_scrub_h = ft_number_scrubber_create(prop_bar, 0, 0, 95, 26, "H");
-    ft_number_scrubber_set_value(s_scrub_h, s_shape_h);
-    ft_number_scrubber_set_suffix(s_scrub_h, "px");
-    ft_number_scrubber_on_change(s_scrub_h, on_scrub_h, NULL);
+    s_scrub_h = ft_scrubber_create(prop_bar, 0, 0, 95, 26, "H");
+    ft_scrubber_set_value(s_scrub_h, s_shape_h);
+    ft_scrubber_set_suffix(s_scrub_h, "px");
+    ft_scrubber_on_change(s_scrub_h, on_scrub_h, NULL);
 
     ft_spacer_create(prop_bar);
 
     FtWidget zoom_lbl = ft_label_create(prop_bar, 0, 0, 50, 26, "Zoom:");
     ft_widget_set_style(zoom_lbl, "font-size: 11px; color: #64748b;");
 
-    s_scrub_zoom = ft_number_scrubber_create(prop_bar, 0, 0, 85, 26, "");
-    ft_number_scrubber_set_range(s_scrub_zoom, 5.0, 3200.0);
-    ft_number_scrubber_set_step(s_scrub_zoom, 5.0);
-    ft_number_scrubber_set_suffix(s_scrub_zoom, "%");
-    ft_number_scrubber_set_value(s_scrub_zoom, 100.0);
-    ft_number_scrubber_on_change(s_scrub_zoom, on_scrub_zoom, NULL);
+    s_scrub_zoom = ft_scrubber_create(prop_bar, 0, 0, 85, 26, "");
+    ft_scrubber_set_range(s_scrub_zoom, 5.0, 3200.0);
+    ft_scrubber_set_step(s_scrub_zoom, 5.0);
+    ft_scrubber_set_suffix(s_scrub_zoom, "%");
+    ft_scrubber_set_value(s_scrub_zoom, 100.0);
+    ft_scrubber_on_change(s_scrub_zoom, on_scrub_zoom, NULL);
 
     /* ─── Central Workspace: Rulers + Drawing Area ───────────────────── */
     /* Workspace container (VBox for top ruler + row container) */

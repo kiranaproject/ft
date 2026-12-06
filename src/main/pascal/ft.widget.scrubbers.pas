@@ -18,12 +18,12 @@ uses
   Ft.Widget;
 
 type
-  TFtNumberScrubber = class;
+  TFtScrubber = class;
 
   TFtScrubberChangeEvent = procedure(Sender: TFtWidget; NewValue: Double; UserData: Pointer); cdecl;
 
-  { TFtNumberScrubber }
-  TFtNumberScrubber = class(TFtWidget)
+  { TFtScrubber }
+  TFtScrubber = class(TFtWidget)
   private
     FLabelText: string;
     FValue: Double;
@@ -86,7 +86,7 @@ type
 
 implementation
 
-constructor TFtNumberScrubber.Create(AParent: TFtWidget);
+constructor TFtScrubber.Create(AParent: TFtWidget);
 begin
   inherited Create(AParent);
   FFocusable := True;
@@ -117,17 +117,17 @@ begin
   FFontValue := FtFontManager().GetFont('sans-serif,9');
 end;
 
-destructor TFtNumberScrubber.Destroy();
+destructor TFtScrubber.Destroy();
 begin
   inherited Destroy();
 end;
 
-function TFtNumberScrubber.GetElementType(): string;
+function TFtScrubber.GetElementType(): string;
 begin
-  Result := 'numberscrubber';
+  Result := 'scrubber';
 end;
 
-function TFtNumberScrubber.GetStatePseudoClass(): string;
+function TFtScrubber.GetStatePseudoClass(): string;
 begin
   if not FEnabled then
     Result := ':disabled'
@@ -137,7 +137,7 @@ begin
     Result := inherited GetStatePseudoClass();
 end;
 
-function TFtNumberScrubber.IsOverValueText(AX: Integer): Boolean;
+function TFtScrubber.IsOverValueText(AX: Integer): Boolean;
 var
   dispStr: string;
   valW: Double;
@@ -163,7 +163,7 @@ begin
   Result := (AX - X) >= valStart;
 end;
 
-function TFtNumberScrubber.GetCursor(): Integer;
+function TFtScrubber.GetCursor(): Integer;
 begin
   if FIsEditingText or ((FMouseX >= X) and (FMouseX <= X + Width) and IsOverValueText(FMouseX)) then
     Result := FT_CURSOR_IBEAM
@@ -171,7 +171,7 @@ begin
     Result := FT_CURSOR_SIZE_H;
 end;
 
-function TFtNumberScrubber.FormatValueString(AVal: Double): string;
+function TFtScrubber.FormatValueString(AVal: Double): string;
 var
   fmt: string;
 begin
@@ -185,7 +185,7 @@ begin
     Result := Result + ' ' + FSuffix;
 end;
 
-procedure TFtNumberScrubber.SetValue(AValue: Double);
+procedure TFtScrubber.SetValue(AValue: Double);
 var
   clamped: Double;
 begin
@@ -204,14 +204,14 @@ begin
   end;
 end;
 
-procedure TFtNumberScrubber.SetRange(AMin, AMax: Double);
+procedure TFtScrubber.SetRange(AMin, AMax: Double);
 begin
   FMinValue := AMin;
   FMaxValue := AMax;
   SetValue(FValue);
 end;
 
-procedure TFtNumberScrubber.CommitEditText();
+procedure TFtScrubber.CommitEditText();
 var
   cleaned: string;
   parsedVal: Double;
@@ -235,20 +235,20 @@ begin
   Invalidate();
 end;
 
-procedure TFtNumberScrubber.CancelEditText();
+procedure TFtScrubber.CancelEditText();
 begin
   FIsEditingText := False;
   Invalidate();
 end;
 
-procedure TFtNumberScrubber.LostFocus();
+procedure TFtScrubber.LostFocus();
 begin
   inherited LostFocus();
   if FIsEditingText then
     CommitEditText();
 end;
 
-procedure TFtNumberScrubber.Draw(Canvas: TFtCanvas);
+procedure TFtScrubber.Draw(Canvas: TFtCanvas);
 var
   isDark: Boolean;
   bgR, bgG, bgB: Double;
@@ -354,7 +354,7 @@ begin
   end;
 end;
 
-procedure TFtNumberScrubber.MouseDown(AX, AY: Integer; AButton: Integer);
+procedure TFtScrubber.MouseDown(AX, AY: Integer; AButton: Integer);
 begin
   inherited MouseDown(AX, AY, AButton);
   if not FEnabled or (AButton <> 1) then Exit;
@@ -382,7 +382,7 @@ begin
   end;
 end;
 
-procedure TFtNumberScrubber.MouseMove(AX, AY: Integer);
+procedure TFtScrubber.MouseMove(AX, AY: Integer);
 var
   deltaX: Integer;
   multiplier: Double;
@@ -406,13 +406,13 @@ begin
   SetValue(FDragStartValue + (deltaX * stepVal));
 end;
 
-procedure TFtNumberScrubber.MouseLeave();
+procedure TFtScrubber.MouseLeave();
 begin
   inherited MouseLeave();
   FMouseX := -999;
 end;
 
-procedure TFtNumberScrubber.MouseUp(AX, AY: Integer; AButton: Integer);
+procedure TFtScrubber.MouseUp(AX, AY: Integer; AButton: Integer);
 begin
   inherited MouseUp(AX, AY, AButton);
   if (AButton = 1) and FIsScrubbing then
@@ -422,7 +422,7 @@ begin
   end;
 end;
 
-procedure TFtNumberScrubber.KeyDown(AKeySym: Cardinal; AState: Cardinal; const AChar: string);
+procedure TFtScrubber.KeyDown(AKeySym: Cardinal; AState: Cardinal; const AChar: string);
 var
   multiplier: Double;
 begin

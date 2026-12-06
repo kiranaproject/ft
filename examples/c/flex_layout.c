@@ -53,7 +53,7 @@ int main(void) {
     ft_button_on_click(btn_up, on_btn_click, (void*)"Up");
 
     /* Stretchy Address / Search Bar: flex_grow = 1.0! */
-    FtWidget entry_search = ft_entry_create(top_bar, 0, 0, 0, 32, "floria://toolkit/layout/micro-flexbox");
+    FtWidget entry_search = ft_text_input_create(top_bar, 0, 0, 0, 32, "floria://toolkit/layout/micro-flexbox");
     ft_widget_set_flex_grow(entry_search, 1.0);
     ft_widget_set_flex_basis(entry_search, 0.0);
 

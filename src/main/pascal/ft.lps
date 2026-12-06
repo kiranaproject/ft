@@ -73,9 +73,9 @@
         <UsageCount Value="329"/>
       </Unit>
       <Unit>
-        <Filename Value="ft.widget.entries.pas"/>
+        <Filename Value="ft.widget.textinputs.pas"/>
         <IsPartOfProject Value="True"/>
-        <UnitName Value="Ft.Widget.Entries"/>
+        <UnitName Value="Ft.Widget.TextInputs"/>
         <EditorIndex Value="-1"/>
         <TopLine Value="830"/>
         <UsageCount Value="329"/>
@@ -134,9 +134,9 @@
         <UsageCount Value="212"/>
       </Unit>
       <Unit>
-        <Filename Value="ft.widget.urlentries.pas"/>
+        <Filename Value="ft.widget.urlbars.pas"/>
         <IsPartOfProject Value="True"/>
-        <UnitName Value="Ft.Widget.UrlEntries"/>
+        <UnitName Value="Ft.Widget.UrlBars"/>
         <EditorIndex Value="-1"/>
         <TopLine Value="113"/>
         <UsageCount Value="212"/>

@@ -8,7 +8,7 @@ uses
   ctypes, SysUtils, Classes, Math, Types,
   Floria.Image.Core, Floria.Canvas.Agg, Floria.Font,
   Floria.SVG.DOM, Floria.SVG.Parser, Floria.SVG.Rasterizer,
-  Ft.Widget, Ft.Widget.Buttons, Ft.Widget.Entries, Ft.Widget.Texts,
+  Ft.Widget, Ft.Widget.Buttons, Ft.Widget.TextInputs, Ft.Widget.Texts,
   Ft.Widget.Containers, Ft.Widget.Splitters, Ft.Widget.TreeViews,
   Ft.Widget.Tables, Ft.Widget.IconViews, Ft.Widget.Selectors, Ft.Widget.PathBars,
   Ft.Widget.Layouts, Ft.Widget.Images, Ft.Widget.TextAreas,
@@ -143,7 +143,7 @@ type
     FBtnNewFolder: TFtButton;
     FBtnHidden:    TFtButton;
     FBtnViewMode:  TFtButton;
-    FSearchEntry:  TFtEntry;
+    FSearchEntry:  TFtTextInput;
     FSearchFilter: string;
 
     { Content area }
@@ -156,7 +156,7 @@ type
 
     { Bottom bar }
     FLabelName:      TFtLabel;
-    FEntryName:      TFtEntry;
+    FEntryName:      TFtTextInput;
     FLabelType:      TFtLabel;
     FCmbFilter:      TFtComboBox;
     FFilterPatterns: TStringList;
@@ -250,8 +250,8 @@ type
     property FileTable:       TFtTable read FFileTable;
     property IconView:        TFtIconView read FIconView;
     property PathBar:         TFtPathBar read FPathBar;
-    property EntryName:       TFtEntry read FEntryName;
-    property SearchEntry:     TFtEntry read FSearchEntry;
+    property EntryName:       TFtTextInput read FEntryName;
+    property SearchEntry:     TFtTextInput read FSearchEntry;
     property FilterCombo:     TFtComboBox read FCmbFilter;
   end;
 
@@ -924,7 +924,7 @@ begin
   FBtnViewMode.UserData := Self;
   UpdateViewModeButton();
 
-  FSearchEntry := TFtEntry.Create(FNavHBox);
+  FSearchEntry := TFtTextInput.Create(FNavHBox);
   FSearchEntry.SetBounds(0, 0, 150, 30);
   FSearchEntry.Height := 30;
   FSearchEntry.PreferredWidth := 150;
@@ -988,7 +988,7 @@ begin
   FLabelName.SetBounds(0, 0, 74, 24);
   FLabelName.FlexGrow := 0.0;
 
-  FEntryName := TFtEntry.Create(FNameHBox, FDefaultName);
+  FEntryName := TFtTextInput.Create(FNameHBox, FDefaultName);
   if (FDialogType = fdtSelectFolder) and (FDefaultName = '') then
     FEntryName.Text := FCurrentDir;
   FEntryName.Height := 30;
@@ -2011,7 +2011,7 @@ begin
   hasShift := (mods and FT_KEY_MOD_SHIFT) <> 0;
   hasCtrl := (mods and FT_KEY_MOD_CONTROL) <> 0;
   hasAlt := (mods and FT_KEY_MOD_ALT) <> 0;
-  isEditingText := (Assigned(dlg.FWindow) and (dlg.FWindow.FocusedWidget is TFtEntry)) or
+  isEditingText := (Assigned(dlg.FWindow) and (dlg.FWindow.FocusedWidget is TFtTextInput)) or
                    (Assigned(dlg.FPathBar) and (dlg.FPathBar.Mode = ftpbmEdit));
 
   // Escape ($FF1B):

@@ -1,4 +1,4 @@
-unit Ft.Widget.UrlEntries;
+unit Ft.Widget.UrlBars;
 
 {$mode objfpc}{$H+}
 
@@ -6,7 +6,7 @@ interface
 
 uses
   ctypes, SysUtils, Classes, Math, Ft.Canvas, Floria.Font,
-  Ft.Widget, Ft.Window, Ft.Theme, Ft.Widget.Containers, Ft.Widget.ScrollBars, Ft.Widget.Entries, Ft.Css;
+  Ft.Widget, Ft.Window, Ft.Theme, Ft.Widget.Containers, Ft.Widget.ScrollBars, Ft.Widget.TextInputs, Ft.Css;
 
 type
   TFtUrlSecurityState = (
@@ -21,10 +21,10 @@ type
     ftuaBookmark = 1
   );
 
-  TFtUrlEntrySubmitCallback = procedure(Sender: Pointer; const AUrl: PChar; UserData: Pointer); cdecl;
-  TFtUrlEntrySecurityClickCallback = procedure(Sender: Pointer; ASecurityState: cint32; UserData: Pointer); cdecl;
-  TFtUrlEntryBookmarkClickCallback = procedure(Sender: Pointer; ABookmarked: cint32; UserData: Pointer); cdecl;
-  TFtUrlEntryActionClickCallback = procedure(Sender: Pointer; AActionId: cint32; UserData: Pointer); cdecl;
+  TFtUrlBarSubmitCallback = procedure(Sender: Pointer; const AUrl: PChar; UserData: Pointer); cdecl;
+  TFtUrlBarSecurityClickCallback = procedure(Sender: Pointer; ASecurityState: cint32; UserData: Pointer); cdecl;
+  TFtUrlBarBookmarkClickCallback = procedure(Sender: Pointer; ABookmarked: cint32; UserData: Pointer); cdecl;
+  TFtUrlBarActionClickCallback = procedure(Sender: Pointer; AActionId: cint32; UserData: Pointer); cdecl;
 
   TFtUrlParts = record
     Scheme: string;
@@ -33,28 +33,28 @@ type
     SecurityState: TFtUrlSecurityState;
   end;
 
-  TFtUrlEntry = class;
+  TFtUrlBar = class;
 
   { Internal sub-entry for focused URL editing }
-  TFtUrlSubEntry = class(TFtEntry)
+  TFtUrlBarInput = class(TFtTextInput)
   private
-    FUrlEntry: TFtUrlEntry;
+    FUrlBar: TFtUrlBar;
   protected
     procedure DrawBackground(Canvas: TFtCanvas); override;
     procedure KeyDown(AKeySym: Cardinal; AState: Cardinal; const AChar: string); override;
   public
-    constructor Create(AUrlEntry: TFtUrlEntry); reintroduce;
+    constructor Create(AUrlBar: TFtUrlBar); reintroduce;
     procedure GotFocus(); override;
     procedure LostFocus(); override;
   end;
 
   { Google Chrome-Style Omnibox / URL Entry with security chip & domain contrast }
-  TFtUrlEntry = class(TFtContainer)
+  TFtUrlBar = class(TFtContainer)
   private
     FUrl: string;
     FParts: TFtUrlParts;
     FIsEditing: Boolean;
-    FSubEntry: TFtUrlSubEntry;
+    FInput: TFtUrlBarInput;
     FSwitchingEdit: Boolean;
     FLastCommitTime: QWord;
 
@@ -70,10 +70,10 @@ type
     FHoverBookmark: Boolean;
     FPressedBookmark: Boolean;
 
-    FOnSubmit: TFtUrlEntrySubmitCallback;
-    FOnSecurityClick: TFtUrlEntrySecurityClickCallback;
-    FOnBookmarkClick: TFtUrlEntryBookmarkClickCallback;
-    FOnActionClick: TFtUrlEntryActionClickCallback;
+    FOnSubmit: TFtUrlBarSubmitCallback;
+    FOnSecurityClick: TFtUrlBarSecurityClickCallback;
+    FOnBookmarkClick: TFtUrlBarBookmarkClickCallback;
+    FOnActionClick: TFtUrlBarActionClickCallback;
 
     procedure SetUrl(const AValue: string);
     procedure SetSecurityState(AValue: TFtUrlSecurityState);
@@ -83,7 +83,7 @@ type
     procedure SetShowBookmarkButton(AValue: Boolean);
 
     procedure ParseUrlString(const AUrl: string);
-    procedure UpdateSubEntryBounds();
+    procedure UpdateInputBounds();
 
     function GetSecurityChipRect(out AX, AY, AW, AH: Double): Boolean;
     function GetBookmarkButtonRect(out AX, AY, AW, AH: Double): Boolean;
@@ -122,77 +122,77 @@ type
     property ShowBookmarkButton: Boolean read FShowBookmarkButton write SetShowBookmarkButton;
     property AutoPrefixHttps: Boolean read FAutoPrefixHttps write FAutoPrefixHttps;
     property IsEditing: Boolean read FIsEditing write SetEditing;
-    property SubEntry: TFtUrlSubEntry read FSubEntry;
+    property Input: TFtUrlBarInput read FInput;
 
-    property OnSubmit: TFtUrlEntrySubmitCallback read FOnSubmit write FOnSubmit;
-    property OnSecurityClick: TFtUrlEntrySecurityClickCallback read FOnSecurityClick write FOnSecurityClick;
-    property OnBookmarkClick: TFtUrlEntryBookmarkClickCallback read FOnBookmarkClick write FOnBookmarkClick;
-    property OnActionClick: TFtUrlEntryActionClickCallback read FOnActionClick write FOnActionClick;
+    property OnSubmit: TFtUrlBarSubmitCallback read FOnSubmit write FOnSubmit;
+    property OnSecurityClick: TFtUrlBarSecurityClickCallback read FOnSecurityClick write FOnSecurityClick;
+    property OnBookmarkClick: TFtUrlBarBookmarkClickCallback read FOnBookmarkClick write FOnBookmarkClick;
+    property OnActionClick: TFtUrlBarActionClickCallback read FOnActionClick write FOnActionClick;
   end;
 
 implementation
 
-{ TFtUrlSubEntry }
+{ TFtUrlBarInput }
 
-constructor TFtUrlSubEntry.Create(AUrlEntry: TFtUrlEntry);
+constructor TFtUrlBarInput.Create(AUrlBar: TFtUrlBar);
 begin
-  inherited Create(AUrlEntry, '');
-  FUrlEntry := AUrlEntry;
+  inherited Create(AUrlBar, '');
+  FUrlBar := AUrlBar;
   DrawFrame := False;
   DrawFocusRing := False;
   ScrollBarMode := ftsbmNone;
   Visible := False;
 end;
 
-procedure TFtUrlSubEntry.DrawBackground(Canvas: TFtCanvas);
+procedure TFtUrlBarInput.DrawBackground(Canvas: TFtCanvas);
 begin
-  // Seamless inside TFtUrlEntry pill container: do not draw separate background or frame
+  // Seamless inside TFtUrlBar pill container: do not draw separate background or frame
 end;
 
-procedure TFtUrlSubEntry.KeyDown(AKeySym: Cardinal; AState: Cardinal; const AChar: string);
+procedure TFtUrlBarInput.KeyDown(AKeySym: Cardinal; AState: Cardinal; const AChar: string);
 begin
   if (AKeySym = 65293) or (AKeySym = 65421) or (AKeySym = 13) or (AKeySym = 10) then
   begin
-    if Assigned(FUrlEntry) then
-      FUrlEntry.CommitEdit();
+    if Assigned(FUrlBar) then
+      FUrlBar.CommitEdit();
     Exit;
   end
   else if (AKeySym = 65307) or (AKeySym = 27) then
   begin
-    if Assigned(FUrlEntry) then
-      FUrlEntry.CancelEdit();
+    if Assigned(FUrlBar) then
+      FUrlBar.CancelEdit();
     Exit;
   end;
 
   inherited KeyDown(AKeySym, AState, AChar);
 end;
 
-procedure TFtUrlSubEntry.GotFocus();
+procedure TFtUrlBarInput.GotFocus();
 begin
   inherited GotFocus();
-  if Assigned(FUrlEntry) then
+  if Assigned(FUrlBar) then
   begin
-    FUrlEntry.InvalidateStyle();
-    FUrlEntry.Invalidate();
+    FUrlBar.InvalidateStyle();
+    FUrlBar.Invalidate();
   end;
 end;
 
-procedure TFtUrlSubEntry.LostFocus();
+procedure TFtUrlBarInput.LostFocus();
 begin
   inherited LostFocus();
   // In a browser Omnibox, losing focus reverts uncommitted text
-  if Assigned(FUrlEntry) then
+  if Assigned(FUrlBar) then
   begin
-    if not FUrlEntry.FSwitchingEdit then
-      FUrlEntry.CancelEdit();
-    FUrlEntry.InvalidateStyle();
-    FUrlEntry.Invalidate();
+    if not FUrlBar.FSwitchingEdit then
+      FUrlBar.CancelEdit();
+    FUrlBar.InvalidateStyle();
+    FUrlBar.Invalidate();
   end;
 end;
 
-{ TFtUrlEntry }
+{ TFtUrlBar }
 
-constructor TFtUrlEntry.Create(AParent: TFtWidget; const AInitialUrl: string);
+constructor TFtUrlBar.Create(AParent: TFtWidget; const AInitialUrl: string);
 begin
   inherited Create(AParent);
   FFocusable := True;
@@ -222,26 +222,26 @@ begin
   FOnBookmarkClick := nil;
   FOnActionClick := nil;
 
-  FSubEntry := TFtUrlSubEntry.Create(Self);
+  FInput := TFtUrlBarInput.Create(Self);
   SetUrl(AInitialUrl);
 end;
 
-destructor TFtUrlEntry.Destroy();
+destructor TFtUrlBar.Destroy();
 begin
   inherited Destroy();
 end;
 
-function TFtUrlEntry.GetElementType(): string;
+function TFtUrlBar.GetElementType(): string;
 begin
-  Result := 'urlentry';
+  Result := 'urlbar';
 end;
 
-function TFtUrlEntry.IsFocusedForDrawing(): Boolean;
+function TFtUrlBar.IsFocusedForDrawing(): Boolean;
 begin
-  Result := FFocused or FIsEditing or (Assigned(FSubEntry) and FSubEntry.Focused);
+  Result := FFocused or FIsEditing or (Assigned(FInput) and FInput.Focused);
 end;
 
-function TFtUrlEntry.GetEffectiveCornerRadius(): Double;
+function TFtUrlBar.GetEffectiveCornerRadius(): Double;
 var
   st: TFtWidgetStyle;
   maxRad: Double;
@@ -259,24 +259,24 @@ begin
     Result := maxRad;
 end;
 
-procedure TFtUrlEntry.GotFocus();
+procedure TFtUrlBar.GotFocus();
 begin
   inherited GotFocus();
   if not FIsEditing then
     SetEditing(True);
 end;
 
-procedure TFtUrlEntry.SetUrl(const AValue: string);
+procedure TFtUrlBar.SetUrl(const AValue: string);
 begin
   if FUrl = AValue then Exit;
   FUrl := AValue;
-  if Assigned(FSubEntry) and not FSwitchingEdit then
-    FSubEntry.Text := FUrl;
+  if Assigned(FInput) and not FSwitchingEdit then
+    FInput.Text := FUrl;
   ParseUrlString(FUrl);
   Invalidate();
 end;
 
-procedure TFtUrlEntry.SetSecurityState(AValue: TFtUrlSecurityState);
+procedure TFtUrlBar.SetSecurityState(AValue: TFtUrlSecurityState);
 begin
   if FSecurityState <> AValue then
   begin
@@ -285,7 +285,7 @@ begin
   end;
 end;
 
-procedure TFtUrlEntry.SetBookmarked(AValue: Boolean);
+procedure TFtUrlBar.SetBookmarked(AValue: Boolean);
 begin
   if FBookmarked <> AValue then
   begin
@@ -294,37 +294,37 @@ begin
   end;
 end;
 
-procedure TFtUrlEntry.SetShowSecurityChip(AValue: Boolean);
+procedure TFtUrlBar.SetShowSecurityChip(AValue: Boolean);
 begin
   if FShowSecurityChip <> AValue then
   begin
     FShowSecurityChip := AValue;
-    UpdateSubEntryBounds();
+    UpdateInputBounds();
     Invalidate();
   end;
 end;
 
-procedure TFtUrlEntry.SetShowSecurityBadgeText(AValue: Boolean);
+procedure TFtUrlBar.SetShowSecurityBadgeText(AValue: Boolean);
 begin
   if FShowSecurityBadgeText <> AValue then
   begin
     FShowSecurityBadgeText := AValue;
-    UpdateSubEntryBounds();
+    UpdateInputBounds();
     Invalidate();
   end;
 end;
 
-procedure TFtUrlEntry.SetShowBookmarkButton(AValue: Boolean);
+procedure TFtUrlBar.SetShowBookmarkButton(AValue: Boolean);
 begin
   if FShowBookmarkButton <> AValue then
   begin
     FShowBookmarkButton := AValue;
-    UpdateSubEntryBounds();
+    UpdateInputBounds();
     Invalidate();
   end;
 end;
 
-procedure TFtUrlEntry.ParseUrlString(const AUrl: string);
+procedure TFtUrlBar.ParseUrlString(const AUrl: string);
 var
   colonPos, slashPos, pathStart: Integer;
   remaining: string;
@@ -401,7 +401,7 @@ begin
   FSecurityState := FParts.SecurityState;
 end;
 
-function TFtUrlEntry.GetSecurityChipRect(out AX, AY, AW, AH: Double): Boolean;
+function TFtUrlBar.GetSecurityChipRect(out AX, AY, AW, AH: Double): Boolean;
 var
   fnt: TFtFont;
   badgeW: Double;
@@ -431,7 +431,7 @@ begin
   Result := True;
 end;
 
-function TFtUrlEntry.GetBookmarkButtonRect(out AX, AY, AW, AH: Double): Boolean;
+function TFtUrlBar.GetBookmarkButtonRect(out AX, AY, AW, AH: Double): Boolean;
 var
   btnSize: Double;
 begin
@@ -449,13 +449,13 @@ begin
   Result := True;
 end;
 
-procedure TFtUrlEntry.UpdateSubEntryBounds();
+procedure TFtUrlBar.UpdateInputBounds();
 var
   chipX, chipY, chipW, chipH: Double;
   leftX, rightX: Double;
   bmX, bmY, bmW, bmH: Double;
 begin
-  if not Assigned(FSubEntry) then Exit;
+  if not Assigned(FInput) then Exit;
 
   leftX := X + FPaddingX;
   if GetSecurityChipRect(chipX, chipY, chipW, chipH) then
@@ -465,13 +465,13 @@ begin
   if GetBookmarkButtonRect(bmX, bmY, bmW, bmH) then
     rightX := Math.Min(rightX, bmX - 4.0);
 
-  FSubEntry.X := Round(leftX);
-  FSubEntry.Y := Round(Y + FPaddingY);
-  FSubEntry.Width := Math.Max(0, Round(rightX - leftX));
-  FSubEntry.Height := Math.Max(0, Round(Height - (FPaddingY * 2.0)));
+  FInput.X := Round(leftX);
+  FInput.Y := Round(Y + FPaddingY);
+  FInput.Width := Math.Max(0, Round(rightX - leftX));
+  FInput.Height := Math.Max(0, Round(Height - (FPaddingY * 2.0)));
 end;
 
-procedure TFtUrlEntry.SetEditing(AValue: Boolean);
+procedure TFtUrlBar.SetEditing(AValue: Boolean);
 begin
   if FIsEditing <> AValue then
   begin
@@ -480,16 +480,16 @@ begin
       FIsEditing := AValue;
       if FIsEditing then
       begin
-        UpdateSubEntryBounds();
-        FSubEntry.Text := FUrl;
-        FSubEntry.Visible := True;
-        FSubEntry.SelectAll();
-        FSubEntry.SetFocus();
+        UpdateInputBounds();
+        FInput.Text := FUrl;
+        FInput.Visible := True;
+        FInput.SelectAll();
+        FInput.SetFocus();
       end
       else
       begin
-        FSubEntry.Visible := False;
-        FSubEntry.KillFocus();
+        FInput.Visible := False;
+        FInput.KillFocus();
         ParseUrlString(FUrl);
       end;
     finally
@@ -500,14 +500,14 @@ begin
   end;
 end;
 
-procedure TFtUrlEntry.CommitEdit();
+procedure TFtUrlBar.CommitEdit();
 var
   newText: string;
 begin
   FLastCommitTime := GetTickCount64();
   if FIsEditing then
   begin
-    newText := Trim(FSubEntry.Text);
+    newText := Trim(FInput.Text);
     if (newText <> '') and FAutoPrefixHttps and (Pos('://', newText) = 0) and
        (Pos('about:', newText) = 0) and (Pos('floria:', newText) = 0) then
     begin
@@ -523,23 +523,23 @@ begin
   end;
 end;
 
-procedure TFtUrlEntry.CancelEdit();
+procedure TFtUrlBar.CancelEdit();
 begin
   FLastCommitTime := GetTickCount64();
   if FIsEditing then
   begin
-    FSubEntry.Text := FUrl;
+    FInput.Text := FUrl;
     SetEditing(False);
   end;
 end;
 
-procedure TFtUrlEntry.CopyToClipboard();
+procedure TFtUrlBar.CopyToClipboard();
 begin
   if FUrl <> '' then
     FtClaimPrimarySelection(FUrl);
 end;
 
-function TFtUrlEntry.GetCursor(): Integer;
+function TFtUrlBar.GetCursor(): Integer;
 begin
   if FHoverChip or FHoverBookmark then
     Exit(FT_CURSOR_HAND);
@@ -550,7 +550,7 @@ begin
   Result := FT_CURSOR_DEFAULT;
 end;
 
-procedure TFtUrlEntry.MouseMove(AX, AY: Integer);
+procedure TFtUrlBar.MouseMove(AX, AY: Integer);
 var
   oldChip, oldBm: Boolean;
   cX, cY, cW, cH: Double;
@@ -567,7 +567,7 @@ begin
     Invalidate();
 end;
 
-procedure TFtUrlEntry.MouseLeave();
+procedure TFtUrlBar.MouseLeave();
 begin
   inherited MouseLeave();
   if FHoverChip or FHoverBookmark then
@@ -578,7 +578,7 @@ begin
   end;
 end;
 
-procedure TFtUrlEntry.MouseDown(AX, AY: Integer; AButton: Integer);
+procedure TFtUrlBar.MouseDown(AX, AY: Integer; AButton: Integer);
 var
   cX, cY, cW, cH: Double;
 begin
@@ -614,7 +614,7 @@ begin
     SetEditing(True);
 end;
 
-procedure TFtUrlEntry.MouseUp(AX, AY: Integer; AButton: Integer);
+procedure TFtUrlBar.MouseUp(AX, AY: Integer; AButton: Integer);
 begin
   inherited MouseUp(AX, AY, AButton);
   if AButton <> 1 then Exit;
@@ -624,7 +624,7 @@ begin
   Invalidate();
 end;
 
-procedure TFtUrlEntry.KeyDown(AKeySym: Cardinal; AState: Cardinal; const AChar: string);
+procedure TFtUrlBar.KeyDown(AKeySym: Cardinal; AState: Cardinal; const AChar: string);
 const
   ControlMask = 4;
 var
@@ -642,7 +642,7 @@ begin
   inherited KeyDown(AKeySym, AState, AChar);
 end;
 
-procedure TFtUrlEntry.DrawSecurityChip(Canvas: TFtCanvas);
+procedure TFtUrlBar.DrawSecurityChip(Canvas: TFtCanvas);
 var
   cX, cY, cW, cH: Double;
   midX, midY, triX: Double;
@@ -745,7 +745,7 @@ begin
   end;
 end;
 
-procedure TFtUrlEntry.DrawActionButtons(Canvas: TFtCanvas);
+procedure TFtUrlBar.DrawActionButtons(Canvas: TFtCanvas);
 var
   bX, bY, bW, bH: Double;
   midX, midY: Double;
@@ -815,7 +815,7 @@ begin
   end;
 end;
 
-procedure TFtUrlEntry.DrawDomainContrastText(Canvas: TFtCanvas);
+procedure TFtUrlBar.DrawDomainContrastText(Canvas: TFtCanvas);
 var
   fnt: TFtFont;
   curTheme: TFtTheme;
@@ -891,11 +891,11 @@ begin
   end;
 end;
 
-procedure TFtUrlEntry.DrawContent(Canvas: TFtCanvas);
+procedure TFtUrlBar.DrawContent(Canvas: TFtCanvas);
 begin
   inherited DrawContent(Canvas);
 
-  UpdateSubEntryBounds();
+  UpdateInputBounds();
 
   DrawSecurityChip(Canvas);
 

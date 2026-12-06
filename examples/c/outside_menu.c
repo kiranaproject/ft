@@ -54,47 +54,47 @@ int main(int argc, char** argv) {
 
     /* File Menu (approx 212px tall, window is only 180px tall -> extends outside!) */
     FtWidget file_menu = ft_main_menu_add_menu(main_menu, "File");
-    FtMenuItem item_new = ft_popup_menu_add_item(file_menu, "New File", on_menu_action, (void*)"File -> New File");
+    FtMenuItem item_new = ft_context_menu_add_item(file_menu, "New File", on_menu_action, (void*)"File -> New File");
     ft_menu_item_set_shortcut(item_new, "Ctrl+N");
 
-    FtMenuItem item_open = ft_popup_menu_add_item(file_menu, "Open File...", on_menu_action, (void*)"File -> Open File...");
+    FtMenuItem item_open = ft_context_menu_add_item(file_menu, "Open File...", on_menu_action, (void*)"File -> Open File...");
     ft_menu_item_set_shortcut(item_open, "Ctrl+O");
 
-    FtMenuItem item_save = ft_popup_menu_add_item(file_menu, "Save", on_menu_action, (void*)"File -> Save");
+    FtMenuItem item_save = ft_context_menu_add_item(file_menu, "Save", on_menu_action, (void*)"File -> Save");
     ft_menu_item_set_shortcut(item_save, "Ctrl+S");
 
-    ft_popup_menu_add_separator(file_menu);
+    ft_context_menu_add_separator(file_menu);
 
     /* Recent Files Cascading Submenu (extends outside to the right of the File menu) */
-    FtWidget recent_menu = ft_popup_menu_create(file_menu);
-    ft_popup_menu_add_item(recent_menu, "outside_menu.c", on_menu_action, (void*)"outside_menu.c");
-    ft_popup_menu_add_item(recent_menu, "ft.backend.x11.pas", on_menu_action, (void*)"ft.backend.x11.pas");
-    ft_popup_menu_add_item(recent_menu, "ft.widget.menus.pas", on_menu_action, (void*)"ft.widget.menus.pas");
-    ft_popup_menu_add_submenu(file_menu, "Recent Projects", recent_menu);
+    FtWidget recent_menu = ft_context_menu_create(file_menu);
+    ft_context_menu_add_item(recent_menu, "outside_menu.c", on_menu_action, (void*)"outside_menu.c");
+    ft_context_menu_add_item(recent_menu, "ft.backend.x11.pas", on_menu_action, (void*)"ft.backend.x11.pas");
+    ft_context_menu_add_item(recent_menu, "ft.widget.menus.pas", on_menu_action, (void*)"ft.widget.menus.pas");
+    ft_context_menu_add_submenu(file_menu, "Recent Projects", recent_menu);
 
-    ft_popup_menu_add_separator(file_menu);
-    FtMenuItem item_exit = ft_popup_menu_add_item(file_menu, "Exit Demo", on_menu_exit, NULL);
+    ft_context_menu_add_separator(file_menu);
+    FtMenuItem item_exit = ft_context_menu_add_item(file_menu, "Exit Demo", on_menu_exit, NULL);
     ft_menu_item_set_shortcut(item_exit, "Ctrl+Q");
 
     /* Edit Menu */
     FtWidget edit_menu = ft_main_menu_add_menu(main_menu, "Edit");
-    ft_popup_menu_add_item(edit_menu, "Undo", on_menu_action, (void*)"Edit -> Undo");
-    ft_popup_menu_add_item(edit_menu, "Redo", on_menu_action, (void*)"Edit -> Redo");
-    ft_popup_menu_add_separator(edit_menu);
-    ft_popup_menu_add_item(edit_menu, "Cut", on_menu_action, (void*)"Edit -> Cut");
-    ft_popup_menu_add_item(edit_menu, "Copy", on_menu_action, (void*)"Edit -> Copy");
-    ft_popup_menu_add_item(edit_menu, "Paste", on_menu_action, (void*)"Edit -> Paste");
+    ft_context_menu_add_item(edit_menu, "Undo", on_menu_action, (void*)"Edit -> Undo");
+    ft_context_menu_add_item(edit_menu, "Redo", on_menu_action, (void*)"Edit -> Redo");
+    ft_context_menu_add_separator(edit_menu);
+    ft_context_menu_add_item(edit_menu, "Cut", on_menu_action, (void*)"Edit -> Cut");
+    ft_context_menu_add_item(edit_menu, "Copy", on_menu_action, (void*)"Edit -> Copy");
+    ft_context_menu_add_item(edit_menu, "Paste", on_menu_action, (void*)"Edit -> Paste");
 
     /* View Menu */
     FtWidget view_menu = ft_main_menu_add_menu(main_menu, "View");
-    ft_popup_menu_add_check_item(view_menu, "Toggle Dark Theme", ft_theme_get_dark_mode(), on_toggle_dark, NULL);
+    ft_context_menu_add_check_item(view_menu, "Toggle Dark Theme", ft_theme_get_dark_mode(), on_toggle_dark, NULL);
 
     /* Window-level context menu */
-    g_context_menu = ft_popup_menu_create(g_window);
-    ft_popup_menu_add_item(g_context_menu, "Inspect Screen Coordinates", on_menu_action, (void*)"Context -> Coordinates");
-    ft_popup_menu_add_item(g_context_menu, "Toggle Dark Theme", on_toggle_dark, NULL);
-    ft_popup_menu_add_separator(g_context_menu);
-    ft_popup_menu_add_item(g_context_menu, "Close Application", on_menu_exit, NULL);
+    g_context_menu = ft_context_menu_create(g_window);
+    ft_context_menu_add_item(g_context_menu, "Inspect Screen Coordinates", on_menu_action, (void*)"Context -> Coordinates");
+    ft_context_menu_add_item(g_context_menu, "Toggle Dark Theme", on_toggle_dark, NULL);
+    ft_context_menu_add_separator(g_context_menu);
+    ft_context_menu_add_item(g_context_menu, "Close Application", on_menu_exit, NULL);
     ft_window_set_context_menu(g_window, g_context_menu);
 
     /* Window Body UI */

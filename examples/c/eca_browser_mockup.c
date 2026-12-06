@@ -319,8 +319,8 @@ static void update_page_content(void) {
 
     // Update URL bar
     if (s_url_entry) {
-        ft_url_entry_set_url(s_url_entry, tab->url);
-        ft_url_entry_set_security_state(s_url_entry, tab->security_state);
+        ft_url_bar_set_url(s_url_entry, tab->url);
+        ft_url_bar_set_security_state(s_url_entry, tab->security_state);
     }
 
     // Update webpage headings
@@ -416,13 +416,13 @@ int main(void) {
     ft_button_on_click(s_btn_home, on_home_click, NULL);
 
     // Chrome-style Omnibox URL entry
-    s_url_entry = ft_url_entry_create(s_toolbar, 172, 4, 616, 36, s_tabs[0].url);
-    ft_url_entry_set_corner_radius(s_url_entry, 18.0);
-    ft_url_entry_set_show_security_chip(s_url_entry, 1);
-    ft_url_entry_set_show_bookmark_button(s_url_entry, 1);
-    ft_url_entry_on_submit(s_url_entry, on_url_submitted, NULL);
-    ft_url_entry_on_security_click(s_url_entry, on_security_chip_click, NULL);
-    ft_url_entry_on_bookmark_click(s_url_entry, on_bookmark_star_click, NULL);
+    s_url_entry = ft_url_bar_create(s_toolbar, 172, 4, 616, 36, s_tabs[0].url);
+    ft_url_bar_set_corner_radius(s_url_entry, 18.0);
+    ft_url_bar_set_show_security_chip(s_url_entry, 1);
+    ft_url_bar_set_show_bookmark_button(s_url_entry, 1);
+    ft_url_bar_on_submit(s_url_entry, on_url_submitted, NULL);
+    ft_url_bar_on_security_click(s_url_entry, on_security_chip_click, NULL);
+    ft_url_bar_on_bookmark_click(s_url_entry, on_bookmark_star_click, NULL);
 
     // Action toggle buttons on the right
     s_btn_dark_toggle = ft_button_create(s_toolbar, 798, 6, 90, 32, "◐ Theme");

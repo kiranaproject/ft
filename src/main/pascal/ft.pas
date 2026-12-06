@@ -15,7 +15,7 @@ uses
   Ft.Widget.Buttons,
   Ft.Widget.Switches,
   Ft.Widget.Texts,
-  Ft.Widget.Entries,
+  Ft.Widget.TextInputs,
   Ft.Widget.TextAreas,
   Ft.Widget.ScrollBars,
   Ft.Widget.Containers,
@@ -42,7 +42,7 @@ uses
   Ft.Widget.Tables,
   Ft.Widget.IconViews,
   Ft.Widget.PathBars,
-  Ft.Widget.UrlEntries,
+  Ft.Widget.UrlBars,
   Ft.Dialogs,
   Ft.Icons,
   Ft.Gpu,
@@ -1577,17 +1577,17 @@ end;
 
 { Entry Widgets (Single-line) }
 
-function ft_entry_create(parent: Pointer; x, y, w, h: cint32; text: PChar): Pointer; cdecl; export;
+function ft_text_input_create(parent: Pointer; x, y, w, h: cint32; text: PChar): Pointer; cdecl; export;
 var
   strText: string;
-  entry: TFtEntry;
+  entry: TFtTextInput;
 begin
   if Assigned(text) then
     strText := StrPas(text)
   else
     strText := '';
   AdjustChildCoordinates(parent, x, y);
-  entry := TFtEntry.Create(TFtWidget(parent), strText);
+  entry := TFtTextInput.Create(TFtWidget(parent), strText);
   entry.SetBounds(x, y, w, h);
   if w > 0 then entry.PreferredWidth := w;
   if h > 0 then entry.PreferredHeight := h;
@@ -1596,131 +1596,131 @@ begin
   Result := Pointer(entry);
 end;
 
-procedure ft_entry_set_text(entry_widget: Pointer; text: PChar); cdecl; export;
+procedure ft_text_input_set_text(entry_widget: Pointer; text: PChar); cdecl; export;
 begin
-  if Assigned(entry_widget) and (TObject(entry_widget) is TFtEntry) then
+  if Assigned(entry_widget) and (TObject(entry_widget) is TFtTextInput) then
   begin
     if Assigned(text) then
-      TFtEntry(entry_widget).Text := StrPas(text)
+      TFtTextInput(entry_widget).Text := StrPas(text)
     else
-      TFtEntry(entry_widget).Text := '';
+      TFtTextInput(entry_widget).Text := '';
   end;
 end;
 
-function ft_entry_get_text(entry_widget: Pointer): PChar; cdecl; export;
+function ft_text_input_get_text(entry_widget: Pointer): PChar; cdecl; export;
 begin
-  if Assigned(entry_widget) and (TObject(entry_widget) is TFtEntry) then
+  if Assigned(entry_widget) and (TObject(entry_widget) is TFtTextInput) then
   begin
-    gLastEntryText := TFtEntry(entry_widget).Text;
+    gLastEntryText := TFtTextInput(entry_widget).Text;
     Result := PChar(gLastEntryText);
   end
   else
     Result := nil;
 end;
 
-procedure ft_entry_set_placeholder(entry_widget: Pointer; placeholder: PChar); cdecl; export;
+procedure ft_text_input_set_placeholder(entry_widget: Pointer; placeholder: PChar); cdecl; export;
 begin
-  if Assigned(entry_widget) and (TObject(entry_widget) is TFtEntry) then
+  if Assigned(entry_widget) and (TObject(entry_widget) is TFtTextInput) then
   begin
     if Assigned(placeholder) then
-      TFtEntry(entry_widget).Placeholder := StrPas(placeholder)
+      TFtTextInput(entry_widget).Placeholder := StrPas(placeholder)
     else
-      TFtEntry(entry_widget).Placeholder := '';
+      TFtTextInput(entry_widget).Placeholder := '';
   end;
 end;
 
-function ft_entry_get_placeholder(entry_widget: Pointer): PChar; cdecl; export;
+function ft_text_input_get_placeholder(entry_widget: Pointer): PChar; cdecl; export;
 begin
-  if Assigned(entry_widget) and (TObject(entry_widget) is TFtEntry) then
+  if Assigned(entry_widget) and (TObject(entry_widget) is TFtTextInput) then
   begin
-    gLastEntryPlaceholder := TFtEntry(entry_widget).Placeholder;
+    gLastEntryPlaceholder := TFtTextInput(entry_widget).Placeholder;
     Result := PChar(gLastEntryPlaceholder);
   end
   else
     Result := nil;
 end;
 
-procedure ft_entry_set_readonly(entry_widget: Pointer; readonly_mode: cint32); cdecl; export;
+procedure ft_text_input_set_readonly(entry_widget: Pointer; readonly_mode: cint32); cdecl; export;
 begin
-  if Assigned(entry_widget) and (TObject(entry_widget) is TFtEntry) then
-    TFtEntry(entry_widget).ReadOnly := (readonly_mode <> 0);
+  if Assigned(entry_widget) and (TObject(entry_widget) is TFtTextInput) then
+    TFtTextInput(entry_widget).ReadOnly := (readonly_mode <> 0);
 end;
 
-function ft_entry_get_readonly(entry_widget: Pointer): cint32; cdecl; export;
+function ft_text_input_get_readonly(entry_widget: Pointer): cint32; cdecl; export;
 begin
-  if Assigned(entry_widget) and (TObject(entry_widget) is TFtEntry) and TFtEntry(entry_widget).ReadOnly then
+  if Assigned(entry_widget) and (TObject(entry_widget) is TFtTextInput) and TFtTextInput(entry_widget).ReadOnly then
     Result := 1
   else
     Result := 0;
 end;
 
-procedure ft_entry_on_change(entry_widget: Pointer; callback: TFtEntryChangeCallback; user_data: Pointer); cdecl; export;
+procedure ft_text_input_on_change(entry_widget: Pointer; callback: TFtTextInputChangeCallback; user_data: Pointer); cdecl; export;
 begin
-  if Assigned(entry_widget) and (TObject(entry_widget) is TFtEntry) then
+  if Assigned(entry_widget) and (TObject(entry_widget) is TFtTextInput) then
   begin
-    TFtEntry(entry_widget).OnChange := callback;
-    TFtEntry(entry_widget).UserData := user_data;
+    TFtTextInput(entry_widget).OnChange := callback;
+    TFtTextInput(entry_widget).UserData := user_data;
   end;
 end;
 
-procedure ft_entry_on_submit(entry_widget: Pointer; callback: TFtEntrySubmitCallback; user_data: Pointer); cdecl; export;
+procedure ft_text_input_on_submit(entry_widget: Pointer; callback: TFtTextInputSubmitCallback; user_data: Pointer); cdecl; export;
 begin
-  if Assigned(entry_widget) and (TObject(entry_widget) is TFtEntry) then
+  if Assigned(entry_widget) and (TObject(entry_widget) is TFtTextInput) then
   begin
-    TFtEntry(entry_widget).OnSubmit := callback;
-    TFtEntry(entry_widget).UserData := user_data;
+    TFtTextInput(entry_widget).OnSubmit := callback;
+    TFtTextInput(entry_widget).UserData := user_data;
   end;
 end;
 
-procedure ft_entry_set_corner_radius(entry_widget: Pointer; radius: Double); cdecl; export;
+procedure ft_text_input_set_corner_radius(entry_widget: Pointer; radius: Double); cdecl; export;
 begin
-  if Assigned(entry_widget) and (TObject(entry_widget) is TFtEntry) then
-    TFtEntry(entry_widget).CornerRadius := radius;
+  if Assigned(entry_widget) and (TObject(entry_widget) is TFtTextInput) then
+    TFtTextInput(entry_widget).CornerRadius := radius;
 end;
 
-function ft_entry_get_corner_radius(entry_widget: Pointer): Double; cdecl; export;
+function ft_text_input_get_corner_radius(entry_widget: Pointer): Double; cdecl; export;
 begin
-  if Assigned(entry_widget) and (TObject(entry_widget) is TFtEntry) then
-    Result := TFtEntry(entry_widget).CornerRadius
+  if Assigned(entry_widget) and (TObject(entry_widget) is TFtTextInput) then
+    Result := TFtTextInput(entry_widget).CornerRadius
   else
     Result := 0.0;
 end;
 
-procedure ft_entry_select_all(entry_widget: Pointer); cdecl; export;
+procedure ft_text_input_select_all(entry_widget: Pointer); cdecl; export;
 begin
-  if Assigned(entry_widget) and (TObject(entry_widget) is TFtEntry) then
-    TFtEntry(entry_widget).SelectAll();
+  if Assigned(entry_widget) and (TObject(entry_widget) is TFtTextInput) then
+    TFtTextInput(entry_widget).SelectAll();
 end;
 
-procedure ft_entry_clear_selection(entry_widget: Pointer); cdecl; export;
+procedure ft_text_input_clear_selection(entry_widget: Pointer); cdecl; export;
 begin
-  if Assigned(entry_widget) and (TObject(entry_widget) is TFtEntry) then
-    TFtEntry(entry_widget).ClearSelection();
+  if Assigned(entry_widget) and (TObject(entry_widget) is TFtTextInput) then
+    TFtTextInput(entry_widget).ClearSelection();
 end;
 
-function ft_entry_get_cursor_pos(entry_widget: Pointer): cint32; cdecl; export;
+function ft_text_input_get_cursor_pos(entry_widget: Pointer): cint32; cdecl; export;
 begin
-  if Assigned(entry_widget) and (TObject(entry_widget) is TFtEntry) then
-    Result := TFtEntry(entry_widget).CursorPos
+  if Assigned(entry_widget) and (TObject(entry_widget) is TFtTextInput) then
+    Result := TFtTextInput(entry_widget).CursorPos
   else
     Result := 0;
 end;
 
-procedure ft_entry_set_cursor_pos(entry_widget: Pointer; pos: cint32); cdecl; export;
+procedure ft_text_input_set_cursor_pos(entry_widget: Pointer; pos: cint32); cdecl; export;
 begin
-  if Assigned(entry_widget) and (TObject(entry_widget) is TFtEntry) then
-    TFtEntry(entry_widget).CursorPos := pos;
+  if Assigned(entry_widget) and (TObject(entry_widget) is TFtTextInput) then
+    TFtTextInput(entry_widget).CursorPos := pos;
 end;
 
-procedure ft_entry_set_is_password(entry_widget: Pointer; is_password: cint32); cdecl; export;
+procedure ft_text_input_set_is_password(entry_widget: Pointer; is_password: cint32); cdecl; export;
 begin
-  if Assigned(entry_widget) and (TObject(entry_widget) is TFtEntry) then
-    TFtEntry(entry_widget).IsPassword := (is_password <> 0);
+  if Assigned(entry_widget) and (TObject(entry_widget) is TFtTextInput) then
+    TFtTextInput(entry_widget).IsPassword := (is_password <> 0);
 end;
 
-function ft_entry_get_is_password(entry_widget: Pointer): cint32; cdecl; export;
+function ft_text_input_get_is_password(entry_widget: Pointer): cint32; cdecl; export;
 begin
-  if Assigned(entry_widget) and (TObject(entry_widget) is TFtEntry) and TFtEntry(entry_widget).IsPassword then
+  if Assigned(entry_widget) and (TObject(entry_widget) is TFtTextInput) and TFtTextInput(entry_widget).IsPassword then
     Result := 1
   else
     Result := 0;
@@ -1805,10 +1805,10 @@ begin
   end;
 end;
 
-function ft_path_bar_get_entry(pathbar: Pointer): Pointer; cdecl; export;
+function ft_path_bar_get_input(pathbar: Pointer): Pointer; cdecl; export;
 begin
   if Assigned(pathbar) and (TObject(pathbar) is TFtPathBar) then
-    Result := Pointer(TFtPathBar(pathbar).Entry)
+    Result := Pointer(TFtPathBar(pathbar).Input)
   else
     Result := nil;
 end;
@@ -1895,17 +1895,17 @@ end;
 
 { UrlEntry Widgets (Google Chrome-Style Omnibox / URL Bar) }
 
-function ft_url_entry_create(parent: Pointer; x, y, w, h: cint32; initial_url: PChar): Pointer; cdecl; export;
+function ft_url_bar_create(parent: Pointer; x, y, w, h: cint32; initial_url: PChar): Pointer; cdecl; export;
 var
   strUrl: string;
-  ue: TFtUrlEntry;
+  ue: TFtUrlBar;
 begin
   if Assigned(initial_url) then
     strUrl := StrPas(initial_url)
   else
     strUrl := '';
   AdjustChildCoordinates(parent, x, y);
-  ue := TFtUrlEntry.Create(TFtWidget(parent), strUrl);
+  ue := TFtUrlBar.Create(TFtWidget(parent), strUrl);
   ue.X := x;
   ue.Y := y;
   ue.Width := w;
@@ -1915,56 +1915,56 @@ begin
   Result := Pointer(ue);
 end;
 
-procedure ft_url_entry_set_url(url_entry: Pointer; url: PChar); cdecl; export;
+procedure ft_url_bar_set_url(url_entry: Pointer; url: PChar); cdecl; export;
 begin
-  if Assigned(url_entry) and (TObject(url_entry) is TFtUrlEntry) then
+  if Assigned(url_entry) and (TObject(url_entry) is TFtUrlBar) then
   begin
     if Assigned(url) then
-      TFtUrlEntry(url_entry).Url := StrPas(url)
+      TFtUrlBar(url_entry).Url := StrPas(url)
     else
-      TFtUrlEntry(url_entry).Url := '';
+      TFtUrlBar(url_entry).Url := '';
   end;
 end;
 
-function ft_url_entry_get_url(url_entry: Pointer): PChar; cdecl; export;
+function ft_url_bar_get_url(url_entry: Pointer): PChar; cdecl; export;
 begin
-  if Assigned(url_entry) and (TObject(url_entry) is TFtUrlEntry) then
+  if Assigned(url_entry) and (TObject(url_entry) is TFtUrlBar) then
   begin
-    gLastUrlEntryUrl := TFtUrlEntry(url_entry).Url;
+    gLastUrlEntryUrl := TFtUrlBar(url_entry).Url;
     Result := PChar(gLastUrlEntryUrl);
   end
   else
     Result := nil;
 end;
 
-procedure ft_url_entry_set_security_state(url_entry: Pointer; security_state: cint32); cdecl; export;
+procedure ft_url_bar_set_security_state(url_entry: Pointer; security_state: cint32); cdecl; export;
 begin
-  if Assigned(url_entry) and (TObject(url_entry) is TFtUrlEntry) then
+  if Assigned(url_entry) and (TObject(url_entry) is TFtUrlBar) then
   begin
     if (security_state >= 0) and (security_state <= Ord(High(TFtUrlSecurityState))) then
-      TFtUrlEntry(url_entry).SecurityState := TFtUrlSecurityState(security_state);
+      TFtUrlBar(url_entry).SecurityState := TFtUrlSecurityState(security_state);
   end;
 end;
 
-function ft_url_entry_get_security_state(url_entry: Pointer): cint32; cdecl; export;
+function ft_url_bar_get_security_state(url_entry: Pointer): cint32; cdecl; export;
 begin
-  if Assigned(url_entry) and (TObject(url_entry) is TFtUrlEntry) then
-    Result := Ord(TFtUrlEntry(url_entry).SecurityState)
+  if Assigned(url_entry) and (TObject(url_entry) is TFtUrlBar) then
+    Result := Ord(TFtUrlBar(url_entry).SecurityState)
   else
     Result := 0;
 end;
 
-procedure ft_url_entry_set_bookmarked(url_entry: Pointer; bookmarked: cint32); cdecl; export;
+procedure ft_url_bar_set_bookmarked(url_entry: Pointer; bookmarked: cint32); cdecl; export;
 begin
-  if Assigned(url_entry) and (TObject(url_entry) is TFtUrlEntry) then
-    TFtUrlEntry(url_entry).Bookmarked := (bookmarked <> 0);
+  if Assigned(url_entry) and (TObject(url_entry) is TFtUrlBar) then
+    TFtUrlBar(url_entry).Bookmarked := (bookmarked <> 0);
 end;
 
-function ft_url_entry_get_bookmarked(url_entry: Pointer): cint32; cdecl; export;
+function ft_url_bar_get_bookmarked(url_entry: Pointer): cint32; cdecl; export;
 begin
-  if Assigned(url_entry) and (TObject(url_entry) is TFtUrlEntry) then
+  if Assigned(url_entry) and (TObject(url_entry) is TFtUrlBar) then
   begin
-    if TFtUrlEntry(url_entry).Bookmarked then
+    if TFtUrlBar(url_entry).Bookmarked then
       Result := 1
     else
       Result := 0;
@@ -1973,17 +1973,17 @@ begin
     Result := 0;
 end;
 
-procedure ft_url_entry_set_show_security_chip(url_entry: Pointer; show_chip: cint32); cdecl; export;
+procedure ft_url_bar_set_show_security_chip(url_entry: Pointer; show_chip: cint32); cdecl; export;
 begin
-  if Assigned(url_entry) and (TObject(url_entry) is TFtUrlEntry) then
-    TFtUrlEntry(url_entry).ShowSecurityChip := (show_chip <> 0);
+  if Assigned(url_entry) and (TObject(url_entry) is TFtUrlBar) then
+    TFtUrlBar(url_entry).ShowSecurityChip := (show_chip <> 0);
 end;
 
-function ft_url_entry_get_show_security_chip(url_entry: Pointer): cint32; cdecl; export;
+function ft_url_bar_get_show_security_chip(url_entry: Pointer): cint32; cdecl; export;
 begin
-  if Assigned(url_entry) and (TObject(url_entry) is TFtUrlEntry) then
+  if Assigned(url_entry) and (TObject(url_entry) is TFtUrlBar) then
   begin
-    if TFtUrlEntry(url_entry).ShowSecurityChip then
+    if TFtUrlBar(url_entry).ShowSecurityChip then
       Result := 1
     else
       Result := 0;
@@ -1992,17 +1992,17 @@ begin
     Result := 0;
 end;
 
-procedure ft_url_entry_set_show_security_badge_text(url_entry: Pointer; show_badge_text: cint32); cdecl; export;
+procedure ft_url_bar_set_show_security_badge_text(url_entry: Pointer; show_badge_text: cint32); cdecl; export;
 begin
-  if Assigned(url_entry) and (TObject(url_entry) is TFtUrlEntry) then
-    TFtUrlEntry(url_entry).ShowSecurityBadgeText := (show_badge_text <> 0);
+  if Assigned(url_entry) and (TObject(url_entry) is TFtUrlBar) then
+    TFtUrlBar(url_entry).ShowSecurityBadgeText := (show_badge_text <> 0);
 end;
 
-function ft_url_entry_get_show_security_badge_text(url_entry: Pointer): cint32; cdecl; export;
+function ft_url_bar_get_show_security_badge_text(url_entry: Pointer): cint32; cdecl; export;
 begin
-  if Assigned(url_entry) and (TObject(url_entry) is TFtUrlEntry) then
+  if Assigned(url_entry) and (TObject(url_entry) is TFtUrlBar) then
   begin
-    if TFtUrlEntry(url_entry).ShowSecurityBadgeText then
+    if TFtUrlBar(url_entry).ShowSecurityBadgeText then
       Result := 1
     else
       Result := 0;
@@ -2011,17 +2011,17 @@ begin
     Result := 0;
 end;
 
-procedure ft_url_entry_set_show_bookmark_button(url_entry: Pointer; show_button: cint32); cdecl; export;
+procedure ft_url_bar_set_show_bookmark_button(url_entry: Pointer; show_button: cint32); cdecl; export;
 begin
-  if Assigned(url_entry) and (TObject(url_entry) is TFtUrlEntry) then
-    TFtUrlEntry(url_entry).ShowBookmarkButton := (show_button <> 0);
+  if Assigned(url_entry) and (TObject(url_entry) is TFtUrlBar) then
+    TFtUrlBar(url_entry).ShowBookmarkButton := (show_button <> 0);
 end;
 
-function ft_url_entry_get_show_bookmark_button(url_entry: Pointer): cint32; cdecl; export;
+function ft_url_bar_get_show_bookmark_button(url_entry: Pointer): cint32; cdecl; export;
 begin
-  if Assigned(url_entry) and (TObject(url_entry) is TFtUrlEntry) then
+  if Assigned(url_entry) and (TObject(url_entry) is TFtUrlBar) then
   begin
-    if TFtUrlEntry(url_entry).ShowBookmarkButton then
+    if TFtUrlBar(url_entry).ShowBookmarkButton then
       Result := 1
     else
       Result := 0;
@@ -2030,17 +2030,17 @@ begin
     Result := 0;
 end;
 
-procedure ft_url_entry_set_auto_prefix_https(url_entry: Pointer; auto_prefix: cint32); cdecl; export;
+procedure ft_url_bar_set_auto_prefix_https(url_entry: Pointer; auto_prefix: cint32); cdecl; export;
 begin
-  if Assigned(url_entry) and (TObject(url_entry) is TFtUrlEntry) then
-    TFtUrlEntry(url_entry).AutoPrefixHttps := (auto_prefix <> 0);
+  if Assigned(url_entry) and (TObject(url_entry) is TFtUrlBar) then
+    TFtUrlBar(url_entry).AutoPrefixHttps := (auto_prefix <> 0);
 end;
 
-function ft_url_entry_get_auto_prefix_https(url_entry: Pointer): cint32; cdecl; export;
+function ft_url_bar_get_auto_prefix_https(url_entry: Pointer): cint32; cdecl; export;
 begin
-  if Assigned(url_entry) and (TObject(url_entry) is TFtUrlEntry) then
+  if Assigned(url_entry) and (TObject(url_entry) is TFtUrlBar) then
   begin
-    if TFtUrlEntry(url_entry).AutoPrefixHttps then
+    if TFtUrlBar(url_entry).AutoPrefixHttps then
       Result := 1
     else
       Result := 0;
@@ -2049,31 +2049,31 @@ begin
     Result := 0;
 end;
 
-procedure ft_url_entry_set_corner_radius(url_entry: Pointer; radius: Double); cdecl; export;
+procedure ft_url_bar_set_corner_radius(url_entry: Pointer; radius: Double); cdecl; export;
 begin
-  if Assigned(url_entry) and (TObject(url_entry) is TFtUrlEntry) then
-    TFtUrlEntry(url_entry).CornerRadius := radius;
+  if Assigned(url_entry) and (TObject(url_entry) is TFtUrlBar) then
+    TFtUrlBar(url_entry).CornerRadius := radius;
 end;
 
-function ft_url_entry_get_corner_radius(url_entry: Pointer): Double; cdecl; export;
+function ft_url_bar_get_corner_radius(url_entry: Pointer): Double; cdecl; export;
 begin
-  if Assigned(url_entry) and (TObject(url_entry) is TFtUrlEntry) then
-    Result := TFtUrlEntry(url_entry).CornerRadius
+  if Assigned(url_entry) and (TObject(url_entry) is TFtUrlBar) then
+    Result := TFtUrlBar(url_entry).CornerRadius
   else
     Result := 0.0;
 end;
 
-procedure ft_url_entry_set_editing(url_entry: Pointer; editing: cint32); cdecl; export;
+procedure ft_url_bar_set_editing(url_entry: Pointer; editing: cint32); cdecl; export;
 begin
-  if Assigned(url_entry) and (TObject(url_entry) is TFtUrlEntry) then
-    TFtUrlEntry(url_entry).IsEditing := (editing <> 0);
+  if Assigned(url_entry) and (TObject(url_entry) is TFtUrlBar) then
+    TFtUrlBar(url_entry).IsEditing := (editing <> 0);
 end;
 
-function ft_url_entry_get_editing(url_entry: Pointer): cint32; cdecl; export;
+function ft_url_bar_get_editing(url_entry: Pointer): cint32; cdecl; export;
 begin
-  if Assigned(url_entry) and (TObject(url_entry) is TFtUrlEntry) then
+  if Assigned(url_entry) and (TObject(url_entry) is TFtUrlBar) then
   begin
-    if TFtUrlEntry(url_entry).IsEditing then
+    if TFtUrlBar(url_entry).IsEditing then
       Result := 1
     else
       Result := 0;
@@ -2082,46 +2082,46 @@ begin
     Result := 0;
 end;
 
-procedure ft_url_entry_on_submit(url_entry: Pointer; callback: TFtUrlEntrySubmitCallback; user_data: Pointer); cdecl; export;
+procedure ft_url_bar_on_submit(url_entry: Pointer; callback: TFtUrlBarSubmitCallback; user_data: Pointer); cdecl; export;
 begin
-  if Assigned(url_entry) and (TObject(url_entry) is TFtUrlEntry) then
+  if Assigned(url_entry) and (TObject(url_entry) is TFtUrlBar) then
   begin
-    TFtUrlEntry(url_entry).OnSubmit := callback;
-    TFtUrlEntry(url_entry).UserData := user_data;
+    TFtUrlBar(url_entry).OnSubmit := callback;
+    TFtUrlBar(url_entry).UserData := user_data;
   end;
 end;
 
-procedure ft_url_entry_on_security_click(url_entry: Pointer; callback: TFtUrlEntrySecurityClickCallback; user_data: Pointer); cdecl; export;
+procedure ft_url_bar_on_security_click(url_entry: Pointer; callback: TFtUrlBarSecurityClickCallback; user_data: Pointer); cdecl; export;
 begin
-  if Assigned(url_entry) and (TObject(url_entry) is TFtUrlEntry) then
+  if Assigned(url_entry) and (TObject(url_entry) is TFtUrlBar) then
   begin
-    TFtUrlEntry(url_entry).OnSecurityClick := callback;
-    TFtUrlEntry(url_entry).UserData := user_data;
+    TFtUrlBar(url_entry).OnSecurityClick := callback;
+    TFtUrlBar(url_entry).UserData := user_data;
   end;
 end;
 
-procedure ft_url_entry_on_bookmark_click(url_entry: Pointer; callback: TFtUrlEntryBookmarkClickCallback; user_data: Pointer); cdecl; export;
+procedure ft_url_bar_on_bookmark_click(url_entry: Pointer; callback: TFtUrlBarBookmarkClickCallback; user_data: Pointer); cdecl; export;
 begin
-  if Assigned(url_entry) and (TObject(url_entry) is TFtUrlEntry) then
+  if Assigned(url_entry) and (TObject(url_entry) is TFtUrlBar) then
   begin
-    TFtUrlEntry(url_entry).OnBookmarkClick := callback;
-    TFtUrlEntry(url_entry).UserData := user_data;
+    TFtUrlBar(url_entry).OnBookmarkClick := callback;
+    TFtUrlBar(url_entry).UserData := user_data;
   end;
 end;
 
-procedure ft_url_entry_on_action_click(url_entry: Pointer; callback: TFtUrlEntryActionClickCallback; user_data: Pointer); cdecl; export;
+procedure ft_url_bar_on_action_click(url_entry: Pointer; callback: TFtUrlBarActionClickCallback; user_data: Pointer); cdecl; export;
 begin
-  if Assigned(url_entry) and (TObject(url_entry) is TFtUrlEntry) then
+  if Assigned(url_entry) and (TObject(url_entry) is TFtUrlBar) then
   begin
-    TFtUrlEntry(url_entry).OnActionClick := callback;
-    TFtUrlEntry(url_entry).UserData := user_data;
+    TFtUrlBar(url_entry).OnActionClick := callback;
+    TFtUrlBar(url_entry).UserData := user_data;
   end;
 end;
 
-function ft_url_entry_get_entry(url_entry: Pointer): Pointer; cdecl; export;
+function ft_url_bar_get_input(url_entry: Pointer): Pointer; cdecl; export;
 begin
-  if Assigned(url_entry) and (TObject(url_entry) is TFtUrlEntry) then
-    Result := Pointer(TFtUrlEntry(url_entry).SubEntry)
+  if Assigned(url_entry) and (TObject(url_entry) is TFtUrlBar) then
+    Result := Pointer(TFtUrlBar(url_entry).Input)
   else
     Result := nil;
 end;
@@ -3404,7 +3404,7 @@ end;
 function ft_main_menu_add_item(main_menu: Pointer; caption: PChar; popup_menu: Pointer): Pointer; cdecl; export;
 begin
   if Assigned(main_menu) and (TObject(main_menu) is TFtMainMenu) then
-    Result := Pointer(TFtMainMenu(main_menu).AddItem(StrPas(caption), TFtPopupMenu(popup_menu)))
+    Result := Pointer(TFtMainMenu(main_menu).AddItem(StrPas(caption), TFtContextMenu(popup_menu)))
   else
     Result := nil;
 end;
@@ -3433,71 +3433,71 @@ end;
 
 { Pop-up / Context Menu C API }
 
-function ft_popup_menu_create(parent: Pointer): Pointer; cdecl; export;
+function ft_context_menu_create(parent: Pointer): Pointer; cdecl; export;
 var
-  pop: TFtPopupMenu;
+  pop: TFtContextMenu;
 begin
-  pop := TFtPopupMenu.Create(TFtWidget(parent));
+  pop := TFtContextMenu.Create(TFtWidget(parent));
   Result := Pointer(pop);
 end;
 
-function ft_popup_menu_add_item(popup_menu: Pointer; caption: PChar; callback: TFtMenuCallback; user_data: Pointer): Pointer; cdecl; export;
+function ft_context_menu_add_item(popup_menu: Pointer; caption: PChar; callback: TFtMenuCallback; user_data: Pointer): Pointer; cdecl; export;
 begin
-  if Assigned(popup_menu) and (TObject(popup_menu) is TFtPopupMenu) then
-    Result := Pointer(TFtPopupMenu(popup_menu).AddItem(StrPas(caption), callback, user_data))
+  if Assigned(popup_menu) and (TObject(popup_menu) is TFtContextMenu) then
+    Result := Pointer(TFtContextMenu(popup_menu).AddItem(StrPas(caption), callback, user_data))
   else
     Result := nil;
 end;
 
-function ft_popup_menu_add_check_item(popup_menu: Pointer; caption: PChar; checked: cint32; callback: TFtMenuCallback; user_data: Pointer): Pointer; cdecl; export;
+function ft_context_menu_add_check_item(popup_menu: Pointer; caption: PChar; checked: cint32; callback: TFtMenuCallback; user_data: Pointer): Pointer; cdecl; export;
 begin
-  if Assigned(popup_menu) and (TObject(popup_menu) is TFtPopupMenu) then
-    Result := Pointer(TFtPopupMenu(popup_menu).AddCheckItem(StrPas(caption), checked <> 0, callback, user_data))
+  if Assigned(popup_menu) and (TObject(popup_menu) is TFtContextMenu) then
+    Result := Pointer(TFtContextMenu(popup_menu).AddCheckItem(StrPas(caption), checked <> 0, callback, user_data))
   else
     Result := nil;
 end;
 
-function ft_popup_menu_add_separator(popup_menu: Pointer): Pointer; cdecl; export;
+function ft_context_menu_add_separator(popup_menu: Pointer): Pointer; cdecl; export;
 begin
-  if Assigned(popup_menu) and (TObject(popup_menu) is TFtPopupMenu) then
-    Result := Pointer(TFtPopupMenu(popup_menu).AddSeparator())
+  if Assigned(popup_menu) and (TObject(popup_menu) is TFtContextMenu) then
+    Result := Pointer(TFtContextMenu(popup_menu).AddSeparator())
   else
     Result := nil;
 end;
 
-function ft_popup_menu_add_submenu(popup_menu: Pointer; caption: PChar; submenu: Pointer): Pointer; cdecl; export;
+function ft_context_menu_add_submenu(popup_menu: Pointer; caption: PChar; submenu: Pointer): Pointer; cdecl; export;
 begin
-  if Assigned(popup_menu) and (TObject(popup_menu) is TFtPopupMenu) then
-    Result := Pointer(TFtPopupMenu(popup_menu).AddSubMenu(StrPas(caption), TFtPopupMenu(submenu)))
+  if Assigned(popup_menu) and (TObject(popup_menu) is TFtContextMenu) then
+    Result := Pointer(TFtContextMenu(popup_menu).AddSubMenu(StrPas(caption), TFtContextMenu(submenu)))
   else
     Result := nil;
 end;
 
-function ft_popup_menu_item_count(popup_menu: Pointer): cint32; cdecl; export;
+function ft_context_menu_item_count(popup_menu: Pointer): cint32; cdecl; export;
 begin
-  if Assigned(popup_menu) and (TObject(popup_menu) is TFtPopupMenu) then
-    Result := TFtPopupMenu(popup_menu).ItemCount()
+  if Assigned(popup_menu) and (TObject(popup_menu) is TFtContextMenu) then
+    Result := TFtContextMenu(popup_menu).ItemCount()
   else
     Result := 0;
 end;
 
-function ft_popup_menu_get_item(popup_menu: Pointer; index: cint32): Pointer; cdecl; export;
+function ft_context_menu_get_item(popup_menu: Pointer; index: cint32): Pointer; cdecl; export;
 begin
-  if Assigned(popup_menu) and (TObject(popup_menu) is TFtPopupMenu) then
-    Result := Pointer(TFtPopupMenu(popup_menu).GetItem(index))
+  if Assigned(popup_menu) and (TObject(popup_menu) is TFtContextMenu) then
+    Result := Pointer(TFtContextMenu(popup_menu).GetItem(index))
   else
     Result := nil;
 end;
 
-procedure ft_popup_menu_show(popup_menu: Pointer; x, y: cint32); cdecl; export;
+procedure ft_context_menu_show(popup_menu: Pointer; x, y: cint32); cdecl; export;
 var
-  menu: TFtPopupMenu;
+  menu: TFtContextMenu;
   rootWin: TFtWidget;
   pt: TPoint;
 begin
-  if Assigned(popup_menu) and (TObject(popup_menu) is TFtPopupMenu) then
+  if Assigned(popup_menu) and (TObject(popup_menu) is TFtContextMenu) then
   begin
-    menu := TFtPopupMenu(popup_menu);
+    menu := TFtContextMenu(popup_menu);
     if Assigned(menu.OwnerWidget) then
     begin
       rootWin := menu.OwnerWidget.GetRootWidget();
@@ -3512,24 +3512,24 @@ begin
   end;
 end;
 
-procedure ft_popup_menu_close(popup_menu: Pointer); cdecl; export;
+procedure ft_context_menu_close(popup_menu: Pointer); cdecl; export;
 begin
-  if Assigned(popup_menu) and (TObject(popup_menu) is TFtPopupMenu) then
-    TFtPopupMenu(popup_menu).Close();
+  if Assigned(popup_menu) and (TObject(popup_menu) is TFtContextMenu) then
+    TFtContextMenu(popup_menu).Close();
 end;
 
-procedure ft_popup_menu_clear(popup_menu: Pointer); cdecl; export;
+procedure ft_context_menu_clear(popup_menu: Pointer); cdecl; export;
 begin
-  if Assigned(popup_menu) and (TObject(popup_menu) is TFtPopupMenu) then
-    TFtPopupMenu(popup_menu).Clear();
+  if Assigned(popup_menu) and (TObject(popup_menu) is TFtContextMenu) then
+    TFtContextMenu(popup_menu).Clear();
 end;
 
-procedure ft_popup_menu_set_corner_radius(popup_menu: Pointer; radius: Double); cdecl; export;
+procedure ft_context_menu_set_corner_radius(popup_menu: Pointer; radius: Double); cdecl; export;
 begin
-  if Assigned(popup_menu) and (TObject(popup_menu) is TFtPopupMenu) then
+  if Assigned(popup_menu) and (TObject(popup_menu) is TFtContextMenu) then
   begin
-    TFtPopupMenu(popup_menu).CornerRadius := radius;
-    TFtPopupMenu(popup_menu).Invalidate();
+    TFtContextMenu(popup_menu).CornerRadius := radius;
+    TFtContextMenu(popup_menu).Invalidate();
   end;
 end;
 
@@ -3721,7 +3721,7 @@ end;
 procedure ft_menu_item_set_submenu(item: Pointer; submenu: Pointer); cdecl; export;
 begin
   if Assigned(item) and (TObject(item) is TFtMenuItem) then
-    TFtMenuItem(item).SubMenu := TFtPopupMenu(submenu);
+    TFtMenuItem(item).SubMenu := TFtContextMenu(submenu);
 end;
 
 function ft_menu_item_get_submenu(item: Pointer): Pointer; cdecl; export;
@@ -3762,8 +3762,8 @@ begin
   if Assigned(widget) and (TObject(widget) is TFtWidget) then
   begin
     TFtWidget(widget).ContextMenu := TFtWidget(popup_menu);
-    if Assigned(popup_menu) and (TObject(popup_menu) is TFtPopupMenu) then
-      TFtPopupMenu(popup_menu).OwnerWidget := TFtWidget(widget);
+    if Assigned(popup_menu) and (TObject(popup_menu) is TFtContextMenu) then
+      TFtContextMenu(popup_menu).OwnerWidget := TFtWidget(widget);
   end;
 end;
 
@@ -3780,8 +3780,8 @@ begin
   if Assigned(window) and (TObject(window) is TFtWidget) then
   begin
     TFtWidget(window).ContextMenu := TFtWidget(popup_menu);
-    if Assigned(popup_menu) and (TObject(popup_menu) is TFtPopupMenu) then
-      TFtPopupMenu(popup_menu).OwnerWidget := TFtWidget(window);
+    if Assigned(popup_menu) and (TObject(popup_menu) is TFtContextMenu) then
+      TFtContextMenu(popup_menu).OwnerWidget := TFtWidget(window);
   end;
 end;
 
@@ -7538,92 +7538,92 @@ end;
 
 { ──────────────────────── Numeric Scrubber Widget ────────────────────── }
 
-function ft_number_scrubber_create(parent: Pointer; x, y, w, h: cint32; label_text: PChar): Pointer; cdecl; export;
+function ft_scrubber_create(parent: Pointer; x, y, w, h: cint32; label_text: PChar): Pointer; cdecl; export;
 var
-  ns: TFtNumberScrubber;
+  ns: TFtScrubber;
 begin
-  ns := TFtNumberScrubber.Create(TFtWidget(parent));
+  ns := TFtScrubber.Create(TFtWidget(parent));
   ns.SetBounds(x, y, w, h);
   if Assigned(label_text) then
     ns.LabelText := string(label_text);
   Result := ns;
 end;
 
-procedure ft_number_scrubber_set_value(scrubber: Pointer; value: Double); cdecl; export;
+procedure ft_scrubber_set_value(scrubber: Pointer; value: Double); cdecl; export;
 begin
-  if Assigned(scrubber) and (TObject(scrubber) is TFtNumberScrubber) then
-    TFtNumberScrubber(scrubber).Value := value;
+  if Assigned(scrubber) and (TObject(scrubber) is TFtScrubber) then
+    TFtScrubber(scrubber).Value := value;
 end;
 
-function ft_number_scrubber_get_value(scrubber: Pointer): Double; cdecl; export;
+function ft_scrubber_get_value(scrubber: Pointer): Double; cdecl; export;
 begin
   Result := 0.0;
-  if Assigned(scrubber) and (TObject(scrubber) is TFtNumberScrubber) then
-    Result := TFtNumberScrubber(scrubber).Value;
+  if Assigned(scrubber) and (TObject(scrubber) is TFtScrubber) then
+    Result := TFtScrubber(scrubber).Value;
 end;
 
-procedure ft_number_scrubber_set_range(scrubber: Pointer; min_val, max_val: Double); cdecl; export;
+procedure ft_scrubber_set_range(scrubber: Pointer; min_val, max_val: Double); cdecl; export;
 begin
-  if Assigned(scrubber) and (TObject(scrubber) is TFtNumberScrubber) then
-    TFtNumberScrubber(scrubber).SetRange(min_val, max_val);
+  if Assigned(scrubber) and (TObject(scrubber) is TFtScrubber) then
+    TFtScrubber(scrubber).SetRange(min_val, max_val);
 end;
 
-function ft_number_scrubber_get_min(scrubber: Pointer): Double; cdecl; export;
+function ft_scrubber_get_min(scrubber: Pointer): Double; cdecl; export;
 begin
-  if Assigned(scrubber) and (TObject(scrubber) is TFtNumberScrubber) then
-    Result := TFtNumberScrubber(scrubber).Min
+  if Assigned(scrubber) and (TObject(scrubber) is TFtScrubber) then
+    Result := TFtScrubber(scrubber).Min
   else
     Result := 0.0;
 end;
 
-function ft_number_scrubber_get_max(scrubber: Pointer): Double; cdecl; export;
+function ft_scrubber_get_max(scrubber: Pointer): Double; cdecl; export;
 begin
-  if Assigned(scrubber) and (TObject(scrubber) is TFtNumberScrubber) then
-    Result := TFtNumberScrubber(scrubber).Max
+  if Assigned(scrubber) and (TObject(scrubber) is TFtScrubber) then
+    Result := TFtScrubber(scrubber).Max
   else
     Result := 0.0;
 end;
 
-procedure ft_number_scrubber_set_step(scrubber: Pointer; step: Double); cdecl; export;
+procedure ft_scrubber_set_step(scrubber: Pointer; step: Double); cdecl; export;
 begin
-  if Assigned(scrubber) and (TObject(scrubber) is TFtNumberScrubber) then
-    TFtNumberScrubber(scrubber).Step := step;
+  if Assigned(scrubber) and (TObject(scrubber) is TFtScrubber) then
+    TFtScrubber(scrubber).Step := step;
 end;
 
-procedure ft_number_scrubber_set_decimals(scrubber: Pointer; decimals: cint32); cdecl; export;
+procedure ft_scrubber_set_decimals(scrubber: Pointer; decimals: cint32); cdecl; export;
 begin
-  if Assigned(scrubber) and (TObject(scrubber) is TFtNumberScrubber) then
-    TFtNumberScrubber(scrubber).Decimals := decimals;
+  if Assigned(scrubber) and (TObject(scrubber) is TFtScrubber) then
+    TFtScrubber(scrubber).Decimals := decimals;
 end;
 
-procedure ft_number_scrubber_set_suffix(scrubber: Pointer; suffix: PChar); cdecl; export;
+procedure ft_scrubber_set_suffix(scrubber: Pointer; suffix: PChar); cdecl; export;
 begin
-  if Assigned(scrubber) and (TObject(scrubber) is TFtNumberScrubber) then
+  if Assigned(scrubber) and (TObject(scrubber) is TFtScrubber) then
   begin
     if Assigned(suffix) then
-      TFtNumberScrubber(scrubber).Suffix := string(suffix)
+      TFtScrubber(scrubber).Suffix := string(suffix)
     else
-      TFtNumberScrubber(scrubber).Suffix := '';
+      TFtScrubber(scrubber).Suffix := '';
   end;
 end;
 
-procedure ft_number_scrubber_set_prefix(scrubber: Pointer; prefix: PChar); cdecl; export;
+procedure ft_scrubber_set_prefix(scrubber: Pointer; prefix: PChar); cdecl; export;
 begin
-  if Assigned(scrubber) and (TObject(scrubber) is TFtNumberScrubber) then
+  if Assigned(scrubber) and (TObject(scrubber) is TFtScrubber) then
   begin
     if Assigned(prefix) then
-      TFtNumberScrubber(scrubber).Prefix := string(prefix)
+      TFtScrubber(scrubber).Prefix := string(prefix)
     else
-      TFtNumberScrubber(scrubber).Prefix := '';
+      TFtScrubber(scrubber).Prefix := '';
   end;
 end;
 
-procedure ft_number_scrubber_on_change(scrubber: Pointer; callback: TFtScrubberChangeEvent; user_data: Pointer); cdecl; export;
+procedure ft_scrubber_on_change(scrubber: Pointer; callback: TFtScrubberChangeEvent; user_data: Pointer); cdecl; export;
 begin
-  if Assigned(scrubber) and (TObject(scrubber) is TFtNumberScrubber) then
+  if Assigned(scrubber) and (TObject(scrubber) is TFtScrubber) then
   begin
-    TFtNumberScrubber(scrubber).OnChange := callback;
-    TFtNumberScrubber(scrubber).UserData := user_data;
+    TFtScrubber(scrubber).OnChange := callback;
+    TFtScrubber(scrubber).UserData := user_data;
   end;
 end;
 
@@ -8008,23 +8008,23 @@ exports
   ft_label_get_wrap,
   ft_clipboard_set_text,
   ft_clipboard_get_text,
-  ft_entry_create,
-  ft_entry_set_text,
-  ft_entry_get_text,
-  ft_entry_set_placeholder,
-  ft_entry_get_placeholder,
-  ft_entry_set_readonly,
-  ft_entry_get_readonly,
-  ft_entry_on_change,
-  ft_entry_on_submit,
-  ft_entry_set_corner_radius,
-  ft_entry_get_corner_radius,
-  ft_entry_select_all,
-  ft_entry_clear_selection,
-  ft_entry_get_cursor_pos,
-  ft_entry_set_cursor_pos,
-  ft_entry_set_is_password,
-  ft_entry_get_is_password,
+  ft_text_input_create,
+  ft_text_input_set_text,
+  ft_text_input_get_text,
+  ft_text_input_set_placeholder,
+  ft_text_input_get_placeholder,
+  ft_text_input_set_readonly,
+  ft_text_input_get_readonly,
+  ft_text_input_on_change,
+  ft_text_input_on_submit,
+  ft_text_input_set_corner_radius,
+  ft_text_input_get_corner_radius,
+  ft_text_input_select_all,
+  ft_text_input_clear_selection,
+  ft_text_input_get_cursor_pos,
+  ft_text_input_set_cursor_pos,
+  ft_text_input_set_is_password,
+  ft_text_input_get_is_password,
   ft_text_area_create,
   ft_text_area_set_text,
   ft_text_area_get_text,
@@ -8164,17 +8164,17 @@ exports
   ft_main_menu_item_count,
   ft_main_menu_get_item,
   ft_main_menu_close,
-  ft_popup_menu_create,
-  ft_popup_menu_add_item,
-  ft_popup_menu_add_check_item,
-  ft_popup_menu_add_separator,
-  ft_popup_menu_add_submenu,
-  ft_popup_menu_item_count,
-  ft_popup_menu_get_item,
-  ft_popup_menu_show,
-  ft_popup_menu_close,
-  ft_popup_menu_clear,
-  ft_popup_menu_set_corner_radius,
+  ft_context_menu_create,
+  ft_context_menu_add_item,
+  ft_context_menu_add_check_item,
+  ft_context_menu_add_separator,
+  ft_context_menu_add_submenu,
+  ft_context_menu_item_count,
+  ft_context_menu_get_item,
+  ft_context_menu_show,
+  ft_context_menu_close,
+  ft_context_menu_clear,
+  ft_context_menu_set_corner_radius,
   ft_menu_plate_draw,
   ft_menu_header_draw,
   ft_menu_item_draw,
@@ -8475,7 +8475,7 @@ exports
   ft_path_bar_get_mode,
   ft_path_bar_on_navigate,
   ft_path_bar_on_mode_change,
-  ft_path_bar_get_entry,
+  ft_path_bar_get_input,
   ft_path_bar_set_show_edit_button,
   ft_path_bar_get_show_edit_button,
   ft_path_bar_set_root_display_name,
@@ -8487,30 +8487,30 @@ exports
   ft_path_bar_set_drop_highlight,
 
   // UrlEntry
-  ft_url_entry_create,
-  ft_url_entry_set_url,
-  ft_url_entry_get_url,
-  ft_url_entry_set_security_state,
-  ft_url_entry_get_security_state,
-  ft_url_entry_set_bookmarked,
-  ft_url_entry_get_bookmarked,
-  ft_url_entry_set_show_security_chip,
-  ft_url_entry_get_show_security_chip,
-  ft_url_entry_set_show_security_badge_text,
-  ft_url_entry_get_show_security_badge_text,
-  ft_url_entry_set_show_bookmark_button,
-  ft_url_entry_get_show_bookmark_button,
-  ft_url_entry_set_auto_prefix_https,
-  ft_url_entry_get_auto_prefix_https,
-  ft_url_entry_set_corner_radius,
-  ft_url_entry_get_corner_radius,
-  ft_url_entry_set_editing,
-  ft_url_entry_get_editing,
-  ft_url_entry_on_submit,
-  ft_url_entry_on_security_click,
-  ft_url_entry_on_bookmark_click,
-  ft_url_entry_on_action_click,
-  ft_url_entry_get_entry,
+  ft_url_bar_create,
+  ft_url_bar_set_url,
+  ft_url_bar_get_url,
+  ft_url_bar_set_security_state,
+  ft_url_bar_get_security_state,
+  ft_url_bar_set_bookmarked,
+  ft_url_bar_get_bookmarked,
+  ft_url_bar_set_show_security_chip,
+  ft_url_bar_get_show_security_chip,
+  ft_url_bar_set_show_security_badge_text,
+  ft_url_bar_get_show_security_badge_text,
+  ft_url_bar_set_show_bookmark_button,
+  ft_url_bar_get_show_bookmark_button,
+  ft_url_bar_set_auto_prefix_https,
+  ft_url_bar_get_auto_prefix_https,
+  ft_url_bar_set_corner_radius,
+  ft_url_bar_get_corner_radius,
+  ft_url_bar_set_editing,
+  ft_url_bar_get_editing,
+  ft_url_bar_on_submit,
+  ft_url_bar_on_security_click,
+  ft_url_bar_on_bookmark_click,
+  ft_url_bar_on_action_click,
+  ft_url_bar_get_input,
 
   // File Dialogs
   ft_file_dialog_create,
@@ -8733,17 +8733,17 @@ exports
   ft_ruler_on_create_guide,
 
   // Numeric Scrubber
-  ft_number_scrubber_create,
-  ft_number_scrubber_set_value,
-  ft_number_scrubber_get_value,
-  ft_number_scrubber_set_range,
-  ft_number_scrubber_get_min,
-  ft_number_scrubber_get_max,
-  ft_number_scrubber_set_step,
-  ft_number_scrubber_set_decimals,
-  ft_number_scrubber_set_suffix,
-  ft_number_scrubber_set_prefix,
-  ft_number_scrubber_on_change,
+  ft_scrubber_create,
+  ft_scrubber_set_value,
+  ft_scrubber_get_value,
+  ft_scrubber_set_range,
+  ft_scrubber_get_min,
+  ft_scrubber_get_max,
+  ft_scrubber_set_step,
+  ft_scrubber_set_decimals,
+  ft_scrubber_set_suffix,
+  ft_scrubber_set_prefix,
+  ft_scrubber_on_change,
 
   // 2D Camera Engine
   ft_camera2d_create,

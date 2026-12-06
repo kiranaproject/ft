@@ -12,8 +12,8 @@ uses
   Floria.Text.HarfBuzz, Floria.Unicode.BiDi,
   Ft.Widget, Ft.Widget.Containers, Ft.Widget.Images, Ft.Widget.ScrollBars,
   Ft.Widget.Tabs, Ft.Widget.Splitters, Ft.Widget.TreeViews, Ft.Widget.Tables, Ft.Widget.IconViews,
-  Ft.Widget.Texts, Ft.Widget.Buttons, Ft.Widget.Entries, Ft.Widget.TextAreas,
-  Ft.Widget.Switches, Ft.Widget.Selectors, Ft.Widget.PathBars, Ft.Widget.UrlEntries, Ft.Widget.Menus, Ft.Window,
+  Ft.Widget.Texts, Ft.Widget.Buttons, Ft.Widget.TextInputs, Ft.Widget.TextAreas,
+  Ft.Widget.Switches, Ft.Widget.Selectors, Ft.Widget.PathBars, Ft.Widget.UrlBars, Ft.Widget.Menus, Ft.Window,
   Ft.Backend.X11, Ft.Backend.EGL, Floria.EGL, Ft.Theme, Floria.Font, Ft.Icons, Ft.Widget.Layouts,
   Ft.Dialogs, Ft.Widget.DrawingAreas, Ft.Widget.Rulers, Ft.Widget.Scrubbers, Ft.Camera, Ft.Xdnd;
 
@@ -927,10 +927,10 @@ begin
     AssertTrue('Dark button hover border #60a5fa', Abs(stBtnHoverDark.BorderColor.R - (96.0 / 255.0)) < 0.02);
 
     // 4. Entry surface
-    stEntryLight := sheet.ResolveStyle('entry', '', '', '');
+    stEntryLight := sheet.ResolveStyle('textinput', '', '', '');
     AssertTrue('Entry light bg is white', Abs(stEntryLight.BgColor.R - 1.0) < 0.01);
 
-    stEntryDark := sheet.ResolveStyle('entry', '', 'dark', '');
+    stEntryDark := sheet.ResolveStyle('textinput', '', 'dark', '');
     AssertTrue('Entry dark bg ~ #27272a', Abs(stEntryDark.BgColor.R - (39.0 / 255.0)) < 0.02);
 
     // 5. Window background and text
@@ -1025,7 +1025,7 @@ begin
     stSwLight := sheet.ResolveStyle('switch', '', '', '');
     AssertTrue('Switch has capsule radius', stSwLight.HasBorderRadius and (stSwLight.BorderRadius >= 9999.0));
 
-    stUrlLight := sheet.ResolveStyle('urlentry', '', '', '');
+    stUrlLight := sheet.ResolveStyle('urlbar', '', '', '');
     AssertTrue('UrlEntry has capsule radius', stUrlLight.HasBorderRadius and (stUrlLight.BorderRadius >= 9999.0));
 
     // 6. Window background (Morning Rain vs Midnight Rain)
@@ -3003,9 +3003,9 @@ begin
     // 1. Initial State & Defaults
     AssertEquals('Initial mode is ftpbmBreadcrumbs', Ord(ftpbmBreadcrumbs), Ord(pb.Mode));
     AssertEquals('Initial path', '/home/afumi/Documents/projects', pb.Path);
-    AssertNotNull('Internal entry exists', pb.Entry);
-    AssertFalse('Entry hidden in breadcrumbs mode', pb.Entry.Visible);
-    AssertEquals('Entry text matches path', '/home/afumi/Documents/projects', pb.Entry.Text);
+    AssertNotNull('Internal entry exists', pb.Input);
+    AssertFalse('Entry hidden in breadcrumbs mode', pb.Input.Visible);
+    AssertEquals('Entry text matches path', '/home/afumi/Documents/projects', pb.Input.Text);
     AssertEquals('PathBar CornerRadius matches entry (5.0)', 5.0, pb.CornerRadius);
     AssertEquals('Unfocused PathBar pseudo-class is empty', '', pb.GetStatePseudoClass());
 
@@ -3024,7 +3024,7 @@ begin
     // 4. Mode Switching to Edit Mode
     pb.Mode := ftpbmEdit;
     AssertEquals('Mode is ftpbmEdit', Ord(ftpbmEdit), Ord(pb.Mode));
-    AssertTrue('Entry visible in edit mode', pb.Entry.Visible);
+    AssertTrue('Entry visible in edit mode', pb.Input.Visible);
     AssertTrue('Mode change callback triggered', g_TestPathBarModeChanged);
     AssertEquals('New mode in callback', Ord(ftpbmEdit), g_TestPathBarNewMode);
     AssertEquals('Edit mode PathBar pseudo-class is :focus', ':focus', pb.GetStatePseudoClass());
@@ -3039,21 +3039,21 @@ begin
     end;
 
     // 6. Inline editing and CommitEdit
-    pb.Entry.Text := '/var/log/syslog';
+    pb.Input.Text := '/var/log/syslog';
     pb.CommitEdit();
     AssertEquals('Mode returned to ftpbmBreadcrumbs', Ord(ftpbmBreadcrumbs), Ord(pb.Mode));
-    AssertFalse('Entry hidden again', pb.Entry.Visible);
+    AssertFalse('Entry hidden again', pb.Input.Visible);
     AssertEquals('Path updated to committed text', '/var/log/syslog', pb.Path);
     AssertTrue('OnNavigate called on commit', g_TestPathBarNavigated);
     AssertEquals('Navigated path', '/var/log/syslog', g_TestPathBarNavPath);
 
     // 7. CancelEdit
     pb.Mode := ftpbmEdit;
-    pb.Entry.Text := '/tmp/unsaved';
+    pb.Input.Text := '/tmp/unsaved';
     pb.CancelEdit();
     AssertEquals('Mode returned to ftpbmBreadcrumbs after cancel', Ord(ftpbmBreadcrumbs), Ord(pb.Mode));
     AssertEquals('Path preserved unchanged on cancel', '/var/log/syslog', pb.Path);
-    AssertEquals('Entry text reverted to path', '/var/log/syslog', pb.Entry.Text);
+    AssertEquals('Entry text reverted to path', '/var/log/syslog', pb.Input.Text);
 
     // 8. Direct Navigation
     g_TestPathBarNavigated := False;
@@ -3071,14 +3071,14 @@ begin
     // MouseDown at empty space (e.g. x = 380, y = 20 is past segments)
     pb.MouseDown(350, 20, 1);
     AssertEquals('Clicking empty area switches to edit mode', Ord(ftpbmEdit), Ord(pb.Mode));
-    AssertTrue('Entry visible after empty space click', pb.Entry.Visible);
+    AssertTrue('Entry visible after empty space click', pb.Input.Visible);
 
     // 11. Tab Auto-Completion
     if DirectoryExists('/usr/bin') then
     begin
-      pb.Entry.Text := '/usr/bi';
-      pb.Entry.KeyDown($FF09, 0, '');
-      AssertEquals('Tab auto-completes /usr/bi to /usr/bin/', '/usr/bin/', pb.Entry.Text);
+      pb.Input.Text := '/usr/bi';
+      pb.Input.KeyDown($FF09, 0, '');
+      AssertEquals('Tab auto-completes /usr/bi to /usr/bin/', '/usr/bin/', pb.Input.Text);
     end;
   finally
     pb.Free();
@@ -3116,7 +3116,7 @@ end;
 
 procedure TFtDesktopWidgetsTest.TestUrlEntry();
 var
-  ue: TFtUrlEntry;
+  ue: TFtUrlBar;
   canvas: TFtCanvasAgg;
   buf: array[0..39, 0..499] of TBgraPixel;
   cursorType: Integer;
@@ -3128,7 +3128,7 @@ begin
   g_TestUrlBookmarkClicked := False;
   g_TestUrlBookmarkValue := -1;
 
-  ue := TFtUrlEntry.Create(nil, 'https://github.com/floria/floria-toolkit');
+  ue := TFtUrlBar.Create(nil, 'https://github.com/floria/floria-toolkit');
   try
     ue.X := 10;
     ue.Y := 10;
@@ -3146,8 +3146,8 @@ begin
     AssertTrue('ShowBookmarkButton default True', ue.ShowBookmarkButton);
     AssertTrue('AutoPrefixHttps default True', ue.AutoPrefixHttps);
     AssertFalse('Default not editing', ue.IsEditing);
-    AssertNotNull('Internal SubEntry exists', ue.SubEntry);
-    AssertFalse('SubEntry hidden initially', ue.SubEntry.Visible);
+    AssertNotNull('Internal SubEntry exists', ue.Input);
+    AssertFalse('SubEntry hidden initially', ue.Input.Visible);
     AssertEquals('CornerRadius is 18.0 (pill)', 18.0, ue.CornerRadius);
     AssertEquals('Unfocused UrlEntry pseudo-class is empty', '', ue.GetStatePseudoClass());
 
@@ -3166,8 +3166,8 @@ begin
     // 4. Enter edit mode
     ue.IsEditing := True;
     AssertTrue('IsEditing is True', ue.IsEditing);
-    AssertTrue('SubEntry is visible in edit mode', ue.SubEntry.Visible);
-    AssertEquals('SubEntry text matches URL', 'https://github.com/floria/floria-toolkit', ue.SubEntry.Text);
+    AssertTrue('SubEntry is visible in edit mode', ue.Input.Visible);
+    AssertEquals('SubEntry text matches URL', 'https://github.com/floria/floria-toolkit', ue.Input.Text);
     AssertEquals('Edit mode UrlEntry pseudo-class is :focus', ':focus', ue.GetStatePseudoClass());
     AssertTrue('Edit mode IsFocusedForDrawing is true', ue.IsFocusedForDrawing());
 
@@ -3186,18 +3186,18 @@ begin
     AssertEquals('CornerRadius reverts to 18.0 pill for 36px height', 18.0, ue.CornerRadius);
 
     // 7. Commit edit with AutoPrefixHttps
-    ue.SubEntry.Text := 'gitlab.com/projects';
+    ue.Input.Text := 'gitlab.com/projects';
     ue.CommitEdit();
     AssertFalse('IsEditing returned to False after commit', ue.IsEditing);
     AssertEquals('UrlEntry pseudo-class reverts to empty after commit', '', ue.GetStatePseudoClass());
-    AssertFalse('SubEntry hidden after commit', ue.SubEntry.Visible);
+    AssertFalse('SubEntry hidden after commit', ue.Input.Visible);
     AssertEquals('AutoPrefix applied https://', 'https://gitlab.com/projects', ue.Url);
     AssertTrue('OnSubmit callback triggered', g_TestUrlSubmitted);
     AssertEquals('Submitted URL', 'https://gitlab.com/projects', g_TestUrlSubmitValue);
 
     // 7. Cancel edit restores previous URL
     ue.IsEditing := True;
-    ue.SubEntry.Text := 'discarded-typing';
+    ue.Input.Text := 'discarded-typing';
     ue.CancelEdit();
     AssertFalse('IsEditing False after cancel', ue.IsEditing);
     AssertEquals('URL restored after cancel', 'https://gitlab.com/projects', ue.Url);
@@ -3220,7 +3220,7 @@ begin
     ue.IsEditing := False;
     ue.MouseDown(200, 20, 1);
     AssertTrue('Clicking text area switches to edit mode', ue.IsEditing);
-    AssertTrue('SubEntry visible after click', ue.SubEntry.Visible);
+    AssertTrue('SubEntry visible after click', ue.Input.Visible);
   finally
     ue.Free();
   end;
@@ -3228,9 +3228,9 @@ end;
 
 procedure TFtDesktopWidgetsTest.TestEntryCursorPositionAndSetTextPreservation();
 var
-  entry: TFtEntry;
+  entry: TFtTextInput;
 begin
-  entry := TFtEntry.Create(nil);
+  entry := TFtTextInput.Create(nil);
   try
     entry.Text := 'hello world';
     AssertEquals('Initial cursor at end', 11, entry.CursorPos);
@@ -3377,7 +3377,7 @@ procedure TFtDesktopWidgetsTest.TestContainerVsPanelDefaults();
 var
   cont: TFtContainer;
   pan: TFtPanel;
-  ent: TFtEntry;
+  ent: TFtTextInput;
   ta: TFtTextArea;
   tbl: TFtTable;
   tv: TFtTreeView;
@@ -3413,18 +3413,18 @@ begin
     pan.Free();
   end;
 
-  // 3. TFtEntry: rounded corners via theme CSS (5.0)
-  ent := TFtEntry.Create(nil);
+  // 3. TFtTextInput: rounded corners via theme CSS (5.0)
+  ent := TFtTextInput.Create(nil);
   try
-    AssertTrue('TFtEntry is TFtContainer', ent is TFtContainer);
-    AssertTrue('TFtEntry DrawFrame default is True', ent.DrawFrame);
-    AssertEquals('TFtEntry CornerRadius resolves to CSS border-radius', 5.0, ent.CornerRadius, 0.001);
+    AssertTrue('TFtTextInput is TFtContainer', ent is TFtContainer);
+    AssertTrue('TFtTextInput DrawFrame default is True', ent.DrawFrame);
+    AssertEquals('TFtTextInput CornerRadius resolves to CSS border-radius', 5.0, ent.CornerRadius, 0.001);
 
     // Explicit override
     ent.CornerRadius := 0.0;
-    AssertEquals('TFtEntry CornerRadius explicit 0 override', 0.0, ent.CornerRadius, 0.001);
+    AssertEquals('TFtTextInput CornerRadius explicit 0 override', 0.0, ent.CornerRadius, 0.001);
     ent.CornerRadius := 10.0;
-    AssertEquals('TFtEntry CornerRadius explicit override', 10.0, ent.CornerRadius, 0.001);
+    AssertEquals('TFtTextInput CornerRadius explicit override', 10.0, ent.CornerRadius, 0.001);
   finally
     ent.Free();
   end;
@@ -4231,10 +4231,10 @@ end;
 
 procedure TFtCanvasAndShapingTest.TestTextWidgetBiDiCaretAndSelection();
 var
-  entry: TFtEntry;
+  entry: TFtTextInput;
   txt: TFtLabel;
 begin
-  entry := TFtEntry.Create(nil);
+  entry := TFtTextInput.Create(nil);
   try
     entry.X := 10;
     entry.Y := 10;
@@ -4297,7 +4297,7 @@ end;
 
 procedure TFtCanvasAndShapingTest.TestBiDiMixedSelectionSpansAndVisualCaret();
 var
-  entry: TFtEntry;
+  entry: TFtTextInput;
   ta: TFtTextArea;
   lbl: TFtLabel;
   img: TFloriaImage;
@@ -4307,8 +4307,8 @@ var
   layout: TFloriaTextLayout;
   x1, x2: Integer;
 begin
-  // 1. TFtEntry visual caret & cluster deletion & Arabic word boundaries
-  entry := TFtEntry.Create(nil);
+  // 1. TFtTextInput visual caret & cluster deletion & Arabic word boundaries
+  entry := TFtTextInput.Create(nil);
   try
     entry.SetBounds(10, 10, 240, 32);
     entry.Text := 'مرحبا، بالعالم';
@@ -4352,7 +4352,7 @@ begin
     try
       canvasAgg.Clear(1.0, 1.0, 1.0);
 
-      entry := TFtEntry.Create(nil);
+      entry := TFtTextInput.Create(nil);
       entry.SetBounds(10, 10, 300, 34);
       entry.Text := 'Hello مرحبا world';
       x1 := Round(18 + spans[0].Left + 1);
@@ -4454,7 +4454,7 @@ var
   win: TFtWindow;
   hbox: TFtHBox;
   b1, b2: TFtButton;
-  entry: TFtEntry;
+  entry: TFtTextInput;
 begin
   win := TFtWindow.Create(600, 300, 'TestWin');
   try
@@ -4466,7 +4466,7 @@ begin
     b1.SetBounds(0, 0, 50, 30);
     b1.FlexGrow := 0.0;
 
-    entry := TFtEntry.Create(hbox);
+    entry := TFtTextInput.Create(hbox);
     entry.SetBounds(0, 0, 0, 30);
     entry.FlexGrow := 1.0;
     entry.FlexBasis := 0.0;
@@ -4885,7 +4885,7 @@ var
   win: TFtWindow;
   form: TFtFormGrid;
   lbl1, lbl2, header: TFtLabel;
-  edit1, edit2: TFtEntry;
+  edit1, edit2: TFtTextInput;
 begin
   win := TFtWindow.Create(500, 400, 'TestFormWin');
   try
@@ -4894,10 +4894,10 @@ begin
     form.ColumnGap := 10.0;
     form.RowGap := 8.0;
 
-    edit1 := TFtEntry.Create(form);
+    edit1 := TFtTextInput.Create(form);
     lbl1 := form.AddRow('Name:', edit1);
 
-    edit2 := TFtEntry.Create(form);
+    edit2 := TFtTextInput.Create(form);
     lbl2 := form.AddRow('Server Hostname / Address:', edit2);
 
     header := form.AddSectionHeader('Network Credentials');
@@ -5565,9 +5565,9 @@ end;
 
 procedure TFtCreativeFoundationsTest.TestNumberScrubberClampingAndStep();
 var
-  ns: TFtNumberScrubber;
+  ns: TFtScrubber;
 begin
-  ns := TFtNumberScrubber.Create(nil);
+  ns := TFtScrubber.Create(nil);
   try
     ns.SetRange(0.0, 100.0);
     ns.Step := 5.0;
@@ -5807,10 +5807,10 @@ const
   LockMask = 2;
   ShiftMask = 1;
 var
-  entry: TFtEntry;
+  entry: TFtTextInput;
   sym: Cardinal;
 begin
-  entry := TFtEntry.Create(nil);
+  entry := TFtTextInput.Create(nil);
   try
     // Simulate typing 'h', 'e', 'l', 'l', 'o' with CapsLock active
     sym := TranslateKeySym($68, $48, LockMask);
@@ -6705,10 +6705,10 @@ end;
 
 procedure TFtMenuDisabledTest.TestMenuItemSetEnabledWorks();
 var
-  popup: TFtPopupMenu;
+  popup: TFtContextMenu;
   mi: TFtMenuItem;
 begin
-  popup := TFtPopupMenu.Create(nil);
+  popup := TFtContextMenu.Create(nil);
   try
     mi := popup.AddItem('Action');
     AssertTrue('Menu item starts enabled', mi.Enabled);

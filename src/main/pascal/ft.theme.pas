@@ -250,7 +250,7 @@ const
     'windowbutton {' + LineEnding +
     '    transition: all 180ms ease-out;' + LineEnding +
     '}' + LineEnding +
-    'entry, textarea, pathbar, urlentry {' + LineEnding +
+    'textinput, textarea, pathbar, urlbar {' + LineEnding +
     '    background-color: #ffffff;' + LineEnding +
     '    color: #0f172a;' + LineEnding +
     '    border-color: #cbd5e1;' + LineEnding +
@@ -259,18 +259,18 @@ const
     '    box-shadow: 0;' + LineEnding +
     '    transition: border-color 150ms ease;' + LineEnding +
     '}' + LineEnding +
-    'urlentry, urlentry.dark {' + LineEnding +
+    'urlbar, urlbar.dark {' + LineEnding +
     '    border-radius: 9999px;' + LineEnding +
     '}' + LineEnding +
-    'entry:focus, textarea:focus, pathbar:focus, urlentry:focus {' + LineEnding +
+    'textinput:focus, textarea:focus, pathbar:focus, urlbar:focus {' + LineEnding +
     '    border-color: #3b82f6;' + LineEnding +
     '}' + LineEnding +
-    'entry.dark, textarea.dark, pathbar.dark, urlentry.dark {' + LineEnding +
+    'textinput.dark, textarea.dark, pathbar.dark, urlbar.dark {' + LineEnding +
     '    background-color: #27272a;' + LineEnding +
     '    color: #f4f4f5;' + LineEnding +
     '    border-color: #3f3f46;' + LineEnding +
     '}' + LineEnding +
-    'entry.dark:focus, textarea.dark:focus, pathbar.dark:focus, urlentry.dark:focus {' + LineEnding +
+    'textinput.dark:focus, textarea.dark:focus, pathbar.dark:focus, urlbar.dark:focus {' + LineEnding +
     '    border-color: #60a5fa;' + LineEnding +
     '}' + LineEnding +
     'switch {' + LineEnding +
@@ -341,13 +341,13 @@ const
     'menu.dark:disabled {' + LineEnding +
     '    color: #71717a;' + LineEnding +
     '}' + LineEnding +
-    'panel, card {' + LineEnding +
+    'panel {' + LineEnding +
     '    background-color: #ffffff;' + LineEnding +
     '    border-color: #cbd5e1;' + LineEnding +
     '    border-width: 1px;' + LineEnding +
     '    border-radius: 6px;' + LineEnding +
     '}' + LineEnding +
-    'panel.dark, card.dark {' + LineEnding +
+    'panel.dark {' + LineEnding +
     '    background-color: #27272a;' + LineEnding +
     '    border-color: #3f3f46;' + LineEnding +
     '}' + LineEnding +
@@ -614,7 +614,7 @@ begin
     FCachedText := MakeRgb(0.12, 0.15, 0.18);
 
   // Input Background
-  st := FtGetStyleSheet().ResolveStyle('entry', '', cls, '', '');
+  st := FtGetStyleSheet().ResolveStyle('textinput', '', cls, '', '');
   if st.HasBgColor then
     FCachedInputBg := MakeRgb(st.BgColor.R, st.BgColor.G, st.BgColor.B)
   else if FDarkMode then
@@ -623,7 +623,7 @@ begin
     FCachedInputBg := MakeRgb(1.0, 1.0, 1.0);
 
   // Input Border
-  st := FtGetStyleSheet().ResolveStyle('entry', '', cls, '', '');
+  st := FtGetStyleSheet().ResolveStyle('textinput', '', cls, '', '');
   if st.HasBorderColor then
     FCachedInputBorder := MakeRgb(st.BorderColor.R, st.BorderColor.G, st.BorderColor.B)
   else if FDarkMode then

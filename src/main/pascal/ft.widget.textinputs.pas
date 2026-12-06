@@ -1,4 +1,4 @@
-unit Ft.Widget.Entries;
+unit Ft.Widget.TextInputs;
 
 {$mode objfpc}{$H+}
 
@@ -11,10 +11,10 @@ uses
   Ft.Widget.ScrollBars, Ft.Widget.Containers, Ft.Widget.Menus, Ft.Css;
 
 type
-  TFtEntryChangeCallback = procedure(Sender: Pointer; Text: PChar; UserData: Pointer); cdecl;
-  TFtEntrySubmitCallback = procedure(Sender: Pointer; Text: PChar; UserData: Pointer); cdecl;
+  TFtTextInputChangeCallback = procedure(Sender: Pointer; Text: PChar; UserData: Pointer); cdecl;
+  TFtTextInputSubmitCallback = procedure(Sender: Pointer; Text: PChar; UserData: Pointer); cdecl;
 
-  TFtEntry = class(TFtContainer)
+  TFtTextInput = class(TFtContainer)
   private
     FText: string;
     FPlaceholder: string;
@@ -29,15 +29,15 @@ type
     FLastClickTime: QWord;
     FClickCount: Integer;
 
-    FDefaultMenu: TFtPopupMenu;
+    FDefaultMenu: TFtContextMenu;
     FItemSelectAll: TFtMenuItem;
     FItemCut: TFtMenuItem;
     FItemCopy: TFtMenuItem;
     FItemPaste: TFtMenuItem;
     FItemDelete: TFtMenuItem;
 
-    FOnChange: TFtEntryChangeCallback;
-    FOnSubmit: TFtEntrySubmitCallback;
+    FOnChange: TFtTextInputChangeCallback;
+    FOnSubmit: TFtTextInputSubmitCallback;
 
     procedure SetText(const AValue: string);
     procedure SetPlaceholder(const AValue: string);
@@ -94,8 +94,8 @@ type
     property SelCursor: Integer read FSelCursor;
     property ReadOnly: Boolean read FReadOnly write FReadOnly;
     property IsPassword: Boolean read FIsPassword write SetIsPassword;
-    property OnChange: TFtEntryChangeCallback read FOnChange write FOnChange;
-    property OnSubmit: TFtEntrySubmitCallback read FOnSubmit write FOnSubmit;
+    property OnChange: TFtTextInputChangeCallback read FOnChange write FOnChange;
+    property OnSubmit: TFtTextInputSubmitCallback read FOnSubmit write FOnSubmit;
   end;
 
 implementation
@@ -107,37 +107,37 @@ end;
 
 procedure EntryMenuSelectAllCallback(MenuItem: Pointer; UserData: Pointer); cdecl;
 begin
-  if Assigned(UserData) and (TObject(UserData) is TFtEntry) then
-    TFtEntry(UserData).SelectAll();
+  if Assigned(UserData) and (TObject(UserData) is TFtTextInput) then
+    TFtTextInput(UserData).SelectAll();
 end;
 
 procedure EntryMenuCutCallback(MenuItem: Pointer; UserData: Pointer); cdecl;
 begin
-  if Assigned(UserData) and (TObject(UserData) is TFtEntry) then
-    TFtEntry(UserData).CutToClipboard();
+  if Assigned(UserData) and (TObject(UserData) is TFtTextInput) then
+    TFtTextInput(UserData).CutToClipboard();
 end;
 
 procedure EntryMenuCopyCallback(MenuItem: Pointer; UserData: Pointer); cdecl;
 begin
-  if Assigned(UserData) and (TObject(UserData) is TFtEntry) then
-    TFtEntry(UserData).CopyToClipboard();
+  if Assigned(UserData) and (TObject(UserData) is TFtTextInput) then
+    TFtTextInput(UserData).CopyToClipboard();
 end;
 
 procedure EntryMenuPasteCallback(MenuItem: Pointer; UserData: Pointer); cdecl;
 begin
-  if Assigned(UserData) and (TObject(UserData) is TFtEntry) then
-    TFtEntry(UserData).PasteFromClipboard();
+  if Assigned(UserData) and (TObject(UserData) is TFtTextInput) then
+    TFtTextInput(UserData).PasteFromClipboard();
 end;
 
 procedure EntryMenuDeleteCallback(MenuItem: Pointer; UserData: Pointer); cdecl;
 begin
-  if Assigned(UserData) and (TObject(UserData) is TFtEntry) then
-    TFtEntry(UserData).DeleteSelectedOrChar();
+  if Assigned(UserData) and (TObject(UserData) is TFtTextInput) then
+    TFtTextInput(UserData).DeleteSelectedOrChar();
 end;
 
-{ TFtEntry }
+{ TFtTextInput }
 
-constructor TFtEntry.Create(AParent: TFtWidget; const AText: string = '');
+constructor TFtTextInput.Create(AParent: TFtWidget; const AText: string = '');
 begin
   inherited Create(AParent);
   FFocusable := True;
@@ -175,7 +175,7 @@ begin
   Height := 34;
 end;
 
-destructor TFtEntry.Destroy();
+destructor TFtTextInput.Destroy();
 begin
   if Assigned(FDefaultMenu) then
   begin
@@ -185,7 +185,7 @@ begin
   inherited Destroy();
 end;
 
-function TFtEntry.CharCount(): Integer;
+function TFtTextInput.CharCount(): Integer;
 var
   p: PChar;
   charLen: LongInt;
@@ -200,7 +200,7 @@ begin
   end;
 end;
 
-function TFtEntry.CharByteOffset(ACharIdx: Integer): Integer;
+function TFtTextInput.CharByteOffset(ACharIdx: Integer): Integer;
 var
   p: PChar;
   charLen: LongInt;
@@ -218,7 +218,7 @@ begin
   Result := (p - PChar(FText)) + 1;
 end;
 
-function TFtEntry.SubStrChars(ACharStart, ACharLen: Integer): string;
+function TFtTextInput.SubStrChars(ACharStart, ACharLen: Integer): string;
 var
   bStart, bEnd: Integer;
 begin
@@ -228,7 +228,7 @@ begin
   Result := Copy(FText, bStart, bEnd - bStart);
 end;
 
-procedure TFtEntry.SetText(const AValue: string);
+procedure TFtTextInput.SetText(const AValue: string);
 begin
   if FText = AValue then Exit;
   FText := AValue;
@@ -242,7 +242,7 @@ begin
     FOnChange(Self, PChar(FText), FUserData);
 end;
 
-procedure TFtEntry.SetCursorPos(AValue: Integer);
+procedure TFtTextInput.SetCursorPos(AValue: Integer);
 var
   cnt: Integer;
 begin
@@ -260,7 +260,7 @@ begin
   end;
 end;
 
-procedure TFtEntry.SetPlaceholder(const AValue: string);
+procedure TFtTextInput.SetPlaceholder(const AValue: string);
 begin
   if FPlaceholder <> AValue then
   begin
@@ -269,7 +269,7 @@ begin
   end;
 end;
 
-procedure TFtEntry.SetIsPassword(AValue: Boolean);
+procedure TFtTextInput.SetIsPassword(AValue: Boolean);
 begin
   if FIsPassword <> AValue then
   begin
@@ -279,7 +279,7 @@ begin
   end;
 end;
 
-function TFtEntry.GetDisplayText(): string;
+function TFtTextInput.GetDisplayText(): string;
 var
   i, cnt: Integer;
 begin
@@ -291,14 +291,14 @@ begin
     Result := Result + #$E2#$80#$A2;
 end;
 
-function TFtEntry.GetResolvedFont(): TFtFont;
+function TFtTextInput.GetResolvedFont(): TFtFont;
 begin
   Result := GetFont();
   if not Assigned(Result) then
     Result := FtGetSystemFont();
 end;
 
-function TFtEntry.GetDisplayLayout(): TFloriaTextLayout;
+function TFtTextInput.GetDisplayLayout(): TFloriaTextLayout;
 var
   AFont: TFtFont;
   baseDir: TFloriaBiDiBaseDir;
@@ -311,7 +311,7 @@ begin
   Result := AFont.GetTextLayout(GetDisplayText(), baseDir);
 end;
 
-function TFtEntry.GetLineOriginX(const ALayout: TFloriaTextLayout): Double;
+function TFtTextInput.GetLineOriginX(const ALayout: TFloriaTextLayout): Double;
 var
   cx, cy, visW, ch: Double;
 begin
@@ -322,7 +322,7 @@ begin
     Result := cx - FScrollOffset;
 end;
 
-procedure TFtEntry.EnsureCursorVisible();
+procedure TFtTextInput.EnsureCursorVisible();
 var
   layout: TFloriaTextLayout;
   curX, visW, cx, cy, ch: Double;
@@ -347,7 +347,7 @@ begin
     FScrollOffset := 0.0;
 end;
 
-function TFtEntry.HitTestCharWithAffinity(AX: Integer; out AUpstream: Boolean): Integer;
+function TFtTextInput.HitTestCharWithAffinity(AX: Integer; out AUpstream: Boolean): Integer;
 var
   layout: TFloriaTextLayout;
   originX: Double;
@@ -359,24 +359,24 @@ begin
   Result := FloriaLayoutHitTest(layout, AX - originX, AUpstream);
 end;
 
-function TFtEntry.HitTestChar(AX: Integer): Integer;
+function TFtTextInput.HitTestChar(AX: Integer): Integer;
 var
   dummyUpstream: Boolean;
 begin
   Result := HitTestCharWithAffinity(AX, dummyUpstream);
 end;
 
-function TFtEntry.GetCursor(): Integer;
+function TFtTextInput.GetCursor(): Integer;
 begin
   Result := 1; { I-Beam }
 end;
 
-function TFtEntry.HasSelection(): Boolean;
+function TFtTextInput.HasSelection(): Boolean;
 begin
   Result := FSelAnchor <> FSelCursor;
 end;
 
-function TFtEntry.GetSelectedText(): string;
+function TFtTextInput.GetSelectedText(): string;
 var
   sMin, sMax: Integer;
 begin
@@ -386,7 +386,7 @@ begin
   Result := SubStrChars(sMin, sMax - sMin);
 end;
 
-procedure TFtEntry.SelectAll();
+procedure TFtTextInput.SelectAll();
 begin
   FSelAnchor := 0;
   FSelCursor := CharCount();
@@ -395,7 +395,7 @@ begin
   Invalidate();
 end;
 
-procedure TFtEntry.ClearSelection();
+procedure TFtTextInput.ClearSelection();
 begin
   if HasSelection() then
   begin
@@ -405,7 +405,7 @@ begin
   end;
 end;
 
-procedure TFtEntry.SelectWordAt(ACharIdx: Integer);
+procedure TFtTextInput.SelectWordAt(ACharIdx: Integer);
 var
   CPs: array of Cardinal;
   P: PChar;
@@ -458,7 +458,7 @@ begin
   FCaretUpstream := True;
 end;
 
-function TFtEntry.DeleteSelection(): Boolean;
+function TFtTextInput.DeleteSelection(): Boolean;
 var
   sMin, sMax, bMin, bMax: Integer;
 begin
@@ -481,7 +481,7 @@ begin
   Result := True;
 end;
 
-procedure TFtEntry.InsertText(const AInsert: string);
+procedure TFtTextInput.InsertText(const AInsert: string);
 var
   bPos: Integer;
   insLenChars: Integer;
@@ -512,7 +512,7 @@ begin
     FOnChange(Self, PChar(FText), FUserData);
 end;
 
-procedure TFtEntry.CopyToClipboard();
+procedure TFtTextInput.CopyToClipboard();
 var
   sel: string;
 begin
@@ -521,14 +521,14 @@ begin
     FtSetClipboardText(sel);
 end;
 
-procedure TFtEntry.CutToClipboard();
+procedure TFtTextInput.CutToClipboard();
 begin
   if FReadOnly then Exit;
   CopyToClipboard();
   DeleteSelection();
 end;
 
-procedure TFtEntry.PasteFromClipboard();
+procedure TFtTextInput.PasteFromClipboard();
 var
   clip: string;
 begin
@@ -538,10 +538,10 @@ begin
     InsertText(clip);
 end;
 
-procedure TFtEntry.CreateDefaultMenu();
+procedure TFtTextInput.CreateDefaultMenu();
 begin
   if Assigned(FDefaultMenu) then Exit;
-  FDefaultMenu := TFtPopupMenu.Create(Self);
+  FDefaultMenu := TFtContextMenu.Create(Self);
   FItemSelectAll := FDefaultMenu.AddItem('Select All', @EntryMenuSelectAllCallback, Pointer(Self));
   FItemSelectAll.Shortcut := 'Ctrl+A';
   FDefaultMenu.AddSeparator();
@@ -555,7 +555,7 @@ begin
   FItemDelete.Shortcut := 'Del';
 end;
 
-procedure TFtEntry.UpdateDefaultMenu();
+procedure TFtTextInput.UpdateDefaultMenu();
 var
   hasSel: Boolean;
 begin
@@ -578,7 +578,7 @@ begin
   end;
 end;
 
-function TFtEntry.GetContextMenu(): TFtWidget;
+function TFtTextInput.GetContextMenu(): TFtWidget;
 begin
   if Assigned(FContextMenu) then
     Exit(FContextMenu);
@@ -588,7 +588,7 @@ begin
   Result := FDefaultMenu;
 end;
 
-procedure TFtEntry.DeleteSelectedOrChar();
+procedure TFtTextInput.DeleteSelectedOrChar();
 var
   cnt, nextPos: Integer;
   layout: TFloriaTextLayout;
@@ -608,7 +608,7 @@ begin
   end;
 end;
 
-procedure TFtEntry.MouseDown(AX, AY: Integer; AButton: Integer);
+procedure TFtTextInput.MouseDown(AX, AY: Integer; AButton: Integer);
 var
   nowTime: QWord;
   clickChar, sMin, sMax: Integer;
@@ -667,7 +667,7 @@ begin
   Invalidate();
 end;
 
-procedure TFtEntry.MouseMove(AX, AY: Integer);
+procedure TFtTextInput.MouseMove(AX, AY: Integer);
 begin
   inherited MouseMove(AX, AY);
   if FIsDragging then
@@ -679,7 +679,7 @@ begin
   end;
 end;
 
-procedure TFtEntry.MouseUp(AX, AY: Integer; AButton: Integer);
+procedure TFtTextInput.MouseUp(AX, AY: Integer; AButton: Integer);
 begin
   inherited MouseUp(AX, AY, AButton);
   if AButton = 1 then
@@ -690,7 +690,7 @@ begin
   end;
 end;
 
-procedure TFtEntry.KeyDown(AKeySym: Cardinal; AState: Cardinal; const AChar: string);
+procedure TFtTextInput.KeyDown(AKeySym: Cardinal; AState: Cardinal; const AChar: string);
 const
   ShiftMask = 1;
   ControlMask = 4;
@@ -877,12 +877,12 @@ begin
   end;
 end;
 
-function TFtEntry.GetElementType(): string;
+function TFtTextInput.GetElementType(): string;
 begin
-  Result := 'entry';
+  Result := 'textinput';
 end;
 
-function TFtEntry.GetStatePseudoClass(): string;
+function TFtTextInput.GetStatePseudoClass(): string;
 begin
   if not FEnabled then
     Result := ':disabled'
@@ -894,13 +894,13 @@ begin
     Result := '';
 end;
 
-function TFtEntry.GetPreferredWidth(): Integer;
+function TFtTextInput.GetPreferredWidth(): Integer;
 begin
   if FPreferredWidth > 0 then Exit(FPreferredWidth);
   Result := 160;
 end;
 
-function TFtEntry.GetPreferredHeight(): Integer;
+function TFtTextInput.GetPreferredHeight(): Integer;
 var
   fnt: TFtFont;
 begin
@@ -912,13 +912,13 @@ begin
     Result := 32;
 end;
 
-procedure TFtEntry.LostFocus();
+procedure TFtTextInput.LostFocus();
 begin
   ClearSelection();
   inherited LostFocus();
 end;
 
-procedure TFtEntry.DrawContent(Canvas: TFtCanvas);
+procedure TFtTextInput.DrawContent(Canvas: TFtCanvas);
 var
   AFont: TFtFont;
   textX, textY, caretX, caretY, caretH: Double;

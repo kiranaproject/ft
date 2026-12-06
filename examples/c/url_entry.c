@@ -60,7 +60,7 @@ static void on_action_clicked(FtWidget url_entry, int32_t action_id, void* user_
 static void on_load_github(FtWidget btn, void* user_data) {
     (void)btn; (void)user_data;
     if (s_url_main) {
-        ft_url_entry_set_url(s_url_main, "https://github.com/floria/floria-toolkit?tab=readme-ov-file#installation");
+        ft_url_bar_set_url(s_url_main, "https://github.com/floria/floria-toolkit?tab=readme-ov-file#installation");
         on_url_submitted(s_url_main, "https://github.com/floria/floria-toolkit?tab=readme-ov-file#installation", NULL);
     }
 }
@@ -68,7 +68,7 @@ static void on_load_github(FtWidget btn, void* user_data) {
 static void on_load_internal(FtWidget btn, void* user_data) {
     (void)btn; (void)user_data;
     if (s_url_main) {
-        ft_url_entry_set_url(s_url_main, "floria://settings/appearance");
+        ft_url_bar_set_url(s_url_main, "floria://settings/appearance");
         on_url_submitted(s_url_main, "floria://settings/appearance", NULL);
     }
 }
@@ -76,8 +76,8 @@ static void on_load_internal(FtWidget btn, void* user_data) {
 static void on_toggle_star(FtWidget btn, void* user_data) {
     (void)btn; (void)user_data;
     if (s_url_main) {
-        int32_t bm = ft_url_entry_get_bookmarked(s_url_main);
-        ft_url_entry_set_bookmarked(s_url_main, !bm);
+        int32_t bm = ft_url_bar_get_bookmarked(s_url_main);
+        ft_url_bar_set_bookmarked(s_url_main, !bm);
         on_bookmark_clicked(s_url_main, !bm, NULL);
     }
 }
@@ -100,7 +100,7 @@ int main(int argc, char* argv[]) {
     }
 
     /* Header */
-    FtWidget title = ft_label_create(win, 24, 18, 672, 26, "Chrome-Style Omnibox URL Entry (TFtUrlEntry)");
+    FtWidget title = ft_label_create(win, 24, 18, 672, 26, "Chrome-Style Omnibox URL Entry (TFtUrlBar)");
     ft_widget_set_font(title, "Sans Bold 16");
 
     FtWidget desc1 = ft_label_create(win, 24, 46, 672, 18, 
@@ -115,12 +115,12 @@ int main(int argc, char* argv[]) {
     FtWidget lbl1 = ft_label_create(win, 24, 96, 672, 20, "1. Secure HTTPS URL (Notice high-contrast host vs dimmed scheme/path):");
     ft_widget_set_font(lbl1, "Sans Bold 11");
 
-    s_url_main = ft_url_entry_create(win, 24, 120, 672, 38, 
+    s_url_main = ft_url_bar_create(win, 24, 120, 672, 38, 
         "https://github.com/floria/floria-toolkit?tab=readme-ov-file#installation");
-    ft_url_entry_on_submit(s_url_main, on_url_submitted, NULL);
-    ft_url_entry_on_security_click(s_url_main, on_security_clicked, NULL);
-    ft_url_entry_on_bookmark_click(s_url_main, on_bookmark_clicked, NULL);
-    ft_url_entry_on_action_click(s_url_main, on_action_clicked, NULL);
+    ft_url_bar_on_submit(s_url_main, on_url_submitted, NULL);
+    ft_url_bar_on_security_click(s_url_main, on_security_clicked, NULL);
+    ft_url_bar_on_bookmark_click(s_url_main, on_bookmark_clicked, NULL);
+    ft_url_bar_on_action_click(s_url_main, on_action_clicked, NULL);
 
     /* Event status indicators */
     s_lbl_submit = ft_label_create(win, 24, 164, 672, 18, 
@@ -150,19 +150,19 @@ int main(int argc, char* argv[]) {
     FtWidget lbl2 = ft_label_create(win, 24, 286, 672, 20, "2. Insecure HTTP URL (Warning Triangle & 'Not secure' Security Chip):");
     ft_widget_set_font(lbl2, "Sans Bold 11");
 
-    s_url_insecure = ft_url_entry_create(win, 24, 310, 540, 38, 
+    s_url_insecure = ft_url_bar_create(win, 24, 310, 540, 38, 
         "http://192.168.1.100:8080/dashboard/api/metrics?period=24h");
-    ft_url_entry_set_show_security_badge_text(s_url_insecure, 1);
-    ft_url_entry_on_submit(s_url_insecure, on_url_submitted, NULL);
-    ft_url_entry_on_security_click(s_url_insecure, on_security_clicked, NULL);
+    ft_url_bar_set_show_security_badge_text(s_url_insecure, 1);
+    ft_url_bar_on_submit(s_url_insecure, on_url_submitted, NULL);
+    ft_url_bar_on_security_click(s_url_insecure, on_security_clicked, NULL);
 
     /* 3. Internal Browser Page */
     FtWidget lbl3 = ft_label_create(win, 24, 366, 672, 20, "3. Internal Floria Page (File/Document Security Chip):");
     ft_widget_set_font(lbl3, "Sans Bold 11");
 
-    s_url_internal = ft_url_entry_create(win, 24, 390, 420, 38, "floria://settings/security/passwords");
-    ft_url_entry_on_submit(s_url_internal, on_url_submitted, NULL);
-    ft_url_entry_on_security_click(s_url_internal, on_security_clicked, NULL);
+    s_url_internal = ft_url_bar_create(win, 24, 390, 420, 38, "floria://settings/security/passwords");
+    ft_url_bar_on_submit(s_url_internal, on_url_submitted, NULL);
+    ft_url_bar_on_security_click(s_url_internal, on_security_clicked, NULL);
 
     /* 4. Interactive Note Card */
     FtWidget note_card = ft_panel_create(win, 24, 444, 672, 94);

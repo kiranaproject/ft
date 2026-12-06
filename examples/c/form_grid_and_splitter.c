@@ -133,19 +133,19 @@ int main(void) {
     /* Section 1: Endpoint Configuration */
     ft_form_grid_add_section(form_grid, "Cluster Network Endpoints");
 
-    FtWidget entry_host = ft_entry_create(form_grid, 0, 0, 0, 32, "api.production.floria.internal");
+    FtWidget entry_host = ft_text_input_create(form_grid, 0, 0, 0, 32, "api.production.floria.internal");
     ft_form_grid_add_row(form_grid, "Primary Hostname:", entry_host);
 
-    FtWidget entry_port = ft_entry_create(form_grid, 0, 0, 0, 32, "8443");
+    FtWidget entry_port = ft_text_input_create(form_grid, 0, 0, 0, 32, "8443");
     ft_form_grid_add_row(form_grid, "Target Port:", entry_port);
 
-    FtWidget entry_proto = ft_entry_create(form_grid, 0, 0, 0, 32, "gRPC / HTTP/2 Multiplexed");
+    FtWidget entry_proto = ft_text_input_create(form_grid, 0, 0, 0, 32, "gRPC / HTTP/2 Multiplexed");
     ft_form_grid_add_row(form_grid, "Wire Protocol:", entry_proto);
 
     /* Section 2: Security & Credentials */
     ft_form_grid_add_section(form_grid, "Authentication & Security Protocols");
 
-    FtWidget entry_token = ft_entry_create(form_grid, 0, 0, 0, 32, "fl_live_948f9328a7e04b7c126d981");
+    FtWidget entry_token = ft_text_input_create(form_grid, 0, 0, 0, 32, "fl_live_948f9328a7e04b7c126d981");
     ft_form_grid_add_row(form_grid, "Service Account Token:", entry_token);
 
     FtWidget sw_tls = ft_switch_create(form_grid, 0, 0, 120, 26, "TLS 1.3");

@@ -111,7 +111,7 @@ int main(void) {
     ft_switch_set_checked(g_switch2, 1);
 
     // Section: Text Entry
-    g_entry = ft_entry_create(g_win, 24, 166, 560, 36, "Floria Toolkit CSS styled Entry widget");
+    g_entry = ft_text_input_create(g_win, 24, 166, 560, 36, "Floria Toolkit CSS styled Entry widget");
 
     // Section: Multi-line TextArea
     const char* sample = "Floria Toolkit native multi-line text editor.\n"

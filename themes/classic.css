@@ -27,7 +27,7 @@ button:active {
     color: #1a2028;
 }
 
-entry, textarea, pathbar, urlentry {
+textinput, textarea, pathbar, urlbar {
     background-color: #ffffff;
     color: #262e38;
     border-color: #b0b6c2;
@@ -35,11 +35,11 @@ entry, textarea, pathbar, urlentry {
     border-radius: 4px;
 }
 
-urlentry, urlentry.dark {
+urlbar, urlbar.dark {
     border-radius: 9999px;
 }
 
-entry:focus, textarea:focus, pathbar:focus, urlentry:focus {
+textinput:focus, textarea:focus, pathbar:focus, urlbar:focus {
     border-color: #38a082;
 }
 
@@ -90,7 +90,7 @@ menu:disabled {
     color: #8a929e;
 }
 
-panel, card {
+panel {
     background-color: #ffffff;
     border-color: #b0b6c2;
     border-width: 1px;
@@ -121,13 +121,13 @@ button.dark:active {
     color: #e6eaf2;
 }
 
-entry.dark, textarea.dark, pathbar.dark, urlentry.dark {
+textinput.dark, textarea.dark, pathbar.dark, urlbar.dark {
     background-color: #16181d;
     color: #e6eaf2;
     border-color: #3e4654;
 }
 
-entry.dark:focus, textarea.dark:focus, pathbar.dark:focus, urlentry.dark:focus {
+textinput.dark:focus, textarea.dark:focus, pathbar.dark:focus, urlbar.dark:focus {
     border-color: #38a082;
 }
 
@@ -173,7 +173,7 @@ menu.dark:disabled {
     color: #7b8494;
 }
 
-panel.dark, card.dark {
+panel.dark {
     background-color: #16181d;
     border-color: #3e4654;
 }
